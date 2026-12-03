@@ -1,5 +1,5 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi"
-import { and, asc, count, desc, eq, inArray, ne, type SQL, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, gte, inArray, ne, notInArray, type SQL, sql } from "drizzle-orm"
 import type { BatchItem } from "drizzle-orm/batch"
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core"
 
@@ -30,6 +30,7 @@ import {
 import { BadRequestError, ConflictError, NotFoundError } from "../../lib/app-errors"
 import { anyOf, csv, facetCountsSchema, facetParam, listParams, offsetOf, orderFrom, search, searchProducts, toCounts, whereExcept } from "../../lib/list"
 import { fromPaisa, fromPaisaOrNull, takaAmount, takaPositive, toPaisa, toPaisaOrNull } from "../../lib/money"
+import { categoryTrail, fillDays, marginPercent, summaryDays, windowStartIso } from "../../lib/product-summary"
 import { slugSchema } from "../../lib/slug"
 import { nowIso } from "../../lib/time"
 import type { AppEnv } from "../../lib/types"
@@ -353,6 +354,33 @@ const stockMovementsRoute = createRoute({
             total: z.number(),
             page: z.number(),
             pageSize: z.number(),
+          }),
+        },
+      },
+    },
+    404: errorResponse("Product not found"),
+  },
+})
+
+const productSummaryRoute = createRoute({
+  method: "get",
+  path: "/products/{id}/summary",
+  tags: ["Admin"],
+  request: { params: z.object({ id: z.string() }) },
+  responses: {
+    200: {
+      description: "Sales of the last 30 days, stock value, category trail and recent orders of a product, computed from orders and variants",
+      content: {
+        "application/json": {
+          schema: z.object({
+            days: z.number(),
+            sold: z.object({ units: z.number(), revenue: z.number(), orders: z.number(), cost: z.number().nullable(), marginPercent: z.number().nullable() }),
+            daily: z.array(z.object({ date: z.string(), units: z.number(), revenue: z.number() })),
+            stock: z.object({ onHand: z.number(), retailValue: z.number(), costValue: z.number().nullable() }),
+            categoryTrail: z.array(z.object({ id: z.string(), name: z.string() })),
+            recentOrders: z.array(
+              z.object({ id: z.string(), orderNumber: z.string(), orderStatus: z.string(), customerName: z.string(), quantity: z.number(), amount: z.number(), placedAt: z.string() }),
+            ),
           }),
         },
       },
@@ -1090,6 +1118,85 @@ export const productsModule = new OpenAPIHono<AppEnv>()
         total: totalRow?.count ?? 0,
         page,
         pageSize,
+      },
+      200,
+    )
+  })
+  .openapi(productSummaryRoute, async (c) => {
+    const db = createDb(c.env.DB)
+    const { id } = c.req.valid("param")
+    const product = await db.select({ id: products.id, categoryId: products.categoryId }).from(products).where(eq(products.id, id)).get()
+    if (!product) throw new NotFoundError("Product not found")
+    const now = new Date()
+    // Sales count every order that was not cancelled or refunded; revenue is the line total before order level discounts.
+    const sold = and(eq(variants.productId, id), notInArray(orders.orderStatus, ["cancelled", "refunded"]), gte(orders.placedAt, windowStartIso(now)))
+    const day = sql<string>`substr(datetime(${orders.placedAt}, '+6 hours'), 1, 10)`
+    const lineRevenue = sql<number>`coalesce(sum(${orderItems.quantity} * ${orderItems.unitPrice}), 0)`.mapWith(Number)
+    const [daily, totals, stock, allCategories, recent] = await Promise.all([
+      db
+        .select({ date: day, units: sql<number>`coalesce(sum(${orderItems.quantity}), 0)`.mapWith(Number), revenue: lineRevenue })
+        .from(orderItems)
+        .innerJoin(variants, eq(variants.id, orderItems.variantId))
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .where(sold)
+        .groupBy(day),
+      db
+        .select({
+          orders: sql<number>`count(distinct ${orders.id})`.mapWith(Number),
+          cost: sql<number>`coalesce(sum(case when ${orderItems.unitCost} is not null then ${orderItems.quantity} * ${orderItems.unitCost} end), 0)`.mapWith(Number),
+          costedRevenue: sql<number>`coalesce(sum(case when ${orderItems.unitCost} is not null then ${orderItems.quantity} * ${orderItems.unitPrice} end), 0)`.mapWith(Number),
+        })
+        .from(orderItems)
+        .innerJoin(variants, eq(variants.id, orderItems.variantId))
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .where(sold)
+        .get(),
+      db
+        .select({
+          onHand: sql<number>`coalesce(sum(case when ${variants.stockQuantity} > 0 then ${variants.stockQuantity} end), 0)`.mapWith(Number),
+          retail: sql<number>`coalesce(sum(case when ${variants.stockQuantity} > 0 then ${variants.price} * ${variants.stockQuantity} end), 0)`.mapWith(Number),
+          cost: sql<number | null>`sum(case when ${variants.stockQuantity} > 0 and ${variants.costPrice} is not null then ${variants.costPrice} * ${variants.stockQuantity} end)`,
+        })
+        .from(variants)
+        .where(and(eq(variants.productId, id), eq(variants.status, "active")))
+        .get(),
+      db.select({ id: categories.id, parentId: categories.parentId, name: categories.name }).from(categories),
+      db
+        .select({
+          id: orders.id,
+          orderNumber: orders.orderNumber,
+          orderStatus: orders.orderStatus,
+          customerName: orders.customerName,
+          placedAt: orders.placedAt,
+          quantity: sql<number>`sum(${orderItems.quantity})`.mapWith(Number),
+          amount: sql<number>`sum(${orderItems.quantity} * ${orderItems.unitPrice})`.mapWith(Number),
+        })
+        .from(orderItems)
+        .innerJoin(variants, eq(variants.id, orderItems.variantId))
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .where(eq(variants.productId, id))
+        .groupBy(orders.id)
+        .orderBy(desc(orders.placedAt))
+        .limit(8),
+    ])
+    const filled = fillDays(daily, now)
+    const revenue = filled.reduce((sum, row) => sum + row.revenue, 0)
+    const cost = totals && totals.costedRevenue > 0 ? totals.cost : null
+    return c.json(
+      {
+        days: summaryDays,
+        sold: {
+          units: filled.reduce((sum, row) => sum + row.units, 0),
+          revenue: fromPaisa(revenue),
+          orders: totals?.orders ?? 0,
+          cost: fromPaisaOrNull(cost),
+          // Margin only over the lines whose cost was known when they sold.
+          marginPercent: cost === null || !totals ? null : marginPercent(totals.costedRevenue, totals.cost),
+        },
+        daily: filled.map((row) => ({ ...row, revenue: fromPaisa(row.revenue) })),
+        stock: { onHand: stock?.onHand ?? 0, retailValue: fromPaisa(stock?.retail ?? 0), costValue: fromPaisaOrNull(stock?.cost ?? null) },
+        categoryTrail: categoryTrail(allCategories, product.categoryId),
+        recentOrders: recent.map((row) => ({ ...row, amount: fromPaisa(row.amount) })),
       },
       200,
     )

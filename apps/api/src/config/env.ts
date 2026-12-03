@@ -37,6 +37,18 @@ function smsProblems(env: Bindings): string[] {
   return []
 }
 
+/** Cache purge needs a zone and a token together; the preview secret must be strong; image resizing is on or off. */
+function storefrontProblems(env: Bindings): string[] {
+  const problems: string[] = []
+  const zones = (env.CF_ZONE_IDS ?? "").trim()
+  if (zones && !env.CF_PURGE_TOKEN) problems.push("CF_PURGE_TOKEN (required when CF_ZONE_IDS is set)")
+  if (!zones && env.CF_PURGE_TOKEN) problems.push("CF_ZONE_IDS (required when CF_PURGE_TOKEN is set)")
+  if (env.PREVIEW_SECRET !== undefined && env.PREVIEW_SECRET.length < 32) problems.push("PREVIEW_SECRET (at least 32 characters)")
+  if (env.IMAGE_RESIZING !== undefined && !["on", "off"].includes(env.IMAGE_RESIZING)) problems.push("IMAGE_RESIZING (on or off)")
+  if (env.STOREFRONT_ORIGIN !== undefined && !origin.safeParse(env.STOREFRONT_ORIGIN).success) problems.push("STOREFRONT_ORIGIN (an https origin, not localhost)")
+  return problems
+}
+
 const cache = new WeakMap<object, string[]>()
 
 /** Names of the variables that are missing or invalid (empty when the configuration is fine). */
@@ -49,7 +61,7 @@ export function configProblems(env: Bindings): string[] {
   if (environment !== "development") {
     const result = deployed.safeParse(env)
     if (!result.success) for (const issue of result.error.issues) problems.push(`${issue.path.join(".")} (${issue.message})`)
-    problems.push(...smsProblems(env))
+    problems.push(...smsProblems(env), ...storefrontProblems(env))
   }
   cache.set(env, problems)
   return problems

@@ -259,17 +259,102 @@ export async function validatePromoCode(
 /** An order is only shown to whoever knows the phone number it was placed with. */
 export async function fetchOrderByNumber(
   orderNumber: string,
-  phone: string
+  phone: string,
+  visitorIp?: string
 ): Promise<OrderDetailResponse | null> {
   try {
     const res = await fetch(
       `${getApiBaseUrl()}/storefront/orders/${encodeURIComponent(orderNumber)}?phone=${encodeURIComponent(phone)}`,
-      { cache: "no-store" }
+      { cache: "no-store", headers: visitorIp ? { "cf-connecting-ip": visitorIp } : undefined }
     );
     if (!res.ok) return null;
     return (await res.json()) as OrderDetailResponse;
   } catch {
     return null;
+  }
+}
+
+/* ------------------------------------------------------------------ Navigation */
+
+export interface BilingualText {
+  bn: string;
+  en: string | null;
+}
+
+export interface NavMenuItem {
+  id: string;
+  label: BilingualText;
+  badge: BilingualText | null;
+  href: string;
+  linkType: "collection" | "category" | "product" | "page" | "url";
+  showInBottomNav: boolean;
+  children: NavMenuItem[];
+}
+
+export interface NavCategory {
+  id: string;
+  slug: string;
+  path: string;
+  name: BilingualText;
+  imageUrl: string | null;
+  showInMenu: boolean;
+  sortOrder: number;
+  productCount: number;
+  children: NavCategory[];
+}
+
+export interface NavData {
+  main: NavMenuItem[];
+  footer: NavMenuItem[];
+  categories: NavCategory[];
+}
+
+export const EMPTY_NAV: NavData = { main: [], footer: [], categories: [] };
+
+/** The text in the shop language; English falls back to Bangla when the admin left it empty. */
+export function localText(text: BilingualText, lang: "bn" | "en"): string {
+  return lang === "en" && text.en?.trim() ? text.en : text.bn;
+}
+
+async function fetchJson<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${getApiBaseUrl()}${path}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Both menus and the category tree, in both languages, so a language switch needs no new request. Empty on failure. */
+export async function fetchNavigation(): Promise<NavData> {
+  const [main, footer, tree] = await Promise.all([
+    fetchJson<{ items: NavMenuItem[] }>("/storefront/menus/main"),
+    fetchJson<{ items: NavMenuItem[] }>("/storefront/menus/footer"),
+    fetchJson<{ nodes: NavCategory[] }>("/storefront/categories/tree?depth=3&menuOnly=true"),
+  ]);
+  return { main: main?.items ?? [], footer: footer?.items ?? [], categories: tree?.nodes ?? [] };
+}
+
+export type TrackResult =
+  | { kind: "found"; orderNumber: string }
+  | { kind: "not-found" }
+  | { kind: "rate-limited" }
+  | { kind: "network" };
+
+/** Checks an order number and phone from the browser (so the rate limit sees the visitor). Every failure but 429 is one answer. */
+export async function lookupOrder(orderNumber: string, phone: string): Promise<TrackResult> {
+  try {
+    const res = await fetch(
+      `${getApiBaseUrl()}/storefront/orders/${encodeURIComponent(orderNumber)}?phone=${encodeURIComponent(phone)}`,
+      { cache: "no-store" },
+    );
+    if (res.status === 429) return { kind: "rate-limited" };
+    if (!res.ok) return res.status >= 500 ? { kind: "network" } : { kind: "not-found" };
+    const body = (await res.json()) as OrderDetailResponse;
+    return { kind: "found", orderNumber: body.orderNumber };
+  } catch {
+    return { kind: "network" };
   }
 }
 
@@ -294,8 +379,36 @@ export interface StorefrontSettingsResponse {
   };
 }
 
+/** /storefront/home-config: what the admin Storefront page controls. */
+export interface HomeConfig {
+  hero: {
+    announcementEnabled: boolean;
+    announcementText: string;
+    announcementHref: string;
+    heroBadge: string;
+    heroTitle: string;
+    heroSubtitle: string;
+    heroCtaLabel: string;
+    heroCtaHref: string;
+    images: { url: string; alt: string }[];
+  };
+  nav: { id: string; name: string; nameEn: string | null; slug: string; parentId: string | null }[];
+  info: { hotline: string; whatsapp: string; email: string; address: string; about: string; mission: string; vision: string; social: { platform: string; url: string }[] };
+  seo: { siteTitle: string; metaDescription: string; ogImageUrl: string; keywords: string };
+  collections: { id: string; slug: string; title: BilingualText; type: string; productIds: string[] }[];
+}
+
+export const EMPTY_HOME: HomeConfig = {
+  hero: { announcementEnabled: true, announcementText: "", announcementHref: "", heroBadge: "", heroTitle: "", heroSubtitle: "", heroCtaLabel: "", heroCtaHref: "", images: [] },
+  nav: [],
+  info: { hotline: "", whatsapp: "", email: "", address: "", about: "", mission: "", vision: "", social: [] },
+  seo: { siteTitle: "", metaDescription: "", ogImageUrl: "", keywords: "" },
+  collections: [],
+};
+
 /** What the pages render: the admin's text, or the built-in default where a field is empty. */
 export interface StoreSettings {
+  home: HomeConfig;
   storeName: string;
   announcementText: string;
   heroBadge: string;
@@ -318,6 +431,7 @@ export interface StoreSettings {
 export const DEFAULT_STORE_NAME = "বাগদাদ স্টোর";
 
 export const DEFAULT_SETTINGS: StoreSettings = {
+  home: EMPTY_HOME,
   storeName: DEFAULT_STORE_NAME,
   announcementText: "১,০০০ টাকার উপরে অর্ডারে ফ্রি হোম ডেলিভারি! • ঢাকায় মাত্র ৬০ মিনিটে ডেলিভারি",
   heroBadge: "১০০% বাছাইকৃত তাজা ও খাঁটি বাজার",
@@ -338,11 +452,12 @@ export const DEFAULT_SETTINGS: StoreSettings = {
 
 const filled = (value: string | undefined, fallback: string) => (value?.trim() ? value.trim() : fallback);
 
-export function resolveStoreSettings(raw: StorefrontSettingsResponse | null): StoreSettings {
+export function resolveStoreSettings(raw: StorefrontSettingsResponse | null, homeConfig: HomeConfig | null = null): StoreSettings {
   if (!raw) return DEFAULT_SETTINGS;
   const home = raw.homepage ?? {};
   const d = DEFAULT_SETTINGS;
   return {
+    home: homeConfig ?? EMPTY_HOME,
     storeName: filled(raw.store?.name, d.storeName),
     announcementText: filled(home.announcementText, d.announcementText),
     heroBadge: filled(home.heroBadge, d.heroBadge),
@@ -365,9 +480,9 @@ export function resolveStoreSettings(raw: StorefrontSettingsResponse | null): St
 /** Never cached: the API does not cache it either, so an admin save shows on the next page load. */
 export async function fetchStorefrontSettings(): Promise<StoreSettings> {
   try {
-    const res = await fetch(`${getApiBaseUrl()}/storefront/settings`, { cache: "no-store" });
+    const [res, home] = await Promise.all([fetch(`${getApiBaseUrl()}/storefront/settings`, { cache: "no-store" }), fetchJson<HomeConfig>("/storefront/home-config")]);
     if (!res.ok) return DEFAULT_SETTINGS;
-    return resolveStoreSettings((await res.json()) as StorefrontSettingsResponse);
+    return resolveStoreSettings((await res.json()) as StorefrontSettingsResponse, home);
   } catch {
     return DEFAULT_SETTINGS;
   }

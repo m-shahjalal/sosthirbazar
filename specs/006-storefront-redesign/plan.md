@@ -140,3 +140,8 @@ Re-check after design: unchanged. The one conscious deviation is recorded below.
 7. **US7 Checkout redesign**: `CART_CHANGED` check, component split and redesign, guest memory, saved addresses, OTP return with prefill, manual payment steps with copy buttons, confirmation page. Needs Phase 0 and US1 only; can run alongside US5 and US6.
 
 Each phase ends with the e2e additions for that story passing and the browser check for the surfaces it added.
+
+
+## Addendum: Storefront admin editor
+
+Data: reuse `collections`, `storefront_homepage`, `store_profile`; add `storefront_hero_images`, `storefront_nav_categories`, `store_social_links`, `store_seo` (3NF, no stored counts or types). API: `/admin/storefront/{stats,hero,nav,info,seo}`, `/admin/collections*`, public `/storefront/home-config` (uncached). Admin routes `/online-store` and `/online-store/builder`, components in `apps/web/src/components/storefront/`. Storefront: Belmonte-style header and footer adapted to our theme and data. See `specs/decisions.md`.

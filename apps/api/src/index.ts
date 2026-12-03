@@ -37,6 +37,8 @@ baseApp.use("*", (c, next) => {
 })
 
 baseApp.use("/storefront/*", publicCache)
+// Admin responses are never cached by any layer.
+baseApp.use("/admin/*", publicCache)
 
 baseApp.onError(errorHandler)
 

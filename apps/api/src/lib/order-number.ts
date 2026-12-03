@@ -10,3 +10,17 @@ export function generateOrderNumber(at: Date = new Date()): string {
   const suffix = Array.from(bytes, (byte) => ALPHABET[byte & 31]).join("")
   return `BG-${day}-${suffix}`
 }
+
+const bengaliDigits = "০১২৩৪৫৬৭৮৯"
+
+/**
+ * What a customer typed or pasted, as the order number it stands for: Bangla digits to ASCII, any dash to `-`, no
+ * spaces, upper case. `bg 261203 rk9h8g` and `বিজি...` style input both land on the stored form.
+ */
+export function normalizeOrderNumber(input: string): string {
+  return input
+    .replace(/[০-৯]/g, (digit) => String(bengaliDigits.indexOf(digit)))
+    .replace(/[‐-―−]/g, "-")
+    .replace(/\s+/g, "")
+    .toUpperCase()
+}

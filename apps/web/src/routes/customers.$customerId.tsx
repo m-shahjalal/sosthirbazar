@@ -10,7 +10,6 @@ import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-rout
 import { PlusIcon } from "lucide-react"
 import { type ReactNode, useEffect, useState } from "react"
 
-import { routerLink } from "../components/router-link"
 import { LoadError, OrderStatusBadge, PaymentStatusBadge } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
@@ -37,6 +36,7 @@ interface HistoryRow {
 const pageSize = 10
 
 export const Route = createFileRoute("/customers/$customerId")({
+  staticData: { crumbs: [{ section: "sales", label: "admin.nav.customers", to: "/customers" }, { label: (d) => d?.customer?.name }] },
   loader: async ({ params }) => {
     try {
       return await api.get<CustomerDetail>(`/admin/customers/${params.customerId}`)
@@ -59,7 +59,7 @@ function CustomerNotFound() {
   const t = useTranslations("admin.customers")
   return (
     <PageContainer>
-      <PageHeader title={t("notFound")} back={{ href: "/customers", label: t("back") }} renderLink={routerLink} />
+      <PageHeader title={t("notFound")} />
       <NotFoundState headingLevel={2} title={t("notFound")} description={t("notFoundDescription")} />
     </PageContainer>
   )
@@ -130,8 +130,6 @@ function CustomerPage() {
             </span>
           }
           description={customer.phone}
-          back={{ href: "/customers", label: t("back") }}
-          renderLink={routerLink}
           actions={
             canWrite ? (
               <>

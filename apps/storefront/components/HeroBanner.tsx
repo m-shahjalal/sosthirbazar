@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import {
   IconArrowRight,
   IconDiscount2,
@@ -7,8 +8,9 @@ import {
   IconShieldCheck,
   IconTruckDelivery,
 } from "@tabler/icons-react";
+import { resolveMediaUrl } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
-import { useStoreText } from "@/lib/text";
+import { fill, useStoreText } from "@/lib/text";
 
 interface HeroBannerProps {
   onShowDeals: () => void;
@@ -17,9 +19,11 @@ interface HeroBannerProps {
 export function HeroBanner({ onShowDeals }: HeroBannerProps) {
   const settings = useStoreSettings();
   const { s } = useStoreText();
+  const images = settings.home.hero.images;
+  const [active, setActive] = React.useState(0);
   return (
     <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7">
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 p-6 shadow-sm sm:p-10">
+      <div className="relative overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-emerald-50 p-6 shadow-sm sm:p-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           {/* Left copy */}
           <div className="space-y-5 lg:col-span-7">
@@ -29,8 +33,13 @@ export function HeroBanner({ onShowDeals }: HeroBannerProps) {
             </div>
 
             <h1 className="text-3xl font-bold leading-snug tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
-              {s.shell.heroTitleA}{" "}
-              <span className="text-emerald-700">{s.shell.heroTitleB}</span>
+              {settings.heroTitle ? (
+                settings.heroTitle
+              ) : (
+                <>
+                  {s.shell.heroTitleA} <span className="text-emerald-700">{s.shell.heroTitleB}</span>
+                </>
+              )}
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -39,10 +48,10 @@ export function HeroBanner({ onShowDeals }: HeroBannerProps) {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href="#catalog"
+                href={settings.home.hero.heroCtaHref || "#catalog"}
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98]"
               >
-                <span>{s.shell.startShopping}</span>
+                <span>{settings.home.hero.heroCtaLabel || s.shell.startShopping}</span>
                 <IconArrowRight className="h-4 w-4" />
               </a>
 
@@ -58,6 +67,39 @@ export function HeroBanner({ onShowDeals }: HeroBannerProps) {
           </div>
 
           {/* Right visual highlights */}
+          {images.length > 0 ? (
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-xs">
+                {images.map((image, index) => (
+                  <img
+                    key={image.url}
+                    src={resolveMediaUrl(image.url) ?? image.url}
+                    alt={image.alt}
+                    width={800}
+                    height={600}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${index === active ? "opacity-100" : "opacity-0"}`}
+                  />
+                ))}
+              </div>
+              {images.length > 1 ? (
+                <div className="mt-3 flex justify-center gap-2" role="group" aria-label={s.shell.heroSlides}>
+                  {images.map((image, index) => (
+                    <button
+                      key={image.url}
+                      type="button"
+                      aria-label={fill(s.shell.heroSlide, { number: String(index + 1) })}
+                      aria-current={index === active}
+                      onClick={() => setActive(index)}
+                      className="grid size-6 place-items-center"
+                    >
+                      <span className={`h-2 rounded-full transition-all ${index === active ? "w-6 bg-emerald-600" : "w-2 bg-slate-300"}`} />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
             <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-xs">
               <div className="mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-2xl">
@@ -80,7 +122,7 @@ export function HeroBanner({ onShowDeals }: HeroBannerProps) {
             </div>
 
             <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-xs">
-              <div className="mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+              <div className="mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
                 <IconShieldCheck className="h-5 w-5" />
               </div>
               <h3 className="text-sm font-bold text-slate-900">{s.shell.qualityTitle}</h3>
@@ -99,6 +141,7 @@ export function HeroBanner({ onShowDeals }: HeroBannerProps) {
               </p>
             </div>
           </div>
+          )}
         </div>
       </div>
     </section>

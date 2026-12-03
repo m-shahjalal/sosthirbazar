@@ -1,9 +1,7 @@
 import { useTranslations } from "@bagdad/i18n"
 import { Badge } from "@bagdad/ui/elements/badge"
 import { Button } from "@bagdad/ui/elements/button"
-import { Card, CardContent } from "@bagdad/ui/elements/card"
-import { Field, FieldDescription, FieldLabel } from "@bagdad/ui/elements/field"
-import { Input } from "@bagdad/ui/elements/input"
+import { FieldDescription } from "@bagdad/ui/elements/field"
 import { Spinner } from "@bagdad/ui/elements/spinner"
 import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
 import { NumberInput } from "@bagdad/ui/form"
@@ -19,17 +17,19 @@ import {
   useDataTable,
 } from "@bagdad/ui/table"
 import { createFileRoute, Link, redirect, useBlocker, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
-import { AlertTriangleIcon, BoxIcon, MinusIcon, PlusIcon, ScanBarcodeIcon, WalletIcon, WarehouseIcon } from "lucide-react"
+import { AlertTriangleIcon, BoxIcon, MinusIcon, PlusIcon, WalletIcon, WarehouseIcon } from "lucide-react"
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react"
 
-import { ReasonField, useProblemText } from "../components/inventory/reason-field"
+import { StockInButton } from "../components/inventory/stock-actions"
+import { ScanInput } from "../components/inventory/scan-input"
+import { ReviewDialog } from "../components/inventory/review-dialog"
 import { LoadError, RefreshButton, StatCard, Thumb } from "../components/shared"
 import { ApiError, api, mediaUrl } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
 import { useFormat, useLang } from "../lib/format"
 import { toApiQuery } from "../lib/list-api"
 import { createListSearch } from "../lib/list-search"
-import { checkAdjustment, deltaOf, type ManualReason, maxNoteLength, type StockLevel } from "../lib/stock"
+import { checkAdjustment, deltaOf, type ManualReason, type StockLevel } from "../lib/stock"
 
 interface InventoryRow {
   variantId: string
@@ -46,9 +46,6 @@ interface InventoryRow {
   level: StockLevel
   status: "active" | "archived"
   imageUrl?: string | null
-  unavailable?: number
-  committed?: number
-  incoming?: number
 }
 
 interface InventoryResponse {
@@ -77,6 +74,7 @@ const listSearch = createListSearch({
 })
 
 export const Route = createFileRoute("/products/inventory")({
+  staticData: { crumbs: [{ section: "catalog", label: "admin.nav.products", to: "/products" }, { label: "admin.nav.inventory" }] },
   validateSearch: listSearch.validateSearch,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ deps }) => {
@@ -106,7 +104,6 @@ function InventoryPage() {
   const common = useTranslations("admin.common")
   const statusLabel = useTranslations("admin.productStatus")
   const levelLabel = useTranslations("admin.stockLevel")
-  const reasonLabel = useTranslations("admin.productForm.reasons")
   const format = useFormat()
   const lang = useLang()
   const data = Route.useLoaderData()
@@ -115,16 +112,12 @@ function InventoryPage() {
   const router = useRouter()
   const pending = useRouterState({ select: (state) => state.status === "pending" })
   const errorText = useApiErrorText()
-  const problemText = useProblemText()
   const canAdjust = usePermission("product.write")
   const query = listSearch.toQuery(search)
-  const noteId = useId()
   const scanId = useId()
 
-  const [reason, setReason] = useState<ManualReason | "">("")
-  const [note, setNote] = useState("")
   const [edits, setEdits] = useState<Record<string, Edit>>({})
-  const [submitted, setSubmitted] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [shortages, setShortages] = useState<Record<string, number>>({})
   const [scan, setScan] = useState("")
@@ -174,54 +167,34 @@ function InventoryPage() {
     setShortages({})
     setEdits((current) => {
       const next = { ...current }
-      if (value === null) delete next[row.variantId]
+      // Back to the number it already is: nothing to save for this row.
+      if (value === null || value === row.onHand) delete next[row.variantId]
       else next[row.variantId] = { value, name: rowName(row), onHand: row.onHand, continueSelling: row.continueSelling }
       return next
     })
   }
 
-  async function changeReason(next: ManualReason | "") {
-    if (editCount > 0 && reason && next !== reason && (reason === "count") !== (next === "count")) {
-      const ok = await confirm({
-        title: t("switchReasonTitle"),
-        description: t("switchReasonDescription"),
-        confirmLabel: t("switchReasonConfirm"),
-      })
-      if (!ok) return
-      setEdits({})
-    }
-    setShortages({})
-    setReason(next)
-  }
-
-  function problemOf(variantId: string, edit: Edit) {
-    return checkAdjustment({ reason, value: edit.value, onHand: edit.onHand, continueSelling: edit.continueSelling })
-  }
-
-  const problems = Object.entries(edits).filter(([variantId, edit]) => reason !== "" && problemOf(variantId, edit) !== null)
-
-  async function save() {
-    setSubmitted(true)
-    if (!reason || editCount === 0 || problems.length > 0) return
+  async function save(reason: ManualReason, note: string) {
+    if (editCount === 0) return
     setSaving(true)
     setShortages({})
     try {
       await api.post("/admin/inventory/adjustments", {
         reason,
-        note: note.trim() || undefined,
+        note: note || undefined,
         items: Object.entries(edits).map(([variantId, edit]) =>
-          reason === "count" ? { variantId, counted: edit.value } : { variantId, delta: edit.value },
+          reason === "count" ? { variantId, counted: edit.value } : { variantId, delta: (edit.value ?? edit.onHand) - edit.onHand },
         ),
       })
       toast.success(t("savedAll", { count: editCount }))
       setEdits({})
-      setNote("")
-      setSubmitted(false)
+      setReviewing(false)
       await router.invalidate()
     } catch (error) {
       if (error instanceof ApiError && error.code === "STOCK_BELOW_ZERO") {
         const list = (error.details.shortages ?? []) as { variantId: string; onHand: number }[]
         setShortages(Object.fromEntries(list.map((item) => [item.variantId, item.onHand])))
+        setReviewing(false)
       }
       toast.error(errorText(error))
     } finally {
@@ -294,37 +267,19 @@ function InventoryPage() {
         },
       },
       {
-        id: "unavailable",
-        meta: { label: "Unavailable" },
-        header: "Unavailable",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <span className="tabular-nums text-muted-foreground">{format.number(row.original.unavailable ?? 0)}</span>
-        ),
-      },
-      {
-        id: "committed",
-        meta: { label: "Committed" },
-        header: "Committed",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <span className="tabular-nums text-muted-foreground">{format.number(row.original.committed ?? 0)}</span>
-        ),
-      },
-      {
         id: "edit",
-        meta: { label: "Available" },
+        meta: { label: t("newOnHand") },
         accessorKey: "onHand",
-        header: ({ column }) => <DataTableColumnHeader column={column} title="Available" />,
+        header: ({ column }) => <DataTableColumnHeader column={column} title={t("newOnHand")} />,
         enableSorting: true,
         enableHiding: false,
         cell: ({ row }) => <EditCell item={row.original} />,
       },
       {
         id: "onHand",
-        meta: { label: "On hand" },
+        meta: { label: t("onHand") },
         accessorKey: "onHand",
-        header: ({ column }) => <DataTableColumnHeader column={column} title="On hand" />,
+        header: ({ column }) => <DataTableColumnHeader column={column} title={t("onHand")} />,
         enableSorting: true,
         cell: ({ row }) => {
           const isLow = row.original.onHand <= row.original.lowStockThreshold
@@ -336,21 +291,12 @@ function InventoryPage() {
               {isLow ? (
                 <AlertTriangleIcon
                   className="size-3.5 shrink-0 text-amber-500"
-                  aria-label="Stock at or below reorder level"
+                  aria-label={t("belowReorder")}
                 />
               ) : null}
             </div>
           )
         },
-      },
-      {
-        id: "incoming",
-        meta: { label: "Incoming" },
-        header: "Incoming",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <span className="tabular-nums text-muted-foreground">{format.number(row.original.incoming ?? 0)}</span>
-        ),
       },
       {
         id: "actions",
@@ -376,10 +322,9 @@ function InventoryPage() {
   })
 
   const tooMany = editCount > maxItems
-  const reasonError = submitted && !reason ? problemText("reason", { reason, onHand: 0 }) : undefined
+  const invalid = Object.values(edits).some((edit) => checkAdjustment({ reason: "count", value: edit.value, onHand: edit.onHand, continueSelling: edit.continueSelling }) !== null)
 
   const editContext = {
-    reason,
     edits,
     shortages,
     saving,
@@ -400,9 +345,12 @@ function InventoryPage() {
         <PageHeader
           title={t("title")}
           description={t("description")}
-          back={{ href: "/products", label: products("title") }}
-          renderLink={(item, props) => <Link to={item.href as "/products"} {...(props as object)} />}
-          actions={<RefreshButton />}
+          actions={
+            <>
+              <RefreshButton />
+              <StockInButton />
+            </>
+          }
         />
       }
       toolbar={
@@ -419,45 +367,31 @@ function InventoryPage() {
             />
           </div>
           {canAdjust ? (
-            <Card>
-              <CardContent className="grid gap-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)]">
-                <ReasonField value={reason} onChange={(next) => void changeReason(next)} error={reasonError} />
-                <Field>
-                  <FieldLabel htmlFor={noteId}>
-                    {t("note")} <span className="text-muted-foreground">({t("noteOptional")})</span>
-                  </FieldLabel>
-                  <Input id={noteId} maxLength={maxNoteLength} placeholder={t("notePlaceholder")} value={note} onChange={(event) => setNote(event.target.value)} />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={scanId}>
-                    <ScanBarcodeIcon className="size-4" aria-hidden="true" />
-                    {t("scanLabel")}
-                  </FieldLabel>
-                  <Input
-                    id={scanId}
-                    inputMode="text"
-                    autoComplete="off"
-                    placeholder={t("scanPlaceholder")}
-                    value={scan}
-                    aria-describedby={`${scanId}-help`}
-                    onChange={(event) => {
-                      setScan(event.target.value)
-                      setScanState(null)
-                    }}
-                    onKeyDown={(event) => {
-                      // A scanner types the code and presses Enter.
-                      if (event.key === "Enter") {
-                        event.preventDefault()
-                        void lookup(scan)
-                      }
-                    }}
-                  />
-                  <FieldDescription id={`${scanId}-help`} role="status" className={scanState?.kind === "missing" ? "text-destructive" : undefined}>
-                    {scanState ? scanState.text : t("scanHint")}
-                  </FieldDescription>
-                </Field>
-              </CardContent>
-            </Card>
+            <div className="grid gap-1.5">
+              <ScanInput
+                id={scanId}
+                className="sm:max-w-md"
+                aria-label={t("scanLabel")}
+                inputMode="text"
+                placeholder={t("scanPlaceholder")}
+                value={scan}
+                aria-describedby={`${scanId}-help`}
+                onChange={(event) => {
+                  setScan(event.target.value)
+                  setScanState(null)
+                }}
+                onKeyDown={(event) => {
+                  // A scanner types the code and presses Enter.
+                  if (event.key === "Enter") {
+                    event.preventDefault()
+                    void lookup(scan)
+                  }
+                }}
+              />
+              <FieldDescription id={`${scanId}-help`} role="status" className={scanState?.kind === "missing" ? "text-destructive" : undefined}>
+                {scanState ? scanState.text : t("scanHint")}
+              </FieldDescription>
+            </div>
           ) : null}
           <DataTableToolbar
             api={tableApi}
@@ -500,13 +434,12 @@ function InventoryPage() {
             >
               <span role="status" className="me-auto text-sm text-muted-foreground">
                 {t("pending", { count: editCount })}
-                {reason ? ` - ${reasonLabel(reason)}` : ""}
                 {tooMany ? ` - ${t("tooManyRows")}` : ""}
               </span>
               <Button type="button" variant="outline" disabled={saving} onClick={() => setEdits({})}>
                 {t("discard")}
               </Button>
-              <Button type="button" disabled={saving || tooMany || problems.length > 0} onClick={() => void save()}>
+              <Button type="button" disabled={saving || tooMany || invalid} onClick={() => setReviewing(true)}>
                 {saving ? <Spinner /> : null}
                 {t("saveAll")}
               </Button>
@@ -516,12 +449,25 @@ function InventoryPage() {
       }
       pagination={<DataTablePagination api={tableApi} />}
     />
+    {reviewing ? (
+      <ReviewDialog
+        items={Object.entries(edits).map(([variantId, edit]) => ({
+          variantId,
+          name: edit.name,
+          onHand: edit.onHand,
+          next: edit.value ?? edit.onHand,
+          continueSelling: edit.continueSelling,
+        }))}
+        saving={saving}
+        onCancel={() => setReviewing(false)}
+        onConfirm={(reason, note) => void save(reason, note)}
+      />
+    ) : null}
     </EditContext>
   )
 }
 
 interface EditState {
-  reason: ManualReason | ""
   edits: Record<string, Edit>
   shortages: Record<string, number>
   saving: boolean
@@ -540,21 +486,20 @@ function useEditState() {
   return state
 }
 
-/** Quick + / - stock adjustment buttons for one row. */
+/** Quick + / - buttons for one row: they move the new on hand by one. */
 function QuickAdjustCell({ item }: { item: InventoryRow }) {
-  const { reason, edits, saving, canAdjust, setValue, label } = useEditState()
-  const edit = edits[item.variantId]
-  const current = edit?.value ?? (reason === "count" || reason === "" ? item.onHand : 0)
-  const disabled = !canAdjust || !reason || saving
+  const { edits, saving, canAdjust, setValue, label } = useEditState()
+  const current = edits[item.variantId]?.value ?? item.onHand
+  const disabled = !canAdjust || saving
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
         type="button"
         variant="outline"
         size="icon-sm"
-        disabled={disabled}
+        disabled={disabled || (current <= 0 && !item.continueSelling)}
         aria-label={`Decrease stock: ${label(item)}`}
-        onClick={() => setValue(item, reason === "count" ? Math.max(0, current - 1) : current - 1)}
+        onClick={() => setValue(item, current - 1)}
       >
         <MinusIcon className="size-3.5" aria-hidden="true" />
       </Button>
@@ -572,44 +517,38 @@ function QuickAdjustCell({ item }: { item: InventoryRow }) {
   )
 }
 
-function EditHeader() {
-  const t = useTranslations("admin.inventory")
-  const { reason } = useEditState()
-  return <span>{reason === "count" || reason === "" ? t("counted") : t("change")}</span>
-}
-
-/** The quantity field of one row. A component of its own, reading the page state, so its input keeps focus while the state changes. */
+/** The new on hand of one row. A component of its own, reading the page state, so its input keeps focus while the state changes. */
 function EditCell({ item }: { item: InventoryRow }) {
   const t = useTranslations("admin.inventory")
+  const problems = useTranslations("admin.inventory.problems")
   const format = useFormat()
-  const problemText = useProblemText()
-  const { reason, edits, shortages, saving, canAdjust, flash, setValue, register, label } = useEditState()
+  const { edits, shortages, saving, canAdjust, flash, setValue, register, label } = useEditState()
   const edit = edits[item.variantId]
-  const problem = edit && reason ? checkAdjustment({ reason, value: edit.value, onHand: edit.onHand, continueSelling: edit.continueSelling }) : null
+  const problem = edit ? checkAdjustment({ reason: "count", value: edit.value, onHand: edit.onHand, continueSelling: edit.continueSelling }) : null
   const shortage = shortages[item.variantId]
-  const message =
-    shortage !== undefined ? t("shortage", { count: shortage }) : problem && reason ? problemText(problem, { reason, onHand: item.onHand }) : undefined
-  const next = edit && reason && edit.value !== null && !problem ? item.onHand + deltaOf(reason, edit.value, item.onHand) : null
+  const message = shortage !== undefined ? t("shortage", { count: shortage }) : problem === "below_zero" ? problems("countBelowZero") : problem === "number" ? problems("number") : undefined
+  const delta = edit && edit.value !== null && !problem ? edit.value - item.onHand : null
   return (
     <div className="grid min-w-36 gap-1">
       <NumberInput
         ref={(element: HTMLInputElement | null) => register(item.variantId, element)}
         decimal={false}
-        disabled={!canAdjust || !reason || saving}
-        aria-label={`${reason === "count" || reason === "" ? t("counted") : t("change")}: ${label(item)}`}
+        disabled={!canAdjust || saving}
+        aria-label={`${t("newOnHand")}: ${label(item)}`}
         aria-invalid={Boolean(message)}
         className={flash === item.variantId ? "ring-3 ring-ring" : undefined}
         placeholder={format.number(item.onHand)}
-        value={edit?.value ?? (reason === "count" || reason === "" ? item.onHand : null)}
+        value={edit?.value ?? item.onHand}
         onValueChange={(value) => setValue(item, value)}
       />
       {message ? (
         <p role="alert" className="text-xs text-destructive">
           {message}
         </p>
-      ) : next !== null ? (
+      ) : delta !== null ? (
         <p className="text-xs text-muted-foreground tabular-nums">
-          {t("newOnHand")}: {format.number(next)}
+          {t("change")}: {delta > 0 ? "+" : ""}
+          {format.number(delta)}
         </p>
       ) : null}
     </div>

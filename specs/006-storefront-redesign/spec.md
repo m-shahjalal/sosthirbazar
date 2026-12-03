@@ -263,3 +263,16 @@ Resolved by the owner on 2026-12-03:
 - Draft or unpublished products inside manual collections are hidden on the storefront; the admin collection editor shows a "not published" tag on those rows.
 - The bottom-nav Offers slot is the `showInBottomNav` flag on a `main` menu item (at most one per menu).
 - Only the owner can write and publish menus, collections and the homepage; staff can only read (`storefront` permission).
+
+
+## Addendum: Storefront admin editor
+
+Admin: Online store > Storefront (`/online-store`) shows the title, a description, a "View store" link, a "Store builder" button and six KPI cards with real data from the last 30 days. The Store builder (`/online-store/builder`) holds the Home page cards, each with an Edit dialog:
+
+- Hero and top badge: images, headline, subtitle, call to action, and the announcement bar text, link and on/off switch.
+- Header navigation: at most 5 categories from the category tree, reordered with up and down buttons. The limit is enforced in the UI, the API (`NAV_CATEGORIES_MAX`) and the database.
+- Collections: table (name, product count, order, type featured, seasonal or manual, shuffle, visibility, schedule); dialog to create, rename, delete, reorder, attach and detach products with a search, order products, shuffle and show on the home page.
+- Basic store information: phone, WhatsApp, email, address, social links, about, mission, vision.
+- Store SEO: site title, meta description, share image, keywords.
+
+The storefront shows all of it (header navigation, hero, top badge, home collection rows, footer, contact page, metadata). Menus and Homepage no longer have their own admin pages.

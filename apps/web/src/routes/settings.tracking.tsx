@@ -26,6 +26,7 @@ interface TrackingSettings {
 const eventKeys = ["trackPageView", "trackViewContent", "trackAddToCart", "trackInitiateCheckout", "trackPurchase"] as const
 
 export const Route = createFileRoute("/settings/tracking")({
+  staticData: { crumbs: [{ label: "admin.settings.trackingNav" }] },
   loader: async () => {
     const { metaAccessTokenConfigured, events, ...rest } = await api.get<{
       metaPixelId: string

@@ -204,16 +204,16 @@ export function AdminLayout({
       </a>
       <Sidebar collapsible="icon">
         {brand ? (
-          <SidebarHeader data-slot="admin-brand">{brand}</SidebarHeader>
+          <SidebarHeader data-slot="admin-brand" className="px-3 pt-3 group-data-[collapsible=icon]:px-2">{brand}</SidebarHeader>
         ) : null}
-        <SidebarContent>
+        <SidebarContent className="px-1 group-data-[collapsible=icon]:px-0">
           <nav
             aria-label={t("mainNavigation")}
             data-slot="admin-nav"
-            className="flex flex-col gap-2"
+            className="flex flex-col"
           >
             {groups.map((group) => (
-              <SidebarGroup key={group.id}>
+              <SidebarGroup key={group.id} className="py-1">
                 {group.label ? (
                   <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
                 ) : null}
@@ -243,7 +243,7 @@ export function AdminLayout({
           </nav>
         </SidebarContent>
         {userMenu ? (
-          <SidebarFooter data-slot="admin-user-menu">{userMenu}</SidebarFooter>
+          <SidebarFooter data-slot="admin-user-menu" className="px-3 pb-3 group-data-[collapsible=icon]:px-2">{userMenu}</SidebarFooter>
         ) : null}
         <SidebarRail
           aria-label={t("toggleSidebar")}

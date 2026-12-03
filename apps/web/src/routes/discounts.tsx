@@ -68,6 +68,7 @@ interface Discount {
 const listSearch = createListSearch({ sortIds: ["name", "usage", "createdAt"], filterIds: ["q", "status", "type"] })
 
 export const Route = createFileRoute("/discounts")({
+  staticData: { crumbs: [{ section: "sales", label: "admin.nav.discounts" }] },
   validateSearch: listSearch.validateSearch,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ deps }) => {

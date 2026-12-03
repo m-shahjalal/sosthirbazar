@@ -4,42 +4,42 @@ Format: `- [ ] T### [P?] [US?] description with file paths`. `[P]` means it can 
 
 ## Phase 0: Foundation (blocks every story)
 
-- [ ] T001 Back up local D1 to `scratchpad/before-006.sqlite`
-- [ ] T001a Move the existing e2e scripts from `/private/tmp/claude-501/-Users-shahjalal-workspace-bagdad/1c641578-8d6f-453b-84bb-7bc61ff23daf/scratchpad/e2e_*.py` into `scripts/e2e/` (repo root), fix any hard-coded scratchpad paths, and add `scripts/e2e/README.md` covering how to start the API on port 4300 (local D1, `.dev.vars`), the env vars the scripts read, how to run one script or all, and how to run the cleanup to the baseline; `e2e_006.py` (T032 onward) lives there too
-- [ ] T002 [P] `packages/ui/src/elements/sortable-list.tsx` and `sortable-tree.tsx` (dnd-kit, pointer, touch and keyboard sensors, announcements, `maxDepth` prop, indent and outdent by keyboard) with tests and a `dev.ui` entry; add `@dnd-kit/*` to `packages/ui/package.json`
-- [ ] T003 [P] `packages/contracts/src/home-sections.ts`: Zod schemas for the nine section types, `Text`, `Image`, `Link`, `sectionTypes`, limits (25 sections, 50 blocks, 256 KB), defaults; tests for valid and invalid documents and union parity
-- [ ] T004 Schema files `apps/api/src/database/schema/menu.schema.ts`, `collection.schema.ts`, `page.schema.ts`; extend `category.schema.ts` (`name_en`, `description_en`, `show_in_menu`); drop `storefrontHomepage` from `settings.schema.ts`; export from `index.ts`
-- [ ] T005 `drizzle-kit generate --name storefront_redesign`; hand review; append triggers (category and menu depth, cycle, slug history, link shape, kind immutable, manual or automated only, page version immutable, no delete with children), seeds (`menus` main and footer, footer "Track order" item, `pages.home`), the guarded `storefront_homepage` data migration into version 1 and the `all-products` collection, then `DROP TABLE storefront_homepage`
-- [ ] T006 Rehearse the migration on `scratchpad/before-006.sqlite` copy and on an empty database; apply to local; `drizzle-kit generate` reports no changes and `check` passes; integrity and foreign key checks
-- [ ] T007 [P] SQL level vitest for every trigger and CHECK (depth 4, cycle, history clash, link mismatch, kind change, version update, delete with children) in `apps/api/src/lib/storefront-schema.test.ts`
-- [ ] T008 [P] `apps/api/src/database/README.md`: table list, normal-form rows, removal of `storefront_homepage`, "no stored depth" note, audit queries
-- [ ] T009 `apps/api/src/lib/cache-purge.ts` (`purgeTags`, zone list, stub base URL `CF_API_BASE` for tests, failure to warning) and env config (`CF_ZONE_IDS`, `CF_PURGE_TOKEN`, `PREVIEW_SECRET`, `IMAGE_RESIZING`, `STOREFRONT_ORIGIN`) in `config/env.ts`, `.dev.vars.example`, `wrangler.jsonc`
-- [ ] T010 Rewrite `apps/api/src/middleware/cache.ts`: `Cache-Tag` from route-declared tags, widened allow-list, `s-maxage` bounded by next Dhaka midnight or schedule edge, ETag and 304 kept, no-store for preview and admin; update its tests
-- [ ] T011 `storefront` permission in `apps/api/src/auth/permissions.ts`, `requiredFor` for `/admin/menus`, `/admin/collections`, `/admin/pages`; permission tests
-- [ ] T012 [P] i18n scaffolding: key groups and error codes in `packages/i18n/src/messages/{storefront,admin}.ts` for bn and en (filled per story); parity test green
-- [ ] T013 [P] Storefront tokens in `apps/storefront/app/globals.css` (brand, strong, stronger, accent, surface, emerald ramp, type scale, spacing, 1280 container), global `:focus-visible`, reduced-motion rules; remove sky, rose, lime usages
-- [ ] T014 [P] Contrast test `apps/storefront/scripts/contrast.test.ts` over every foreground and background token pair (AA 4.5 and 3), plus a guard script for `outline-none` without `focus-visible`
-- [ ] T015 [P] Self-hosted fonts: subset Hind Siliguri (400, 500, 600, 700) and Noto Sans Bengali to bengali and latin `woff2` in `apps/storefront/public/fonts/`, `@font-face` with `font-display: swap`, preload the above-the-fold weights, remove Google Fonts links in `app/layout.tsx`
-- [ ] T016 [P] `apps/storefront/lib/image.ts` (`srcset` at 160, 320, 640, 960, `sizes`, `IMAGE_RESIZING` switch, fetchpriority for the first hero) with tests
-- [ ] T017 [P] `apps/storefront/lib/list-params.ts` (parse, normalise Bangla digits, drop defaults, serialise) with tests
-- [ ] T018 Admin navigation entries (Menus, Collections, Online store) in `apps/web/src/components/app-shell.tsx` with bn and en labels
+- [X] T001 Back up local D1 to `scratchpad/before-006.sqlite`
+- [X] T001a Move the existing e2e scripts from `/private/tmp/claude-501/-Users-shahjalal-workspace-bagdad/1c641578-8d6f-453b-84bb-7bc61ff23daf/scratchpad/e2e_*.py` into `scripts/e2e/` (repo root), fix any hard-coded scratchpad paths, and add `scripts/e2e/README.md` covering how to start the API on port 4300 (local D1, `.dev.vars`), the env vars the scripts read, how to run one script or all, and how to run the cleanup to the baseline; `e2e_006.py` (T032 onward) lives there too
+- [X] T002 [P] `packages/ui/src/elements/sortable-list.tsx` and `sortable-tree.tsx` (dnd-kit, pointer, touch and keyboard sensors, announcements, `maxDepth` prop, indent and outdent by keyboard) with tests and a `dev.ui` entry; add `@dnd-kit/*` to `packages/ui/package.json`
+- [X] T003 [P] `packages/contracts/src/home-sections.ts`: Zod schemas for the nine section types, `Text`, `Image`, `Link`, `sectionTypes`, limits (25 sections, 50 blocks, 256 KB), defaults; tests for valid and invalid documents and union parity
+- [X] T004 Schema files `apps/api/src/database/schema/menu.schema.ts`, `collection.schema.ts`, `page.schema.ts`; extend `category.schema.ts` (`name_en`, `description_en`, `show_in_menu`); drop `storefrontHomepage` from `settings.schema.ts`; export from `index.ts`
+- [X] T005 `drizzle-kit generate --name storefront_redesign`; hand review; append triggers (category and menu depth, cycle, slug history, link shape, kind immutable, manual or automated only, page version immutable, no delete with children), seeds (`menus` main and footer, footer "Track order" item, `pages.home`), the guarded `storefront_homepage` data migration into version 1 and the `all-products` collection, then `DROP TABLE storefront_homepage`
+- [X] T006 Rehearse the migration on `scratchpad/before-006.sqlite` copy and on an empty database; apply to local; `drizzle-kit generate` reports no changes and `check` passes; integrity and foreign key checks
+- [X] T007 [P] SQL level vitest for every trigger and CHECK (depth 4, cycle, history clash, link mismatch, kind change, version update, delete with children) in `apps/api/src/lib/storefront-schema.test.ts`
+- [X] T008 [P] `apps/api/src/database/README.md`: table list, normal-form rows, removal of `storefront_homepage`, "no stored depth" note, audit queries
+- [X] T009 `apps/api/src/lib/cache-purge.ts` (`purgeTags`, zone list, stub base URL `CF_API_BASE` for tests, failure to warning) and env config (`CF_ZONE_IDS`, `CF_PURGE_TOKEN`, `PREVIEW_SECRET`, `IMAGE_RESIZING`, `STOREFRONT_ORIGIN`) in `config/env.ts`, `.dev.vars.example`, `wrangler.jsonc`
+- [X] T010 Rewrite `apps/api/src/middleware/cache.ts`: `Cache-Tag` from route-declared tags, widened allow-list, `s-maxage` bounded by next Dhaka midnight or schedule edge, ETag and 304 kept, no-store for preview and admin; update its tests
+- [X] T011 `storefront` permission in `apps/api/src/auth/permissions.ts`, `requiredFor` for `/admin/menus`, `/admin/collections`, `/admin/pages`; permission tests
+- [X] T012 [P] i18n scaffolding: key groups and error codes in `packages/i18n/src/messages/{storefront,admin}.ts` for bn and en (filled per story); parity test green
+- [X] T013 [P] Storefront tokens in `apps/storefront/app/globals.css` (brand, strong, stronger, accent, surface, emerald ramp, type scale, spacing, 1280 container), global `:focus-visible`, reduced-motion rules; remove sky, rose, lime usages
+- [X] T014 [P] Contrast test `apps/storefront/scripts/contrast.test.ts` over every foreground and background token pair (AA 4.5 and 3), plus a guard script for `outline-none` without `focus-visible`
+- [X] T015 [P] Self-hosted fonts: subset Hind Siliguri (400, 500, 600, 700) and Noto Sans Bengali to bengali and latin `woff2` in `apps/storefront/public/fonts/`, `@font-face` with `font-display: swap`, preload the above-the-fold weights, remove Google Fonts links in `app/layout.tsx`
+- [X] T016 [P] `apps/storefront/lib/image.ts` (`srcset` at 160, 320, 640, 960, `sizes`, `IMAGE_RESIZING` switch, fetchpriority for the first hero) with tests
+- [X] T017 [P] `apps/storefront/lib/list-params.ts` (parse, normalise Bangla digits, drop defaults, serialise) with tests
+- [X] T018 Admin navigation entries (Menus, Collections, Online store) in `apps/web/src/components/app-shell.tsx` with bn and en labels
 
 ## Phase 1: US1 Header and navigation (P1)
 
-- [ ] T019 [US1] `apps/api/src/lib/menus.ts`: validate tree (depth 3, 60 items, labels, link shape, one bottom nav item, 8 top items in main), save in one batch with `baseUpdatedAt`, resolve targets with warnings, effective language
-- [ ] T020 [US1] `apps/api/src/modules/admin/menus.ts` (list, get, put, link-targets) registered in `modules/admin/index.ts`; purge `menu:<handle>`; vitest for validation and resolve
-- [ ] T021 [US1] `apps/api/src/modules/storefront/menus.ts` `GET /storefront/menus/{handle}` with tags, hidden and unresolvable items omitted; vitest
-- [ ] T022 [P] [US1] Admin `apps/web/src/routes/menus.tsx` and `menus.$handle.tsx`: nested drag editor on `SortableTree`, item dialog (bn and en label, badge, link type picker for collection, category, product, page incl. Track order, URL), visibility switch, per-item warnings, sticky unsaved bar, 409 reload prompt; strings bn and en
-- [ ] T023 [P] [US1] Storefront `lib/storefront-api.ts` typed clients for menus and categories tree; `lib/nav-context.tsx` provider fed from `app/layout.tsx`
-- [ ] T024 [US1] `components/header/Header.tsx`: logo with width and height, global search field, language switch, account, cart (green, white-on-`#0d5620` badge, no "0" pill), 44px targets, non-sticky dismissible announcement, no location element (remove `IconMapPin` and `shell.zone`)
-- [ ] T025 [US1] `components/header/PrimaryNav.tsx` and `MegaMenu.tsx`: "Shop all" plus admin items, 150ms hover intent, click and Enter, Esc closes and returns focus, arrow key navigation, 2 levels, lazy L2, "See all (n)" links
-- [ ] T026 [US1] `components/header/MobileDrawer.tsx` (admin items, categories accordion with L1 to L3 drill-down and back, language, account, Track order), `BottomNav.tsx` (Home, Categories, Offers, Cart, Account, safe-area inset, no duplicate cart badge), `CartBar.tsx` above the nav, hide-on-scroll header at 56px
-- [ ] T027 [US1] `components/Footer.tsx` rendering the `footer` menu with the current year and category links; Track order in the header utility area
-- [ ] T028 [P] [US1] `app/track/page.tsx` and `components/TrackOrderForm.tsx`: order number and phone, client validation (shape, Bangla digits), one generic bn/en not found message, 429 message, redirect signed-in customers to `/account`, `lookupOrder` in `lib/storefront-api.ts`, opens `/orders/[orderNumber]?phone=`
-- [ ] T029 [P] [US1] API check that the order lookup answers identical status and body for unknown order, wrong phone and malformed phone, keeps its rate limit, and sends `no-store`; vitest in `modules/storefront`
-- [ ] T030 [P] [US1] Confirmation page: `CopyOrderNumber` button (text feedback and aria-live) and the tracking note in `app/orders/[orderNumber]/page.tsx` and `components/OrderView.tsx`; bn and en strings
-- [ ] T031 [US1] bn and en strings for header, nav, drawer, bottom nav, footer, track (`storefront.nav`, `storefront.track`, `admin.menus`)
-- [ ] T032 [US1] E2E `scripts/e2e/e2e_006.py` section "nav": menu CRUD, depth 4 refused (API and SQL), hidden item, missing target, 409 stale, staff read-only; track order (success, three identical failures, rate limit 429, signed-in redirect, footer default item, menu page link, confirmation note)
+- [X] T019 [US1] `apps/api/src/lib/menus.ts`: validate tree (depth 3, 60 items, labels, link shape, one bottom nav item, 8 top items in main), save in one batch with `baseUpdatedAt`, resolve targets with warnings, effective language
+- [X] T020 [US1] `apps/api/src/modules/admin/menus.ts` (list, get, put, link-targets) registered in `modules/admin/index.ts`; purge `menu:<handle>`; vitest for validation and resolve
+- [X] T021 [US1] `apps/api/src/modules/storefront/menus.ts` `GET /storefront/menus/{handle}` with tags, hidden and unresolvable items omitted; vitest
+- [X] T022 [P] [US1] Admin `apps/web/src/routes/menus.tsx` and `menus.$handle.tsx`: nested drag editor on `SortableTree`, item dialog (bn and en label, badge, link type picker for collection, category, product, page incl. Track order, URL), visibility switch, per-item warnings, sticky unsaved bar, 409 reload prompt; strings bn and en
+- [X] T023 [P] [US1] Storefront `lib/storefront-api.ts` typed clients for menus and categories tree; `lib/nav-context.tsx` provider fed from `app/layout.tsx`
+- [X] T024 [US1] `components/header/Header.tsx`: logo with width and height, global search field, language switch, account, cart (green, white-on-`#0d5620` badge, no "0" pill), 44px targets, non-sticky dismissible announcement, no location element (remove `IconMapPin` and `shell.zone`)
+- [X] T025 [US1] `components/header/PrimaryNav.tsx` and `MegaMenu.tsx`: "Shop all" plus admin items, 150ms hover intent, click and Enter, Esc closes and returns focus, arrow key navigation, 2 levels, lazy L2, "See all (n)" links
+- [X] T026 [US1] `components/header/MobileDrawer.tsx` (admin items, categories accordion with L1 to L3 drill-down and back, language, account, Track order), `BottomNav.tsx` (Home, Categories, Offers, Cart, Account, safe-area inset, no duplicate cart badge), `CartBar.tsx` above the nav, hide-on-scroll header at 56px
+- [X] T027 [US1] `components/Footer.tsx` rendering the `footer` menu with the current year and category links; Track order in the header utility area
+- [X] T028 [P] [US1] `app/track/page.tsx` and `components/TrackOrderForm.tsx`: order number and phone, client validation (shape, Bangla digits), one generic bn/en not found message, 429 message, redirect signed-in customers to `/account`, `lookupOrder` in `lib/storefront-api.ts`, opens `/orders/[orderNumber]?phone=`
+- [X] T029 [P] [US1] API check that the order lookup answers identical status and body for unknown order, wrong phone and malformed phone, keeps its rate limit, and sends `no-store`; vitest in `modules/storefront`
+- [X] T030 [P] [US1] Confirmation page: `CopyOrderNumber` button (text feedback and aria-live) and the tracking note in `app/orders/[orderNumber]/page.tsx` and `components/OrderView.tsx`; bn and en strings
+- [X] T031 [US1] bn and en strings for header, nav, drawer, bottom nav, footer, track (`storefront.nav`, `storefront.track`, `admin.menus`)
+- [X] T032 [US1] E2E `scripts/e2e/e2e_006.py` section "nav": menu CRUD, depth 4 refused (API and SQL), hidden item, missing target, 409 stale, staff read-only; track order (success, three identical failures, rate limit 429, signed-in redirect, footer default item, menu page link, confirmation note)
 - [ ] T033 [US1] Browser pass bn and en at 1280px and 390px: header, mega menu (hover, click, keyboard, Esc), drawer drill-down, bottom nav with and without cart bar, footer, `/track`, confirmation page, admin menu editor drag by mouse and keyboard; screenshots checked, fix anything off
 
 ## Phase 2: US2 Category tree (P2)
@@ -143,3 +143,14 @@ Format: `- [ ] T### [P?] [US?] description with file paths`. `[P]` means it can 
 - Within a story: API tasks, then UI tasks (marked [P]), then strings, then e2e, then browser pass.
 - US7 needs only Phase 0 and US1 (header, `CopyOrderNumber` from T030); T093 comes before T099; T094 before T095.
 - Task count: 107 (T001a is the extra early task).
+
+## Phase 8: Storefront admin editor (redesign of the Online store admin, replaces the Homepage and Menus pages)
+
+- [X] T101 Migration `storefront_editor`: `storefront_hero_images`, `storefront_nav_categories` (max 5 trigger), `store_social_links`, `store_seo`; columns on `collections` (`sort_order`, `show_on_home`), `store_profile` (`whatsapp`, `about`, `mission`, `vision`), `storefront_homepage` (announcement enabled and link, CTA); applied locally; `db:check` clean
+- [X] T102 `apps/api/src/lib/storefront-editor.ts` and `modules/admin/storefront.ts`: stats, hero, nav, info, SEO, collections CRUD, reorder, product list; `storefront` permission on `/admin/storefront/*`
+- [X] T103 `modules/storefront/home-config.ts` `GET /storefront/home-config` (uncached)
+- [X] T104 API tests `lib/storefront-editor.test.ts`: nav limit (API and trigger), hero, info, SEO, collections CRUD, reorder, products, delete guard, home config, stats
+- [X] T105 Admin `/online-store` (overview with six KPI cards) and `/online-store/builder` (five cards with edit dialogs); redirects from `/menus*`; sidebar item Storefront; bn and en strings (`admin.storefrontPage`)
+- [X] T106 Storefront renders it: top badge, header nav categories, hero (images, CTA), home collection rows, Belmonte-style footer with store information and social links, contact page about, mission and vision, SEO metadata
+- [X] T107 Browser pass (screenshots in `specs/006-storefront-redesign/screens/`)
+- [ ] T108 Browser pass in Bangla at 390px for the admin builder, and the hero image upload and social link edit through the dialogs (API verified, UI path covered for nav and collections only)

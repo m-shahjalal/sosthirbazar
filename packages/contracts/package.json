@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./list-query": "./src/list-query.ts"
+    "./list-query": "./src/list-query.ts",
+    "./home-sections": "./src/home-sections.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -8,7 +8,6 @@ import { accountApi, AccountError } from "@/lib/account-api";
 import { useAccount } from "@/lib/account-context";
 import type { OrderDetailResponse } from "@/lib/storefront-api";
 import { useStoreText } from "@/lib/text";
-import { Header } from "./Header";
 import { OrderView } from "./OrderView";
 
 export function AccountOrderClient({ orderNumber }: { orderNumber: string }) {
@@ -37,7 +36,6 @@ export function AccountOrderClient({ orderNumber }: { orderNumber: string }) {
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <Header showSearch={false} />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <Link href="/account" className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700">
           <IconArrowLeft className="h-3.5 w-3.5" />
@@ -46,7 +44,7 @@ export function AccountOrderClient({ orderNumber }: { orderNumber: string }) {
         {order ? (
           <OrderView order={order} lang={lang} />
         ) : problem ? (
-          <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+          <div role="alert" className="rounded-2xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm font-medium text-danger-700">
             {problem === "missing" ? t.notFound : t.loadError}
           </div>
         ) : (

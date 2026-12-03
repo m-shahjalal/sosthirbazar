@@ -17,8 +17,15 @@
   "vars": {
     "ENVIRONMENT": "development",
     "CORS_ORIGIN": "http://localhost:3000,http://localhost:3001",
-    "BETTER_AUTH_URL": "http://localhost:4000"
+    "BETTER_AUTH_URL": "http://localhost:4000",
+    "STOREFRONT_ORIGIN": "http://localhost:3001",
+    "IMAGE_RESIZING": "off"
   },
+  //   Storefront (006): CF_ZONE_IDS (comma separated zone ids) and secret CF_PURGE_TOKEN (Cache Purge permission) let an admin
+  //                      write purge the edge cache by tag; without them the response TTL applies. PREVIEW_SECRET (secret, 32+ chars)
+  //                      signs homepage preview links. IMAGE_RESIZING=on once Cloudflare Image Resizing is enabled on the zone.
+  //                      STOREFRONT_ORIGIN is the public storefront URL. Staging and production: `wrangler secret put CF_PURGE_TOKEN` /
+  //                      `PREVIEW_SECRET`, and set CF_ZONE_IDS as a var.
   //   ENVIRONMENT        development (default) | staging | production. The last two validate the secrets and origins on
   //                      the first request and answer 500 CONFIG_INVALID naming the variable (src/config/env.ts).
   //   CUSTOMER_LOGIN     off | (unset). Staging and production ship with "off" until an SMS provider is chosen: set SMS_PROVIDER=webhook
@@ -56,13 +63,13 @@
   //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
   //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
   // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
-  "vars": { "ENVIRONMENT": "staging", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin-staging.example.com,https://staging.example.com", "BETTER_AUTH_URL": "https://api-staging.example.com" },
+  "vars": { "ENVIRONMENT": "staging", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin-staging.example.com,https://staging.example.com", "BETTER_AUTH_URL": "https://api-staging.example.com", "STOREFRONT_ORIGIN": "https://staging.example.com", "IMAGE_RESIZING": "off" },
       "triggers": { "crons": ["17 3 * * *"] },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "bagdad-db-staging",
-          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "database_id": "9997ec69-1cd2-42b6-97c3-6b35b7ef4e54",
           "migrations_dir": "migrations"
         }
       ],
@@ -77,7 +84,7 @@
   //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
   //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
   // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
-  "vars": { "ENVIRONMENT": "production", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin.example.com,https://www.example.com", "BETTER_AUTH_URL": "https://api.example.com" },
+  "vars": { "ENVIRONMENT": "production", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin.example.com,https://www.example.com", "BETTER_AUTH_URL": "https://api.example.com", "STOREFRONT_ORIGIN": "https://www.example.com", "IMAGE_RESIZING": "off" },
       "triggers": { "crons": ["17 3 * * *"] },
       "d1_databases": [
         {

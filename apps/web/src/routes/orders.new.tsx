@@ -15,7 +15,6 @@ import { Trash2Icon } from "lucide-react"
 import { useEffect, useId, useMemo, useState } from "react"
 
 import { ItemPicker, type PickedVariant } from "../components/item-picker"
-import { routerLink } from "../components/router-link"
 import { LoadError } from "../components/shared"
 import { api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
@@ -47,6 +46,7 @@ interface Line extends PickedVariant {
 }
 
 export const Route = createFileRoute("/orders/new")({
+  staticData: { crumbs: [{ section: "sales", label: "admin.nav.orders", to: "/orders" }, { label: "admin.phoneOrder.title" }] },
   validateSearch: (input: Record<string, unknown>): { customer?: string } => (typeof input.customer === "string" && input.customer ? { customer: input.customer } : {}),
   loaderDeps: ({ search }) => ({ customer: search.customer }),
   loader: async ({ deps }) => {
@@ -164,7 +164,7 @@ function NewOrderPage() {
 
   return (
     <DetailsPage
-      header={<PageHeader title={t("title")} description={t("description")} back={{ href: "/orders", label: t("back") }} renderLink={routerLink} />}
+      header={<PageHeader title={t("title")} description={t("description")} />}
       aside={
         <>
           <Card>

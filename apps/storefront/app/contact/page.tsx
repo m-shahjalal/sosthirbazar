@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fetchStorefrontSettings } from "@/lib/storefront-api";
+import { getServerText } from "@/lib/server-lang";
 import {
   IconArrowLeft,
   IconBrandFacebook,
@@ -15,7 +17,19 @@ export const metadata: Metadata = {
     "বাগদাদ স্টোরের সাথে যোগাযোগ করুন - ফোন, হোয়াটসঅ্যাপ বা ফেসবুকের মাধ্যমে।",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [settings, { s }] = await Promise.all([fetchStorefrontSettings(), getServerText()]);
+  const { info } = settings.home;
+  const phone = info.hotline || settings.hotline;
+  const facebook = info.social.find((item) => item.platform === "facebook")?.url;
+  const waDigits = info.whatsapp.replace(/\D/g, "");
+  const whatsapp = waDigits ? `https://wa.me/${waDigits.startsWith("0") ? `88${waDigits}` : waDigits}` : "";
+  const address = info.address || settings.home.info.address;
+  const stories = [
+    { title: s.shell.aboutTitle, body: info.about },
+    { title: s.shell.missionTitle, body: info.mission },
+    { title: s.shell.visionTitle, body: info.vision },
+  ].filter((story) => story.body);
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link
@@ -34,8 +48,9 @@ export default function ContactPage() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         {/* Phone */}
+        {phone ? (
         <a
-          href="tel:+8801700000000"
+          href={`tel:${phone.replace(/[^\d+]/g, "")}`}
           className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-sm"
         >
           <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50">
@@ -46,17 +61,19 @@ export default function ContactPage() {
               ফোন
             </p>
             <p className="text-sm font-semibold text-slate-900">
-              +৮৮ ০১৭০০-০০০০০০
+              {phone}
             </p>
             <p className="mt-1 text-xs text-slate-500">
               সকাল ৮টা – রাত ১০টা (প্রতিদিন)
             </p>
           </div>
         </a>
+        ) : null}
 
         {/* WhatsApp */}
+        {whatsapp ? (
         <a
-          href="https://wa.me/8801700000000"
+          href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-green-300 hover:shadow-sm"
@@ -76,10 +93,12 @@ export default function ContactPage() {
             </p>
           </div>
         </a>
+        ) : null}
 
         {/* Facebook */}
+        {facebook ? (
         <a
-          href="https://facebook.com/bagdadstore"
+          href={facebook}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
@@ -99,23 +118,35 @@ export default function ContactPage() {
             </p>
           </div>
         </a>
+        ) : null}
 
         {/* Location */}
         <div className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50">
-            <IconMapPin className="h-5 w-5 text-rose-600" />
+          <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50">
+            <IconMapPin className="h-5 w-5 text-emerald-700" />
           </span>
           <div>
             <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
               ঠিকানা
             </p>
-            <p className="text-sm font-semibold text-slate-900">ঢাকা, বাংলাদেশ</p>
+            <p className="text-sm font-semibold text-slate-900">{address || "ঢাকা, বাংলাদেশ"}</p>
             <p className="mt-1 text-xs text-slate-500">
               অনলাইন অর্ডারভিত্তিক হোম ডেলিভারি
             </p>
           </div>
         </div>
       </div>
+
+      {stories.length > 0 ? (
+        <div className="mt-8 grid gap-5">
+          {stories.map((story) => (
+            <section key={story.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-base font-bold text-slate-900">{story.title}</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{story.body}</p>
+            </section>
+          ))}
+        </div>
+      ) : null}
 
       {/* Business hours */}
       <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5">

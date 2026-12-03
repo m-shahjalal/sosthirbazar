@@ -49,11 +49,34 @@ export function orderFrom(sort: string | undefined, allowed: Record<string, Sort
   return order.length > 0 ? order : fallback
 }
 
+/**
+ * Bangla য়, ড় and ঢ় exist as one code point (U+09DF, U+09DC, U+09DD) and as letter + nukta (U+09BC). Keyboards,
+ * paste and stored data disagree on which, and SQLite compares bytes, so a search tries both spellings.
+ */
+const NUKTA_PAIRS: [string, string][] = [
+  ["\u09AF\u09BC", "\u09DF"],
+  ["\u09A1\u09BC", "\u09DC"],
+  ["\u09A2\u09BC", "\u09DD"],
+]
+
+/** The distinct spellings of a search word: as typed, with nukta letters decomposed, and precomposed. */
+export function spellings(word: string): string[] {
+  let decomposed = word
+  let composed = word
+  for (const [pair, single] of NUKTA_PAIRS) {
+    decomposed = decomposed.split(single).join(pair)
+    composed = composed.split(pair).join(single)
+  }
+  return [...new Set([word, decomposed, composed])]
+}
+
 /** Case-insensitive "contains" over several columns. instr() needs no LIKE escaping. */
 export function search(q: string | undefined, columns: Sortable[]): SQL | undefined {
   const needle = q?.trim().toLowerCase()
   if (!needle) return undefined
-  const parts = columns.map((column) => sql`instr(lower(coalesce(${column}, '')), ${needle}) > 0`)
+  const parts = spellings(needle).flatMap((form) =>
+    columns.map((column) => sql`instr(lower(coalesce(${column}, '')), ${form}) > 0`),
+  )
   return sql`(${sql.join(parts, sql` or `)})`
 }
 
@@ -64,7 +87,12 @@ export function search(q: string | undefined, columns: Sortable[]): SQL | undefi
 export function searchProducts(q: string | undefined, idColumn: Sortable): SQL | undefined {
   const words = q?.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
   if (words.length === 0) return undefined
-  const match = words.map((word) => `"${word}"*`).join(" ")
+  const match = words
+    .map((word) => {
+      const forms = spellings(word).map((form) => `"${form}"*`)
+      return forms.length === 1 ? forms[0] : `(${forms.join(" OR ")})`
+    })
+    .join(" ")
   return sql`${idColumn} in (select product_id from products_fts where products_fts match ${match})`
 }
 

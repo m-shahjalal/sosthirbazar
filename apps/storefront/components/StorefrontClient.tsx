@@ -17,8 +17,9 @@ import {
 } from "@/lib/storefront-api";
 import { lineFromCard } from "@/lib/cart-context";
 import { fill, pick, useStoreText } from "@/lib/text";
+import { localText } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
-import { Header } from "./Header";
+import { useSearchParams } from "next/navigation";
 import { HeroBanner } from "./HeroBanner";
 import { ProductCard } from "./ProductCard";
 
@@ -66,9 +67,21 @@ export function StorefrontClient({
   const { addItem, updateQuantity, getQuantity, cartCount, cartSubtotal, setCartOpen } =
     useCart();
   const settings = useStoreSettings();
+  // Home collections from the admin, products looked up in the loaded catalog (the API already ordered and shuffled them).
+  const collectionRows = React.useMemo(() => {
+    const byId = new Map(initialProducts.map((product) => [product.id, product]));
+    return settings.home.collections
+      .map((row) => ({ ...row, products: row.productIds.map((id) => byId.get(id)).filter((p): p is StorefrontProduct => Boolean(p)) }))
+      .filter((row) => row.products.length > 0);
+  }, [settings.home.collections, initialProducts]);
 
   const [selectedCategory, setSelectedCategory] = React.useState<string>("all");
-  const [searchQuery, setSearchQuery] = React.useState("");
+  const urlQuery = useSearchParams().get("q") ?? "";
+  const [typed, setTyped] = React.useState<string | null>(null);
+  // The header search sets ?q=; the page's own "clear" shows an empty query until the URL changes again.
+  const searchQuery = typed ?? urlQuery;
+  const setSearchQuery = setTyped;
+  React.useEffect(() => setTyped(null), [urlQuery]);
   const [sortBy, setSortBy] = React.useState<SortOption>("featured");
   const [onlyDeals, setOnlyDeals] = React.useState(false);
 
@@ -117,15 +130,26 @@ export function StorefrontClient({
         s.shell.allProducts);
 
   return (
-    <div id="top" className="flex min-h-screen flex-col">
-      <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        showSearch
-      />
-
+    <div id="top" className="flex flex flex-col">
       <main className="flex-1 pb-24 sm:pb-16">
         <HeroBanner onShowDeals={handleShowDeals} />
+
+        {collectionRows.map((row) => (
+          <section key={row.id} aria-labelledby={`collection-${row.id}`} className="mx-auto mt-8 max-w-7xl px-4 sm:mt-10 sm:px-6">
+            <div className="flex items-end justify-between gap-3">
+              <h2 id={`collection-${row.id}`} className="text-xl font-bold text-slate-900">
+                {localText(row.title, lang)}
+              </h2>
+            </div>
+            <div className="no-scrollbar -mx-4 mt-4 flex snap-x gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+              {row.products.map((product) => (
+                <div key={product.id} className="w-44 shrink-0 snap-start sm:w-56">
+                  <ProductCard product={product} quantity={getQuantity(product.defaultVariantId)} onAdd={(p) => addItem(lineFromCard(p), 1)} onUpdateQty={updateQuantity} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
 
         <section
           id="catalog"
@@ -196,7 +220,7 @@ export function StorefrontClient({
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
                   aria-label={s.shell.sortLabel}
-                  className="bg-transparent py-0.5 text-xs font-semibold text-slate-800 focus:outline-none"
+                  className="bg-transparent py-0.5 text-xs font-semibold text-slate-800"
                 >
                   <option value="featured">{s.shell.sortFeatured}</option>
                   <option value="price-asc">{s.shell.sortPriceAsc}</option>
@@ -290,63 +314,6 @@ export function StorefrontClient({
         </section>
       </main>
 
-      {/* Mobile Sticky Cart Bar */}
-      {cartCount > 0 ? (
-        <div className="fixed right-4 bottom-4 left-4 z-30 md:hidden">
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-900/25"
-          >
-            <span>
-              {fill(s.shell.cartBar, { count: cartCount.toLocaleString(locale) })}
-            </span>
-            <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold">
-              {formatBdt(cartSubtotal, lang)} • {s.shell.viewCart}
-            </span>
-          </button>
-        </div>
-      ) : null}
-
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
-          <div>
-            <div className="flex items-center">
-              <img
-                src="/logo.png"
-                alt={settings.storeName}
-                className="h-12 w-auto object-contain"
-              />
-            </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
-              {s.shell.footerAbout}
-            </p>
-          </div>
-
-          <div>
-            <h4 className="text-sm font-bold text-slate-900">{s.shell.footerCategories}</h4>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
-              {initialCategories.slice(0, 4).map((c) => (
-                <li key={c.id}>{c.name}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-sm font-bold text-slate-900">{s.shell.footerContact}</h4>
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600">
-              <IconPhoneCall className="h-4 w-4 text-emerald-600" />
-              <span>{fill(s.shell.hotline, { number: settings.hotline })}</span>
-            </p>
-            <p className="mt-1.5 text-xs text-slate-500">
-              {s.shell.footerDelivery}
-            </p>
-          </div>
-        </div>
-        <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
-          {fill(s.shell.copyright, { year: (2026).toLocaleString(locale, { useGrouping: false }), name: settings.storeName })}
-        </div>
-      </footer>
     </div>
   );
 }

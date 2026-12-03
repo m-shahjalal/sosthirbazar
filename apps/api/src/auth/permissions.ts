@@ -7,7 +7,8 @@ import { adminAc, defaultStatements } from "better-auth/plugins/admin/access"
  *
  * `user` and `session` come from the admin plugin (list, ban, set-role, ...); the rest are the store's
  * own resources. Owner can do everything. Staff can read everything and write products, orders and
- * categories; they cannot delete products, write discounts, change settings or edit delivery zones.
+ * categories; they cannot delete products, write discounts, change settings, edit delivery zones or change the online
+ * store (menus, collections, homepage), which they can only read.
  */
 export const statements = {
   ...defaultStatements,
@@ -18,6 +19,7 @@ export const statements = {
   settings: ["read", "write"],
   deliveryZone: ["read", "write"],
   report: ["read"],
+  storefront: ["read", "write"],
 } as const
 
 export const ac = createAccessControl(statements)
@@ -31,6 +33,7 @@ export const owner = ac.newRole({
   settings: ["read", "write"],
   deliveryZone: ["read", "write"],
   report: ["read"],
+  storefront: ["read", "write"],
 })
 
 export const staff = ac.newRole({
@@ -41,6 +44,7 @@ export const staff = ac.newRole({
   settings: ["read"],
   deliveryZone: ["read"],
   report: ["read"],
+  storefront: ["read"],
 })
 
 export const roles = { owner, staff }
@@ -89,6 +93,11 @@ export function requiredFor(method: string, path: string): Permissions | null {
       return { deliveryZone: [action] }
     case "analytics":
       return { report: ["read"] }
+    case "menus":
+    case "storefront":
+    case "collections":
+    case "pages":
+      return { storefront: [action] }
     default:
       return null
   }

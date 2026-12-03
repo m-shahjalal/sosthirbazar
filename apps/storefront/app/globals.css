@@ -1,7 +1,107 @@
 @import "tailwindcss";
 
+/*
+ * Storefront design tokens (spec 006). Colour rules, from specs/_research/storefront-ux-audit.md:
+ * - #228b3e (--color-brand) is the logo green: large fills, icons and the logo only. It is 4.35:1 on white, below AA for small text.
+ * - Text and buttons use --color-brand-strong (#116a28, 6.6:1 on white) and --color-brand-stronger (#0d5620) for hover and the cart badge.
+ * - Orange is for offers only: --color-accent-fill as a fill, --color-accent as text.
+ * - Errors use the danger ramp. Never rely on colour alone to show a state: pair it with text or an icon.
+ * Fonts (Hind Siliguri, Noto Sans Bengali, OFL licensed) are self-hosted in /public/fonts, subset to bengali and latin.
+ * apps/storefront/scripts/contrast.test.ts checks every foreground and background pair below against WCAG AA.
+ */
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-400-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-500-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-600-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-700-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/hind-siliguri-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Noto Sans Bengali";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/noto-sans-bengali-400-700-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+@font-face {
+  font-family: "Noto Sans Bengali";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/noto-sans-bengali-400-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
-  /* Bagdad Store brand green (matched to logo cart & title) */
+  /* Brand ramp (the logo green at 500) */
   --color-emerald-50: #f2f9f3;
   --color-emerald-100: #dff2e3;
   --color-emerald-200: #bfe4c8;
@@ -14,14 +114,29 @@
   --color-emerald-900: #073414;
   --color-emerald-950: #031d0a;
 
-  /* Bagdad Store secondary leaf green (matched to logo tagline & swoosh) */
-  --color-lime-50: #f6fbef;
-  --color-lime-100: #e9f6d9;
-  --color-lime-500: #62a71d;
-  --color-lime-600: #4d8a12;
-  --color-lime-700: #3c6d0e;
+  /* Semantic tokens */
+  --color-brand: #228b3e;
+  --color-brand-strong: #116a28;
+  --color-brand-stronger: #0d5620;
+  --color-brand-tint: #f2f9f3;
+  --color-accent: #c2410c;
+  --color-accent-fill: #ea580c;
+  --color-accent-tint: #fff7ed;
+  --color-surface: #f8faf9;
+  --color-surface-card: #ffffff;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-line: #e2e8f0;
 
-  /* Bagdad Store warm orange accent (matched to logo "প্রতিদিনের") */
+  /* Errors and warnings */
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-300: #fca5a5;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  /* The warm orange of the logo, for offers */
   --color-amber-50: #fff7ed;
   --color-amber-100: #ffedd5;
   --color-amber-200: #fed7aa;
@@ -31,21 +146,89 @@
   --color-amber-600: #ea580c;
   --color-amber-700: #c2410c;
   --color-amber-800: #9a3412;
+
+  --font-sans: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type scale, mobile first (desktop sizes below). Line height 1.6 for body text, 1.35 for headings. */
+  --text-h1: 1.625rem;
+  --text-h1--line-height: 1.35;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.35;
+  --text-card-title: 0.9375rem;
+  --text-card-title--line-height: 1.4;
+  --text-price: 1.0625rem;
+  --text-price--line-height: 1.35;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+
+  /* Layout */
+  --container-page: 80rem;
+  --spacing-gutter: 1rem;
+  --spacing-section: 2rem;
+  --spacing-tap: 2.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-h1: 2rem;
+    --text-h2: 1.5rem;
+    --text-card-title: 1rem;
+    --text-price: 1.125rem;
+    --text-meta: 0.875rem;
+    --spacing-gutter: 1.5rem;
+    --spacing-section: 3rem;
+  }
 }
 
 :root {
   color-scheme: light;
-  --font-sans: "Hind Siliguri", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --focus-ring: #116a28;
 }
 
 html {
-  scroll-behavior: smooth;
   font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+/* One focus system: a 2px brand ring with a 2px offset, shown for keyboard users only. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The page container: 1280px, 16px gutters on a phone and 24px from tablet up. */
+.page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Smooth scrolling and motion only for people who have not asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Hide horizontal scrollbar on category strip while preserving scroll */

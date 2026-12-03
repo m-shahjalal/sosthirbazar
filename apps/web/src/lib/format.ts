@@ -23,11 +23,12 @@ export function useFormat() {
       format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" }),
     [format],
   )
+  const time = useCallback((value: string | number | Date) => format.dateTime(new Date(value), { timeStyle: "short" }), [format])
   const percent = useCallback(
     (value: number) => format.number(value / 100, { style: "percent", maximumFractionDigits: 1 }),
     [format],
   )
-  return useMemo(() => ({ number, money, compact, date, dateTime, percent }), [number, money, compact, date, dateTime, percent])
+  return useMemo(() => ({ number, money, compact, date, dateTime, time, percent }), [number, money, compact, date, dateTime, time, percent])
 }
 
 /** The selected language as "bn" or "en", for picking the Bangla or English name of a library entry. */

@@ -13,7 +13,6 @@ import {
   UnsavedHint,
   useProductForm,
 } from "../components/product-form"
-import { routerLink } from "../components/router-link"
 import { LoadError } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
@@ -21,6 +20,7 @@ import { loadLibraries } from "../lib/libraries"
 import { emptyRow, type RowErrors, validateRows } from "../lib/variants"
 
 export const Route = createFileRoute("/products/new")({
+  staticData: { crumbs: [{ section: "catalog", label: "admin.nav.products", to: "/products" }, { label: "admin.productForm.newTitle" }] },
   loader: async () => {
     const [{ categories }, libraries] = await Promise.all([api.get<{ categories: CategoryOption[] }>("/admin/categories"), loadLibraries()])
     return { categories, libraries }
@@ -84,8 +84,6 @@ function NewProductPage() {
             <PageHeader
               title={t("newTitle")}
               description={t("newDescription")}
-              back={{ href: "/products", label: t("back") }}
-              renderLink={routerLink}
             />
           }
           aside={<StatusCard form={form} />}

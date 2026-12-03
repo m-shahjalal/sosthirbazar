@@ -37,6 +37,7 @@ categories ──< products ──< product_images
                                              │ ├── delivery_zones
                                              │ └── discounts (soft delete, RESTRICT)
 settings: store_profile, payment_methods, tracking_settings, tracking_events, storefront_homepage
+storefront (006): menus ──< menu_items;  collections ──< collection_products, collection_rules;  pages ──< page_versions;  categories ──< category_slug_history
 auth:     user ──< session, account;  verification;  rate_limit
 customer login: customers ──< customer_sessions;  customer_otp_challenges (by phone)
 search:   products_fts (FTS5 index, trigger maintained)
@@ -248,6 +249,55 @@ All tables below are in 1NF: every column is atomic, there are no repeating grou
 | Stock ledger sign / order link by convention only | `stock_movements_reason_rules_check` |
 | Duplicate lines and zones possible | Unique `(order_id, product_id)` and `(city, name)` |
 | Payment method picked the first charge even if failed | Paid, else pending, else first |
+
+## Storefront redesign (006): menus, collections, pages
+
+Added by `20261203144259_storefront_redesign.sql`. Depth is never stored: category and menu depth are derived with fixed
+self-joins in triggers (at most 3 levels, so no CTE is needed), and descendant counts, collection membership, best-selling
+rank and shuffle order are computed on demand.
+
+| Table | What it holds |
+| --- | --- |
+| `menus` | One row per navigation menu (`main`, `footer`), seeded. `updated_at` is the concurrency token of a save. |
+| `menu_items` | The menu tree (`parent_id`, `sort_order`), bn and en label, badge, one link target column that matches `link_type`, visibility and the one bottom-nav (Offers) item. |
+| `collections`, `collection_products`, `collection_rules` | Manual (ordered product list) or automated (rules) product sets with an optional Dhaka-date window. `kind` is immutable. |
+| `pages`, `page_versions` | The editable homepage: one draft document and at most 10 immutable published versions; the live one is the largest `version_no`. |
+| `category_slug_history` | Former category slugs, for 301 redirects. |
+| `categories` (extended) | `name_en`, `description_en`, `show_in_menu`. |
+
+`storefront_homepage` is still present: it is dropped, after its data is copied into `page_versions` version 1, by the
+migration that ships with the homepage editor (the old admin form and `/storefront/settings.homepage` depend on it until then).
+
+| Table | Normal form | Why |
+| --- | --- | --- |
+| `menus` | 3NF | Key `id` (and `handle`); `title` and `updated_at` depend on it only. |
+| `menu_items` | 3NF | Every column depends on `id`. The five target columns are mutually exclusive by `menu_items_link_check`, so no value is stored twice. Depth is derived. |
+| `collections` | 3NF | Visibility, counts and membership are derived. |
+| `collection_products` | 3NF | Key `(collection_id, product_id)`; `position` depends on the whole key. |
+| `collection_rules` | 3NF | Shape per `field` enforced by `collection_rules_shape`. |
+| `pages`, `page_versions` | 3NF | A version is a snapshot document (like an order snapshot): a fact of publishing, never rewritten. No "current" pointer exists. The draft is one nullable column of its page. Soft references to collections and categories inside the JSON are guarded by the admin delete checks (listed in the plan). |
+| `category_slug_history` | 3NF | Key `slug`; `category_id` and `created_at` depend on it. |
+
+Deliberate redundancy added by this feature: none.
+
+Audit queries (each must return no rows):
+
+```sql
+-- published page versions per page, at most 10
+SELECT page_key, count(*) FROM page_versions GROUP BY page_key HAVING count(*) > 10;
+-- menu items whose link column does not match link_type (impossible by CHECK, kept as a query)
+SELECT id FROM menu_items WHERE NOT ((link_type = 'collection' AND collection_id IS NOT NULL) OR (link_type = 'category' AND category_id IS NOT NULL)
+  OR (link_type = 'product' AND product_id IS NOT NULL) OR (link_type = 'page' AND page_key IS NOT NULL) OR (link_type = 'url' AND url IS NOT NULL));
+-- categories deeper than 3 levels
+SELECT c.id FROM categories c JOIN categories p ON p.id = c.parent_id JOIN categories g ON g.id = p.parent_id JOIN categories r ON r.id = g.parent_id;
+-- menu items deeper than 3 levels, or whose parent is in another menu
+SELECT c.id FROM menu_items c JOIN menu_items p ON p.id = c.parent_id JOIN menu_items g ON g.id = p.parent_id JOIN menu_items r ON r.id = g.parent_id;
+SELECT c.id FROM menu_items c JOIN menu_items p ON p.id = c.parent_id WHERE p.menu_id <> c.menu_id;
+```
+
+The triggers are in the migration, not in the Drizzle schema, and are tested on a real SQLite in `lib/storefront-schema.test.ts`.
+The `categories` columns were added with `ALTER TABLE ... ADD` instead of the table rebuild drizzle-kit proposed, because
+`DROP TABLE categories` is unsafe on D1 for a table with children.
 
 ## Migration workflow
 

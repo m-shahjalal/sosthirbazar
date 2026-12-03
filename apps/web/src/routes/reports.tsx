@@ -36,6 +36,7 @@ interface Analytics {
 }
 
 export const Route = createFileRoute("/reports")({
+  staticData: { crumbs: [{ section: "sales", label: "admin.nav.reports" }] },
   validateSearch: (input: Record<string, unknown>): { period?: Period } => {
     const value = Number(input.period)
     return periods.includes(value as Period) && value !== 30 ? { period: value as Period } : {}
@@ -92,16 +93,16 @@ function ReportsPage() {
                 aria-current={period === days ? "page" : undefined}
                 className={cn(buttonVariants({ variant: period === days ? "default" : "outline", size: "sm" }))}
               >
-                {t("lastDays", { days })}
+                {t("lastDays", { days: format.number(days) })}
               </Link>
             ))}
           </nav>
         }
       />
       <PageGrid columns={4}>
-        <StatCard label={t("revenue")} value={format.money(revenue)} note={t("lastDays", { days: period })} icon={WalletIcon} />
+        <StatCard label={t("revenue")} value={format.money(revenue)} note={t("lastDays", { days: format.number(period) })} icon={WalletIcon} />
         <StatCard label={t("today")} value={format.money(data.kpis.todayRevenue)} icon={ReceiptIcon} />
-        <StatCard label={t("orders")} value={format.number(orders)} note={t("lastDays", { days: period })} icon={ClipboardListIcon} />
+        <StatCard label={t("orders")} value={format.number(orders)} note={t("lastDays", { days: format.number(period) })} icon={ClipboardListIcon} />
         <StatCard
           label={t("avgOrder")}
           value={format.money(orders > 0 ? Math.round(revenue / orders) : 0)}

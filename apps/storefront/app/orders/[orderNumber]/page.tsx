@@ -1,5 +1,5 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Header } from "@/components/Header";
 import { OrderView } from "@/components/OrderView";
 import { getServerText } from "@/lib/server-lang";
 import { fetchOrderByNumber } from "@/lib/storefront-api";
@@ -15,7 +15,9 @@ export default async function OrderTrackingPage({
 }) {
   const { orderNumber } = await params;
   const { phone } = await searchParams;
-  const order = phone ? await fetchOrderByNumber(orderNumber, phone) : null;
+  const requestHeaders = await headers();
+  const visitorIp = requestHeaders.get("cf-connecting-ip") ?? requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+  const order = phone ? await fetchOrderByNumber(orderNumber, phone, visitorIp) : null;
 
   if (!order) {
     notFound();
@@ -24,9 +26,7 @@ export default async function OrderTrackingPage({
   const { lang } = await getServerText();
 
   return (
-    <div className="min-h-screen bg-[#f8faf9]">
-      <Header showSearch={false} />
-
+    <div>
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <OrderView order={order} lang={lang} />
       </main>

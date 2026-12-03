@@ -1,8 +1,13 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   worker: defineWorker({
-    name: "storefront",
+    name:
+      mode === "staging"
+        ? "bagdad-storefront-staging"
+        : mode === "production"
+          ? "bagdad-storefront-production"
+          : "storefront",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-26",
     compatibilityFlags: ["nodejs_compat"],
@@ -16,4 +21,4 @@ export default defineConfig({
       IMAGES: bindings.images(),
     },
   }),
-});
+}));

@@ -16,9 +16,10 @@ import {
   useDataTable,
 } from "@bagdad/ui/table"
 import { createFileRoute, Link, redirect, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
-import { AlertTriangleIcon, BoxIcon, DownloadIcon, PackageCheckIcon, PencilIcon, PlusIcon, Trash2Icon, WalletIcon, WarehouseIcon } from "lucide-react"
+import { AlertTriangleIcon, BoxIcon, DownloadIcon, PencilIcon, PlusIcon, Trash2Icon, WalletIcon, WarehouseIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { StockActions } from "../components/inventory/stock-actions"
 import { LoadError, RefreshButton, StatCard, Thumb } from "../components/shared"
 import { api, mediaUrl } from "../lib/api"
 import { useFormat } from "../lib/format"
@@ -63,6 +64,7 @@ const listSearch = createListSearch({
 })
 
 export const Route = createFileRoute("/products/")({
+  staticData: { crumbs: [{ section: "catalog", label: "admin.nav.products" }] },
   validateSearch: listSearch.validateSearch,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ deps }) => {
@@ -228,7 +230,11 @@ function ProductsPage() {
         accessorKey: "stockTotal",
         header: ({ column }) => <DataTableColumnHeader column={column} title={t("stock")} />,
         enableSorting: true,
-        cell: ({ row }) => <StockStatusCell product={row.original} />,
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap font-medium tabular-nums">
+            {format.number(row.original.stockTotal)}
+          </span>
+        ),
       },
       {
         id: "status",
@@ -236,7 +242,12 @@ function ProductsPage() {
         accessorKey: "status",
         header: common("status"),
         enableSorting: false,
-        cell: ({ row }) => <ProductStatusBadge status={row.original.status} />,
+        cell: ({ row }) =>
+          row.original.status === "active" ? (
+            <StockStatusCell product={row.original} />
+          ) : (
+            <ProductStatusBadge status={row.original.status} />
+          ),
       },
       {
         id: "actions",
@@ -247,7 +258,7 @@ function ProductsPage() {
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-1">
             <Link
-              to="/products/$productId"
+              to="/products/$productId/edit"
               params={{ productId: row.original.id }}
               className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
               aria-label={`${common("edit")}: ${row.original.name}`}
@@ -306,10 +317,7 @@ function ProductsPage() {
                     {exporting ? <Spinner /> : <DownloadIcon aria-hidden="true" />}
                     {inv("export")}
                   </Button>
-                  <Link to="/products/inventory" className={buttonVariants({ variant: "outline" })}>
-                    <PackageCheckIcon aria-hidden="true" />
-                    {inv("manage")}
-                  </Link>
+                  <StockActions onDone={() => router.invalidate()} />
                 </>
               ) : null}
               {addButton}

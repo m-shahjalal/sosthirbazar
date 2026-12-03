@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
+import { categories } from "./category.schema"
 import { oneOf, updatedAt } from "./shared"
 
 /*
@@ -23,6 +24,11 @@ export const storeProfile = sqliteTable(
     country: text("country").notNull().default("Bangladesh"),
     /** Optional BIN / VAT registration number, printed on invoices only when set (trimmed, at most 40 characters). */
     binNumber: text("bin_number"),
+    /** Customer facing contact and story texts for the storefront footer, contact and about areas. */
+    whatsapp: text("whatsapp").notNull().default(""),
+    about: text("about").notNull().default(""),
+    mission: text("mission").notNull().default(""),
+    vision: text("vision").notNull().default(""),
     updatedAt: updatedAt(),
   },
   (table) => [
@@ -63,7 +69,64 @@ export const storefrontHomepage = sqliteTable(
     heroSubtitle: text("hero_subtitle").notNull().default(""),
     /** Free text on purpose: it repeats the delivery zones' free-delivery threshold and ETA in marketing words. The hotline lives in store_profile. */
     freeDeliveryText: text("free_delivery_text").notNull().default(""),
+    /** The top badge (announcement bar): on or off, with an optional link. */
+    announcementEnabled: integer("announcement_enabled", { mode: "boolean" }).notNull().default(true),
+    announcementHref: text("announcement_href").notNull().default(""),
+    heroCtaLabel: text("hero_cta_label").notNull().default(""),
+    heroCtaHref: text("hero_cta_href").notNull().default(""),
     updatedAt: updatedAt(),
   },
   (table) => [check("storefront_homepage_single_row", sql`${table.id} = 1`)],
+)
+
+/** Hero images of the storefront home page, in display order. */
+export const storefrontHeroImages = sqliteTable(
+  "storefront_hero_images",
+  {
+    id: text("id").primaryKey(),
+    position: integer("position").notNull(),
+    imageUrl: text("image_url").notNull(),
+    altText: text("alt_text").notNull().default(""),
+  },
+  (table) => [index("idx_storefront_hero_images_position").on(table.position), check("storefront_hero_images_position_check", sql`${table.position} >= 0`)],
+)
+
+/** Categories shown as the storefront header navigation, at most 5 (trigger storefront_nav_categories_max). */
+export const storefrontNavCategories = sqliteTable(
+  "storefront_nav_categories",
+  {
+    categoryId: text("category_id")
+      .primaryKey()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (table) => [index("idx_storefront_nav_categories_position").on(table.position), check("storefront_nav_categories_position_check", sql`${table.position} >= 0`)],
+)
+
+export const socialPlatforms = ["facebook", "instagram", "youtube", "tiktok", "x", "linkedin"] as const
+export type SocialPlatform = (typeof socialPlatforms)[number]
+
+/** One row per platform that has a link (absent row means no link). */
+export const storeSocialLinks = sqliteTable(
+  "store_social_links",
+  {
+    platform: text("platform", { enum: socialPlatforms }).primaryKey(),
+    url: text("url").notNull(),
+  },
+  (table) => [check("store_social_links_platform_check", oneOf(table.platform, socialPlatforms)), check("store_social_links_url_check", sql`${table.url} GLOB 'https://*' AND length(${table.url}) <= 300`)],
+)
+
+/** Search engine and share defaults of the storefront (single row). */
+export const storeSeo = sqliteTable(
+  "store_seo",
+  {
+    id: integer("id").primaryKey(),
+    siteTitle: text("site_title").notNull().default(""),
+    metaDescription: text("meta_description").notNull().default(""),
+    ogImageUrl: text("og_image_url").notNull().default(""),
+    /** Comma separated, trimmed. */
+    keywords: text("keywords").notNull().default(""),
+    updatedAt: updatedAt(),
+  },
+  (table) => [check("store_seo_single_row", sql`${table.id} = 1`)],
 )

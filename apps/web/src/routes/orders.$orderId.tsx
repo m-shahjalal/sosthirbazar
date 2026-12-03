@@ -18,7 +18,6 @@ import { type ReactNode, useState } from "react"
 
 import { EditLinesDialog } from "../components/order-edit-dialog"
 import { ReturnDialog } from "../components/order-return-dialog"
-import { routerLink } from "../components/router-link"
 import { forwardStatus, LoadError, type OrderStatus, OrderStatusBadge, PaymentStatusBadge } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
@@ -113,6 +112,7 @@ interface ManualMethod {
 }
 
 export const Route = createFileRoute("/orders/$orderId")({
+  staticData: { crumbs: [{ section: "sales", label: "admin.nav.orders", to: "/orders" }, { label: (d) => d?.orderNumber }] },
   loader: async ({ params }) => {
     try {
       const [{ order }, { methods }] = await Promise.all([
@@ -139,7 +139,7 @@ function OrderNotFound() {
   const t = useTranslations("admin.order")
   return (
     <PageContainer>
-      <PageHeader title={t("notFound")} back={{ href: "/orders", label: t("back") }} renderLink={routerLink} />
+      <PageHeader title={t("notFound")} />
       <NotFoundState headingLevel={2} title={t("notFound")} description={t("notFoundDescription")} />
     </PageContainer>
   )
@@ -234,8 +234,6 @@ function OrderPage() {
             </span>
           }
           description={t("placed", { date: format.dateTime(order.placedAt) })}
-          back={{ href: "/orders", label: t("back") }}
-          renderLink={routerLink}
           actions={
             <>
               <Link to="/orders/$orderId/invoice" params={{ orderId: order.id }} className={buttonVariants({ variant: "outline" })}>

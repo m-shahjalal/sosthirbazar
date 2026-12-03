@@ -13,15 +13,14 @@ import { useAccount } from "@/lib/account-context";
 import { formatBdt } from "@/lib/storefront-api";
 import { fill, useStoreText } from "@/lib/text";
 import { localDigits } from "@/lib/text-utils";
-import { Header } from "./Header";
 
 const STATUSES = ["pending", "confirmed", "processing", "out_for_delivery", "delivered", "cancelled", "refunded"] as const;
 
 const badgeClass: Record<string, string> = {
   delivered: "bg-emerald-50 text-emerald-700",
-  cancelled: "bg-rose-50 text-rose-700",
-  refunded: "bg-rose-50 text-rose-700",
-  out_for_delivery: "bg-sky-50 text-sky-700",
+  cancelled: "bg-danger-50 text-danger-700",
+  refunded: "bg-danger-50 text-danger-700",
+  out_for_delivery: "bg-emerald-100 text-emerald-800",
 };
 
 export function AccountClient() {
@@ -98,7 +97,6 @@ export function AccountClient() {
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <Header showSearch={false} />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         {!customer ? (
           <p role="status" className="py-20 text-center text-sm text-slate-500">
@@ -115,7 +113,7 @@ export function AccountClient() {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-rose-200 hover:text-rose-700"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-danger-200 hover:text-danger-700"
               >
                 <IconLogout className="h-4 w-4" />
                 {t.signOut}
@@ -151,7 +149,7 @@ export function AccountClient() {
                 </div>
 
                 {failed ? (
-                  <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                  <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700">
                     <span>{t.loadError}</span>
                     <button type="button" onClick={() => setReload((value) => value + 1)} className="font-semibold underline">
                       {t.retry}
@@ -233,7 +231,7 @@ export function AccountClient() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       maxLength={120}
-                      className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus-visible:border-emerald-600"
                     />
                     <button
                       type="submit"

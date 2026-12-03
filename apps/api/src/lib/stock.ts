@@ -82,3 +82,11 @@ export function adjustmentStatements(input: { items: readonly AdjustmentItem[]; 
       from ${rows} j where variants.id = j.id`,
   ]
 }
+
+/** Cost changes of a quick stock-in: the variant's cost per item (paisa) becomes the entered one. Items without a cost are left alone. */
+export function stockInCostStatement(items: readonly { variantId: string; unitCost?: number | null | undefined }[], now: string): SQL {
+  const json = JSON.stringify(items.flatMap((item) => (item.unitCost === undefined || item.unitCost === null ? [] : [{ id: item.variantId, cost: item.unitCost }])))
+  return sql`update variants set cost_price = j.cost, updated_at = ${now}
+    from (select json_extract(value, '$.id') as id, json_extract(value, '$.cost') as cost from json_each(${json})) j
+    where variants.id = j.id`
+}

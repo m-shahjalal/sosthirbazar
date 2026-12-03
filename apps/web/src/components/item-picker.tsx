@@ -17,6 +17,12 @@ export interface PickedVariant {
   continueSelling: boolean
 }
 
+/** Product name with the variant title, in the language shown. */
+export function ownName(variant: Pick<PickedVariant, "productName" | "titleBn" | "titleEn">, lang: string) {
+  const title = lang === "bn" ? variant.titleBn : variant.titleEn
+  return title ? `${variant.productName} - ${title}` : variant.productName
+}
+
 /** Search box over the variants (name, SKU, barcode) that lists matches with price and stock; picking one calls `onPick`. */
 export function ItemPicker({ label, onPick, exclude = [] }: { label: string; onPick: (variant: PickedVariant) => void; exclude?: readonly string[] }) {
   const t = useTranslations("admin.phoneOrder")
@@ -53,8 +59,7 @@ export function ItemPicker({ label, onPick, exclude = [] }: { label: string; onP
       {rows.length > 0 ? (
         <ul className="max-h-64 overflow-auto rounded-md border bg-popover text-sm">
           {rows.map((row) => {
-            const title = lang === "bn" ? row.titleBn : row.titleEn
-            const name = title ? `${row.productName} - ${title}` : row.productName
+            const name = ownName(row, lang)
             const soldOut = row.onHand <= 0 && !row.continueSelling
             return (
               <li key={row.variantId}>

@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import type { Locale } from "@bagdad/i18n";
 import { messages } from "@bagdad/i18n/catalog";
+import { CopyOrderNumber } from "@/components/CopyOrderNumber";
 import { formatBdt, type OrderDetailResponse } from "@/lib/storefront-api";
 import { fill, pick } from "@/lib/text-utils";
 
@@ -48,6 +49,13 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
             <h1 className="mt-2 text-2xl font-bold text-slate-900">
               {fill(t.title, { number: order.orderNumber })}
             </h1>
+            <div className="mt-3">
+              <CopyOrderNumber orderNumber={order.orderNumber} />
+              <p className="mt-2 max-w-md text-sm text-slate-600">
+                {s.track.trackingNote}{" "}
+                <Link href="/track" className="font-semibold text-emerald-700 underline">{s.track.trackLink}</Link>
+              </p>
+            </div>
           </div>
           <div className="text-start sm:text-end">
             <p className="text-xs text-slate-500">{t.total}</p>
@@ -59,7 +67,7 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
 
         {/* Status Timeline */}
         {order.orderStatus === "cancelled" ? (
-          <div className="my-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
+          <div className="my-6 rounded-2xl border border-danger-200 bg-danger-50 p-4 text-sm font-semibold text-danger-700">
             {t.cancelled}
           </div>
         ) : (
@@ -101,7 +109,7 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
           </div>
         ) : null}
         {manual && order.paymentStatus === "failed" && order.orderStatus !== "cancelled" ? (
-          <div role="alert" className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
+          <div role="alert" className="mb-6 rounded-2xl border border-danger-200 bg-danger-50 p-4 text-sm font-semibold text-danger-700">
             {pay.failed}
           </div>
         ) : null}

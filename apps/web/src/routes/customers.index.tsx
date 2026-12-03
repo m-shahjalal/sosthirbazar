@@ -30,6 +30,7 @@ const listSearch = createListSearch({
 })
 
 export const Route = createFileRoute("/customers/")({
+  staticData: { crumbs: [{ section: "sales", label: "admin.nav.customers" }] },
   validateSearch: listSearch.validateSearch,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ deps }) => {

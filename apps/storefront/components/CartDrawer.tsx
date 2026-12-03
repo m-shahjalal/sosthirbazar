@@ -184,7 +184,7 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => updateQuantity(product.variantId, 0)}
                         aria-label={s.shell.remove}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-danger-50 hover:text-danger-600"
                       >
                         <IconTrash className="h-4 w-4" />
                       </button>

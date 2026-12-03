@@ -8,6 +8,7 @@ import { CreditCardIcon, MegaphoneIcon, RulerIcon, ShapesIcon, StoreIcon, TagsIc
 
 /** Settings is a layout route: the side navigation lives here, each section is a child route. */
 export const Route = createFileRoute("/settings")({
+  staticData: { crumbs: [{ section: "system", label: "admin.nav.settings", to: "/settings/store" }] },
   component: SettingsLayoutRoute,
 })
 

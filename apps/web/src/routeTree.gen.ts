@@ -14,7 +14,6 @@ import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as DeliveryZonesRouteImport } from './routes/delivery-zones'
 import { Route as DiscountsRouteImport } from './routes/discounts'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as OnlineStoreRouteImport } from './routes/online-store'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrackingRouteImport } from './routes/tracking'
@@ -22,6 +21,10 @@ import { Route as CustomersIndexRouteImport } from './routes/customers.index'
 import { Route as CustomersCustomerIdRouteImport } from './routes/customers.$customerId'
 import { Route as DevTableRouteImport } from './routes/dev.table'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
+import { Route as MenusIndexRouteImport } from './routes/menus.index'
+import { Route as MenusHandleRouteImport } from './routes/menus.$handle'
+import { Route as OnlineStoreIndexRouteImport } from './routes/online-store.index'
+import { Route as OnlineStoreBuilderRouteImport } from './routes/online-store.builder'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as OrdersNewRouteImport } from './routes/orders.new'
@@ -29,6 +32,7 @@ import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
 import { Route as ProductsInventoryRouteImport } from './routes/products.inventory'
 import { Route as ProductsNewRouteImport } from './routes/products.new'
+import { Route as ProductsStockInRouteImport } from './routes/products.stock-in'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsAttributesRouteImport } from './routes/settings.attributes'
 import { Route as SettingsDeliveryZonesRouteImport } from './routes/settings.delivery-zones'
@@ -38,6 +42,8 @@ import { Route as SettingsStoreRouteImport } from './routes/settings.store'
 import { Route as SettingsTrackingRouteImport } from './routes/settings.tracking'
 import { Route as SettingsUnitsRouteImport } from './routes/settings.units'
 import { Route as OrdersOrderIdInvoiceRouteImport } from './routes/orders_.$orderId.invoice'
+import { Route as ProductsProductIdIndexRouteImport } from './routes/products.$productId.index'
+import { Route as ProductsProductIdEditRouteImport } from './routes/products.$productId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -62,11 +68,6 @@ const DiscountsRoute = DiscountsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnlineStoreRoute = OnlineStoreRouteImport.update({
-  id: '/online-store',
-  path: '/online-store',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -104,6 +105,26 @@ const DevUiRoute = DevUiRouteImport.update({
   path: '/dev/ui',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MenusIndexRoute = MenusIndexRouteImport.update({
+  id: '/menus/',
+  path: '/menus/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenusHandleRoute = MenusHandleRouteImport.update({
+  id: '/menus/$handle',
+  path: '/menus/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnlineStoreIndexRoute = OnlineStoreIndexRouteImport.update({
+  id: '/online-store/',
+  path: '/online-store/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnlineStoreBuilderRoute = OnlineStoreBuilderRouteImport.update({
+  id: '/online-store/builder',
+  path: '/online-store/builder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -137,6 +158,11 @@ const ProductsInventoryRoute = ProductsInventoryRouteImport.update({
 const ProductsNewRoute = ProductsNewRouteImport.update({
   id: '/products/new',
   path: '/products/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsStockInRoute = ProductsStockInRouteImport.update({
+  id: '/products/stock-in',
+  path: '/products/stock-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
@@ -184,6 +210,16 @@ const OrdersOrderIdInvoiceRoute = OrdersOrderIdInvoiceRouteImport.update({
   path: '/orders/$orderId/invoice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsProductIdIndexRoute = ProductsProductIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProductsProductIdRoute,
+} as any)
+const ProductsProductIdEditRoute = ProductsProductIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ProductsProductIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -191,18 +227,20 @@ export interface FileRoutesByFullPath {
   '/delivery-zones': typeof DeliveryZonesRoute
   '/discounts': typeof DiscountsRoute
   '/login': typeof LoginRoute
-  '/online-store': typeof OnlineStoreRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRouteWithChildren
   '/tracking': typeof TrackingRoute
   '/customers/$customerId': typeof CustomersCustomerIdRoute
   '/dev/table': typeof DevTableRoute
   '/dev/ui': typeof DevUiRoute
+  '/menus/$handle': typeof MenusHandleRoute
+  '/online-store/builder': typeof OnlineStoreBuilderRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/orders/new': typeof OrdersNewRoute
-  '/products/$productId': typeof ProductsProductIdRoute
+  '/products/$productId': typeof ProductsProductIdRouteWithChildren
   '/products/inventory': typeof ProductsInventoryRoute
   '/products/new': typeof ProductsNewRoute
+  '/products/stock-in': typeof ProductsStockInRoute
   '/settings/attributes': typeof SettingsAttributesRoute
   '/settings/delivery-zones': typeof SettingsDeliveryZonesRoute
   '/settings/options': typeof SettingsOptionsRoute
@@ -211,10 +249,14 @@ export interface FileRoutesByFullPath {
   '/settings/tracking': typeof SettingsTrackingRoute
   '/settings/units': typeof SettingsUnitsRoute
   '/customers/': typeof CustomersIndexRoute
+  '/menus/': typeof MenusIndexRoute
+  '/online-store/': typeof OnlineStoreIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/orders/$orderId/invoice': typeof OrdersOrderIdInvoiceRoute
+  '/products/$productId/edit': typeof ProductsProductIdEditRoute
+  '/products/$productId/': typeof ProductsProductIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -222,17 +264,18 @@ export interface FileRoutesByTo {
   '/delivery-zones': typeof DeliveryZonesRoute
   '/discounts': typeof DiscountsRoute
   '/login': typeof LoginRoute
-  '/online-store': typeof OnlineStoreRoute
   '/reports': typeof ReportsRoute
   '/tracking': typeof TrackingRoute
   '/customers/$customerId': typeof CustomersCustomerIdRoute
   '/dev/table': typeof DevTableRoute
   '/dev/ui': typeof DevUiRoute
+  '/menus/$handle': typeof MenusHandleRoute
+  '/online-store/builder': typeof OnlineStoreBuilderRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/orders/new': typeof OrdersNewRoute
-  '/products/$productId': typeof ProductsProductIdRoute
   '/products/inventory': typeof ProductsInventoryRoute
   '/products/new': typeof ProductsNewRoute
+  '/products/stock-in': typeof ProductsStockInRoute
   '/settings/attributes': typeof SettingsAttributesRoute
   '/settings/delivery-zones': typeof SettingsDeliveryZonesRoute
   '/settings/options': typeof SettingsOptionsRoute
@@ -241,10 +284,14 @@ export interface FileRoutesByTo {
   '/settings/tracking': typeof SettingsTrackingRoute
   '/settings/units': typeof SettingsUnitsRoute
   '/customers': typeof CustomersIndexRoute
+  '/menus': typeof MenusIndexRoute
+  '/online-store': typeof OnlineStoreIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/products': typeof ProductsIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/orders/$orderId/invoice': typeof OrdersOrderIdInvoiceRoute
+  '/products/$productId/edit': typeof ProductsProductIdEditRoute
+  '/products/$productId': typeof ProductsProductIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -253,18 +300,20 @@ export interface FileRoutesById {
   '/delivery-zones': typeof DeliveryZonesRoute
   '/discounts': typeof DiscountsRoute
   '/login': typeof LoginRoute
-  '/online-store': typeof OnlineStoreRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRouteWithChildren
   '/tracking': typeof TrackingRoute
   '/customers/$customerId': typeof CustomersCustomerIdRoute
   '/dev/table': typeof DevTableRoute
   '/dev/ui': typeof DevUiRoute
+  '/menus/$handle': typeof MenusHandleRoute
+  '/online-store/builder': typeof OnlineStoreBuilderRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/orders/new': typeof OrdersNewRoute
-  '/products/$productId': typeof ProductsProductIdRoute
+  '/products/$productId': typeof ProductsProductIdRouteWithChildren
   '/products/inventory': typeof ProductsInventoryRoute
   '/products/new': typeof ProductsNewRoute
+  '/products/stock-in': typeof ProductsStockInRoute
   '/settings/attributes': typeof SettingsAttributesRoute
   '/settings/delivery-zones': typeof SettingsDeliveryZonesRoute
   '/settings/options': typeof SettingsOptionsRoute
@@ -273,10 +322,14 @@ export interface FileRoutesById {
   '/settings/tracking': typeof SettingsTrackingRoute
   '/settings/units': typeof SettingsUnitsRoute
   '/customers/': typeof CustomersIndexRoute
+  '/menus/': typeof MenusIndexRoute
+  '/online-store/': typeof OnlineStoreIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/orders_/$orderId/invoice': typeof OrdersOrderIdInvoiceRoute
+  '/products/$productId/edit': typeof ProductsProductIdEditRoute
+  '/products/$productId/': typeof ProductsProductIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -286,18 +339,20 @@ export interface FileRouteTypes {
     | '/delivery-zones'
     | '/discounts'
     | '/login'
-    | '/online-store'
     | '/reports'
     | '/settings'
     | '/tracking'
     | '/customers/$customerId'
     | '/dev/table'
     | '/dev/ui'
+    | '/menus/$handle'
+    | '/online-store/builder'
     | '/orders/$orderId'
     | '/orders/new'
     | '/products/$productId'
     | '/products/inventory'
     | '/products/new'
+    | '/products/stock-in'
     | '/settings/attributes'
     | '/settings/delivery-zones'
     | '/settings/options'
@@ -306,10 +361,14 @@ export interface FileRouteTypes {
     | '/settings/tracking'
     | '/settings/units'
     | '/customers/'
+    | '/menus/'
+    | '/online-store/'
     | '/orders/'
     | '/products/'
     | '/settings/'
     | '/orders/$orderId/invoice'
+    | '/products/$productId/edit'
+    | '/products/$productId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -317,17 +376,18 @@ export interface FileRouteTypes {
     | '/delivery-zones'
     | '/discounts'
     | '/login'
-    | '/online-store'
     | '/reports'
     | '/tracking'
     | '/customers/$customerId'
     | '/dev/table'
     | '/dev/ui'
+    | '/menus/$handle'
+    | '/online-store/builder'
     | '/orders/$orderId'
     | '/orders/new'
-    | '/products/$productId'
     | '/products/inventory'
     | '/products/new'
+    | '/products/stock-in'
     | '/settings/attributes'
     | '/settings/delivery-zones'
     | '/settings/options'
@@ -336,10 +396,14 @@ export interface FileRouteTypes {
     | '/settings/tracking'
     | '/settings/units'
     | '/customers'
+    | '/menus'
+    | '/online-store'
     | '/orders'
     | '/products'
     | '/settings'
     | '/orders/$orderId/invoice'
+    | '/products/$productId/edit'
+    | '/products/$productId'
   id:
     | '__root__'
     | '/'
@@ -347,18 +411,20 @@ export interface FileRouteTypes {
     | '/delivery-zones'
     | '/discounts'
     | '/login'
-    | '/online-store'
     | '/reports'
     | '/settings'
     | '/tracking'
     | '/customers/$customerId'
     | '/dev/table'
     | '/dev/ui'
+    | '/menus/$handle'
+    | '/online-store/builder'
     | '/orders/$orderId'
     | '/orders/new'
     | '/products/$productId'
     | '/products/inventory'
     | '/products/new'
+    | '/products/stock-in'
     | '/settings/attributes'
     | '/settings/delivery-zones'
     | '/settings/options'
@@ -367,10 +433,14 @@ export interface FileRouteTypes {
     | '/settings/tracking'
     | '/settings/units'
     | '/customers/'
+    | '/menus/'
+    | '/online-store/'
     | '/orders/'
     | '/products/'
     | '/settings/'
     | '/orders_/$orderId/invoice'
+    | '/products/$productId/edit'
+    | '/products/$productId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -379,19 +449,23 @@ export interface RootRouteChildren {
   DeliveryZonesRoute: typeof DeliveryZonesRoute
   DiscountsRoute: typeof DiscountsRoute
   LoginRoute: typeof LoginRoute
-  OnlineStoreRoute: typeof OnlineStoreRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   TrackingRoute: typeof TrackingRoute
   CustomersCustomerIdRoute: typeof CustomersCustomerIdRoute
   DevTableRoute: typeof DevTableRoute
   DevUiRoute: typeof DevUiRoute
+  MenusHandleRoute: typeof MenusHandleRoute
+  OnlineStoreBuilderRoute: typeof OnlineStoreBuilderRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
   OrdersNewRoute: typeof OrdersNewRoute
-  ProductsProductIdRoute: typeof ProductsProductIdRoute
+  ProductsProductIdRoute: typeof ProductsProductIdRouteWithChildren
   ProductsInventoryRoute: typeof ProductsInventoryRoute
   ProductsNewRoute: typeof ProductsNewRoute
+  ProductsStockInRoute: typeof ProductsStockInRoute
   CustomersIndexRoute: typeof CustomersIndexRoute
+  MenusIndexRoute: typeof MenusIndexRoute
+  OnlineStoreIndexRoute: typeof OnlineStoreIndexRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   OrdersOrderIdInvoiceRoute: typeof OrdersOrderIdInvoiceRoute
@@ -432,13 +506,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/online-store': {
-      id: '/online-store'
-      path: '/online-store'
-      fullPath: '/online-store'
-      preLoaderRoute: typeof OnlineStoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -490,6 +557,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevUiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/menus/': {
+      id: '/menus/'
+      path: '/menus'
+      fullPath: '/menus/'
+      preLoaderRoute: typeof MenusIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menus/$handle': {
+      id: '/menus/$handle'
+      path: '/menus/$handle'
+      fullPath: '/menus/$handle'
+      preLoaderRoute: typeof MenusHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online-store/': {
+      id: '/online-store/'
+      path: '/online-store'
+      fullPath: '/online-store/'
+      preLoaderRoute: typeof OnlineStoreIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online-store/builder': {
+      id: '/online-store/builder'
+      path: '/online-store/builder'
+      fullPath: '/online-store/builder'
+      preLoaderRoute: typeof OnlineStoreBuilderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/orders/': {
       id: '/orders/'
       path: '/orders'
@@ -537,6 +632,13 @@ declare module '@tanstack/react-router' {
       path: '/products/new'
       fullPath: '/products/new'
       preLoaderRoute: typeof ProductsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/stock-in': {
+      id: '/products/stock-in'
+      path: '/products/stock-in'
+      fullPath: '/products/stock-in'
+      preLoaderRoute: typeof ProductsStockInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/': {
@@ -602,6 +704,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersOrderIdInvoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/$productId/': {
+      id: '/products/$productId/'
+      path: '/'
+      fullPath: '/products/$productId/'
+      preLoaderRoute: typeof ProductsProductIdIndexRouteImport
+      parentRoute: typeof ProductsProductIdRoute
+    }
+    '/products/$productId/edit': {
+      id: '/products/$productId/edit'
+      path: '/edit'
+      fullPath: '/products/$productId/edit'
+      preLoaderRoute: typeof ProductsProductIdEditRouteImport
+      parentRoute: typeof ProductsProductIdRoute
+    }
   }
 }
 
@@ -631,25 +747,42 @@ const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
   SettingsRouteChildren,
 )
 
+interface ProductsProductIdRouteChildren {
+  ProductsProductIdEditRoute: typeof ProductsProductIdEditRoute
+  ProductsProductIdIndexRoute: typeof ProductsProductIdIndexRoute
+}
+
+const ProductsProductIdRouteChildren: ProductsProductIdRouteChildren = {
+  ProductsProductIdEditRoute: ProductsProductIdEditRoute,
+  ProductsProductIdIndexRoute: ProductsProductIdIndexRoute,
+}
+
+const ProductsProductIdRouteWithChildren =
+  ProductsProductIdRoute._addFileChildren(ProductsProductIdRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CategoriesRoute: CategoriesRoute,
   DeliveryZonesRoute: DeliveryZonesRoute,
   DiscountsRoute: DiscountsRoute,
   LoginRoute: LoginRoute,
-  OnlineStoreRoute: OnlineStoreRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRouteWithChildren,
   TrackingRoute: TrackingRoute,
   CustomersCustomerIdRoute: CustomersCustomerIdRoute,
   DevTableRoute: DevTableRoute,
   DevUiRoute: DevUiRoute,
+  MenusHandleRoute: MenusHandleRoute,
+  OnlineStoreBuilderRoute: OnlineStoreBuilderRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
   OrdersNewRoute: OrdersNewRoute,
-  ProductsProductIdRoute: ProductsProductIdRoute,
+  ProductsProductIdRoute: ProductsProductIdRouteWithChildren,
   ProductsInventoryRoute: ProductsInventoryRoute,
   ProductsNewRoute: ProductsNewRoute,
+  ProductsStockInRoute: ProductsStockInRoute,
   CustomersIndexRoute: CustomersIndexRoute,
+  MenusIndexRoute: MenusIndexRoute,
+  OnlineStoreIndexRoute: OnlineStoreIndexRoute,
   OrdersIndexRoute: OrdersIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   OrdersOrderIdInvoiceRoute: OrdersOrderIdInvoiceRoute,

@@ -12,11 +12,22 @@ function readLang(): Locale {
   return match?.[1] === "en" ? "en" : "bn";
 }
 
+const listeners = new Set<() => void>();
+
+/** Switches the shop language: writes the shared `locale` cookie for a year and re-renders every reader of it. */
+export function setLang(lang: Locale) {
+  document.cookie = `locale=${lang}; path=/; max-age=31536000; samesite=lax`;
+  document.documentElement.lang = lang;
+  for (const listener of listeners) listener();
+}
+
 function subscribe(onChange: () => void) {
+  listeners.add(onChange);
   // A cookie has no change event: pick up a switch made in another tab when the person comes back.
   window.addEventListener("focus", onChange);
   document.addEventListener("visibilitychange", onChange);
   return () => {
+    listeners.delete(onChange);
     window.removeEventListener("focus", onChange);
     document.removeEventListener("visibilitychange", onChange);
   };

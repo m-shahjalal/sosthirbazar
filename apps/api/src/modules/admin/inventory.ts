@@ -6,7 +6,7 @@ import { createDb, type Db } from "../../database/client"
 import { rawBatchItem } from "../../database/raw-batch"
 import { categories, products, variants, variantStatuses } from "../../database/schema"
 import { AppError, BadRequestError, ConflictError } from "../../lib/app-errors"
-import { fromPaisa } from "../../lib/money"
+import { fromPaisa, takaAmount, toPaisaOrNull } from "../../lib/money"
 import { anyOf, csv, facetCountsSchema, facetParam, listParams, offsetOf, orderFrom, search, toCounts, whereExcept } from "../../lib/list"
 import {
   type AdjustmentError,
@@ -17,6 +17,7 @@ import {
   manualReasons,
   maxAdjustmentItems,
   maxNoteLength,
+  stockInCostStatement,
 } from "../../lib/stock"
 import { nowIso } from "../../lib/time"
 import type { AppEnv } from "../../lib/types"
@@ -123,6 +124,36 @@ const adjustRoute = createRoute({
       description: "A result would be below zero; nothing was changed",
       content: { "application/json": { schema: errorSchema.extend({ shortages: z.array(z.object({ variantId: z.string(), onHand: z.number() })) }) } },
     },
+  },
+})
+
+const stockInBody = z.object({
+  note: z.string().trim().max(maxNoteLength).optional(),
+  items: z
+    .array(
+      z.object({
+        variantId: z.string().min(1).max(64),
+        quantity: z.number().int().min(1).max(10_000_000),
+        /** Cost per item (taka). When given it becomes the variant's cost; items without one keep theirs. */
+        unitCost: takaAmount.nullish(),
+      }),
+    )
+    .min(1)
+    .max(maxAdjustmentItems),
+})
+
+const stockInRoute = createRoute({
+  method: "post",
+  path: "/inventory/stock-in",
+  tags: ["Admin"],
+  request: { body: { content: { "application/json": { schema: stockInBody } } } },
+  responses: {
+    200: {
+      description: "Received; every variant's new on hand",
+      content: { "application/json": { schema: z.object({ items: z.array(z.object({ variantId: z.string(), onHand: z.number(), delta: z.number() })) }) } },
+    },
+    400: errorResponse("Bad shape"),
+    404: errorResponse("A variant does not exist"),
   },
 })
 
@@ -254,6 +285,25 @@ export const inventoryModule = new OpenAPIHono<AppEnv>()
       },
       200,
     )
+  })
+  .openapi(stockInRoute, async (c) => {
+    const db = createDb(c.env.DB)
+    const { note, items } = c.req.valid("json")
+    const list: AdjustmentItem[] = items.map((item) => ({ variantId: item.variantId, delta: item.quantity }))
+    const problem = checkAdjustment("received", list)
+    if (problem) throw new BadRequestError(adjustmentMessages[problem.error], problem.error === "reason_sign" ? "REASON_SIGN" : problem.error.toUpperCase(), problem.index === undefined ? undefined : { index: problem.index })
+    const ids = items.map((item) => item.variantId)
+    const current = await readStock(db, ids)
+    const missing = items.findIndex((item) => !current.has(item.variantId))
+    if (missing >= 0) throw new AppError("Variant not found", 404, "NOT_FOUND", { index: missing })
+    const now = nowIso()
+    const statements = adjustmentStatements({ items: list, reason: "received", note: note || null, actorUserId: c.get("authUser")?.id ?? null, now })
+    if (items.some((item) => item.unitCost !== undefined && item.unitCost !== null)) {
+      statements.push(stockInCostStatement(items.map((item) => ({ variantId: item.variantId, unitCost: toPaisaOrNull(item.unitCost) })), now))
+    }
+    await db.batch(statements.map((statement) => rawBatchItem(c.env.DB, statement)) as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]])
+    const after = await readStock(db, ids)
+    return c.json({ items: items.map((item) => ({ variantId: item.variantId, onHand: after.get(item.variantId)?.onHand ?? 0, delta: item.quantity })) }, 200)
   })
 
 function shortageError(shortages: { variantId: string; onHand: number }[]) {

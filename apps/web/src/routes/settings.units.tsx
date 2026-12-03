@@ -30,6 +30,7 @@ import { type UnitEntry, unitName, unitSymbol } from "../lib/variants"
 const dimensions = ["weight", "volume", "count", "pack"] as const
 
 export const Route = createFileRoute("/settings/units")({
+  staticData: { crumbs: [{ label: "admin.settings.unitsNav" }] },
   loader: async () => (await api.get<{ rows: UnitEntry[] }>("/admin/settings/units?pageSize=100&sort=order.asc")).rows,
   pendingComponent: SettingsSectionPending,
   errorComponent: () => <LoadError headingLevel={2} />,

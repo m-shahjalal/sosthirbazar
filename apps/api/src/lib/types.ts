@@ -24,11 +24,29 @@ export interface Bindings {
   SMS_WEBHOOK_TOKEN?: string
   /** `off` disables storefront customer login (the OTP routes answer 404). */
   CUSTOMER_LOGIN?: string
+  /** Cloudflare zone ids (comma separated) whose edge cache is purged by tag after an admin write. Unset: nothing is purged. */
+  CF_ZONE_IDS?: string
+  /** Cloudflare API token with the Cache Purge permission. A Worker secret. */
+  CF_PURGE_TOKEN?: string
+  /** Base URL of the Cloudflare API. Tests point it at a stub; unset means the real one. */
+  CF_API_BASE?: string
+  /** Signs homepage preview links (HMAC). A Worker secret, 32+ random characters. */
+  PREVIEW_SECRET?: string
+  /** `on` when Cloudflare Image Resizing is enabled on the zone (srcset uses /cdn-cgi/image); anything else: plain URLs. */
+  IMAGE_RESIZING?: string
+  /** Public origin of the storefront (used for preview links and canonical URLs in the admin). */
+  STOREFRONT_ORIGIN?: string
 }
 
 export type AppEnv = {
   Bindings: Bindings
-  Variables: { requestId: string }
+  Variables: {
+    requestId: string
+    /** Edge cache tags a public GET declares (`c.set("cacheTags", [...])`); the cache middleware sends them as `Cache-Tag`. */
+    cacheTags?: string[]
+    /** Epoch milliseconds of the next moment the response changes by itself (a schedule edge); the edge TTL never crosses it. */
+    cacheUntil?: number
+  }
 }
 
 export type AppHono = OpenAPIHono<AppEnv>

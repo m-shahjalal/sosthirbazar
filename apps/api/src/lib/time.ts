@@ -10,3 +10,11 @@ export function dhakaDate(at: Date = new Date()): string {
 
 /** SQL text for the Dhaka calendar date of an ISO UTC timestamp column. */
 export const dhakaDayOf = (column: string): string => `substr(datetime(${column}, '+6 hours'), 1, 10)`
+
+/** Seconds from `at` to the next Dhaka midnight (the shuffle seed and collection windows change there). Always 1 to 86400. */
+export function secondsToDhakaMidnight(at: Date = new Date()): number {
+  const local = at.getTime() + DHAKA_OFFSET_MS
+  const dayMs = 24 * 60 * 60 * 1000
+  const next = Math.floor(local / dayMs) * dayMs + dayMs
+  return Math.max(1, Math.ceil((next - local) / 1000))
+}

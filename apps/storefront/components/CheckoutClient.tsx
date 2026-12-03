@@ -30,7 +30,6 @@ import {
   type PaymentMethodOption,
   type PromoValidation,
 } from "@/lib/storefront-api";
-import { Header } from "./Header";
 
 interface CheckoutClientProps {
   deliveryZones: DeliveryZone[];
@@ -51,9 +50,9 @@ const cleanTransactionId = (input: string) => input.replace(/\s+/g, "").toUpperC
 const isTransactionId = (input: string) => /^[A-Z0-9]{6,32}$/.test(cleanTransactionId(input));
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15";
+  "w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus-visible:border-emerald-600";
 const errorInputClass =
-  "w-full rounded-xl border border-rose-300 px-3.5 py-2.5 text-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15";
+  "w-full rounded-xl border border-danger-300 px-3.5 py-2.5 text-sm focus-visible:border-danger-600";
 
 export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClientProps) {
   const router = useRouter();
@@ -274,7 +273,6 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <Header showSearch={false} />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <div className="mb-6 flex items-center justify-between">
@@ -323,7 +321,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
               {error ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+                  className="rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm font-medium text-danger-700"
                 >
                   {error}
                 </div>
@@ -527,7 +525,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
                           className={senderError ? errorInputClass : inputClass}
                         />
                         {senderError ? (
-                          <p id="checkout-sender-error" className="mt-1 text-xs font-medium text-rose-600">
+                          <p id="checkout-sender-error" className="mt-1 text-xs font-medium text-danger-600">
                             {senderError}
                           </p>
                         ) : null}
@@ -552,7 +550,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
                           className={`${transactionError ? errorInputClass : inputClass} uppercase placeholder:normal-case`}
                         />
                         {transactionError ? (
-                          <p id="checkout-trx-error" className="mt-1 text-xs font-medium text-rose-600">
+                          <p id="checkout-trx-error" className="mt-1 text-xs font-medium text-danger-600">
                             {transactionError}
                           </p>
                         ) : (
@@ -639,7 +637,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
                     <button
                       type="button"
                       onClick={removePromo}
-                      className="text-xs font-semibold text-slate-500 hover:text-rose-600"
+                      className="text-xs font-semibold text-slate-500 hover:text-danger-600"
                     >
                       {c.remove}
                     </button>
@@ -658,7 +656,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
                         }
                       }}
                       placeholder={c.promoPlaceholder}
-                      className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm uppercase placeholder:normal-case focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm uppercase placeholder:normal-case focus-visible:border-emerald-600"
                     />
                     <button
                       type="button"
@@ -672,7 +670,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
                 )}
                 {promoMessage ? (
                   <p
-                    className={`mt-1.5 text-xs ${promo?.valid ? "text-emerald-700" : "text-rose-600"}`}
+                    className={`mt-1.5 text-xs ${promo?.valid ? "text-emerald-700" : "text-danger-600"}`}
                   >
                     {promoMessage}
                   </p>

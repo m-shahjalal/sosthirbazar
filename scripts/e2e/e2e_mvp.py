@@ -14,13 +14,13 @@ import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from e2e_auth import BASE, Checks, anonymous, owner, staff
+from e2e_auth import BASE, Checks, anonymous, owner, staff, local_db
 
 t = Checks("mvp")
 o, s = owner(), staff()
 sf = anonymous()
 TAG = uuid.uuid4().hex[:6].upper()
-DB = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+DB = local_db()
 SENDER = "01898765432"
 
 

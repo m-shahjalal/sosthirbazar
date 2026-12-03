@@ -3,18 +3,39 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { AccountProvider } from "@/lib/account-context";
 import { CartProvider } from "@/lib/cart-context";
 import { StoreSettingsProvider } from "@/lib/store-settings";
-import { fetchStorefrontSettings } from "@/lib/storefront-api";
+import { fetchStorefrontSettings, resolveMediaUrl } from "@/lib/storefront-api";
 import { TopLoader } from "@/components/TopLoader";
+import { Footer } from "@/components/Footer";
+import { BottomNav } from "@/components/header/BottomNav";
+import { CartBar } from "@/components/header/CartBar";
+import { Header } from "@/components/header/Header";
+import { MobileDrawer } from "@/components/header/MobileDrawer";
+import { NavProvider } from "@/lib/nav-context";
+import { NavUiProvider } from "@/lib/nav-ui";
+import { fetchNavigation } from "@/lib/storefront-api";
+import { cookies } from "next/headers";
 
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await fetchStorefrontSettings();
+  const { seo } = settings.home;
+  const title = seo.siteTitle || `${settings.storeName} | প্রতিদিনের তাজা বাজার ও গ্রোসারি`;
+  const description =
+    seo.metaDescription ||
+    `${settings.storeName} - তাজা সবজি, চাল, ডাল, মাছ-মাংস, দুধ-ডিম এবং নিত্যপ্রয়োজনীয় গ্রোসারি পণ্যের নির্ভরযোগ্য অনলাইন শপ।`;
+  const image = resolveMediaUrl(seo.ogImageUrl || null);
   return {
-    title: `${settings.storeName} | প্রতিদিনের তাজা বাজার ও গ্রোসারি`,
-    description: `${settings.storeName} - তাজা সবজি, চাল, ডাল, মাছ-মাংস, দুধ-ডিম এবং নিত্যপ্রয়োজনীয় গ্রোসারি পণ্যের নির্ভরযোগ্য অনলাইন শপ।`,
+    title,
+    description,
+    keywords: seo.keywords || undefined,
+    openGraph: { title, description, siteName: settings.storeName, type: "website", images: image ? [{ url: image }] : undefined },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
   };
 }
+
+/** The above-the-fold weights, preloaded so the first paint uses the final font. */
+const FONTS = ["hind-siliguri-400-bengali.woff2", "hind-siliguri-600-bengali.woff2", "hind-siliguri-700-bengali.woff2", "hind-siliguri-400-latin.woff2"];
 
 /** Ids come from the admin; only a plain id is ever written into a script. */
 const PIXEL_ID = /^\d{5,20}$/;
@@ -31,7 +52,8 @@ function googleAnalyticsScript(id: string) {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await fetchStorefrontSettings();
+  const [settings, navigation, cookieStore] = await Promise.all([fetchStorefrontSettings(), fetchNavigation(), cookies()]);
+  const lang = cookieStore.get("locale")?.value === "en" ? "en" : "bn";
   const pixelId = PIXEL_ID.test(settings.metaPixelId)
     ? settings.metaPixelId
     : "";
@@ -39,18 +61,11 @@ export default async function RootLayout({
     ? settings.googleAnalyticsId
     : "";
   return (
-    <html lang="bn">
+    <html lang={lang}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+        {FONTS.map((file) => (
+          <link key={file} rel="preload" href={`/fonts/${file}`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
         {pixelId || gaId ? (
           <script
             dangerouslySetInnerHTML={{
@@ -88,8 +103,17 @@ export default async function RootLayout({
         <StoreSettingsProvider value={settings}>
           <AccountProvider>
             <CartProvider>
-              {children}
-              <CartDrawer />
+              <NavProvider value={navigation}>
+                <NavUiProvider>
+                  <Header />
+                  <div id="main">{children}</div>
+                  <Footer />
+                  <CartBar />
+                  <BottomNav />
+                  <MobileDrawer />
+                  <CartDrawer />
+                </NavUiProvider>
+              </NavProvider>
             </CartProvider>
           </AccountProvider>
         </StoreSettingsProvider>

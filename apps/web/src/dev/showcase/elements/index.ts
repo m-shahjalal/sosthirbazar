@@ -11,6 +11,7 @@ import { menus } from "./menus";
 import { misc } from "./misc";
 import { navigation } from "./navigation";
 import { overlays } from "./overlays";
+import { sortable } from "./sortable";
 
 /** One page for each family of the elements of `@bagdad/ui`. */
 export const elementSections: Section[] = [
@@ -25,5 +26,6 @@ export const elementSections: Section[] = [
   datesCharts,
   layout,
   chat,
+  sortable,
   misc,
 ];

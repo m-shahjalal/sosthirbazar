@@ -45,6 +45,7 @@ type MethodInput = Omit<PaymentMethod, "kind" | "sortOrder" | "paymentCount">
 const toInput = ({ kind: _kind, sortOrder: _order, paymentCount: _count, ...method }: PaymentMethod): MethodInput => method
 
 export const Route = createFileRoute("/settings/payment")({
+  staticData: { crumbs: [{ label: "admin.settings.paymentNav" }] },
   loader: async () => (await api.get<{ methods: PaymentMethod[] }>("/admin/settings/payment-methods")).methods,
   pendingComponent: SettingsSectionPending,
   errorComponent: () => <LoadError headingLevel={2} />,

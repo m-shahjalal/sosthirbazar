@@ -36,6 +36,7 @@ interface Zone {
 }
 
 export const Route = createFileRoute("/settings/delivery-zones")({
+  staticData: { crumbs: [{ label: "admin.settings.zonesNav" }] },
   loader: async () => (await api.get<{ zones: Zone[] }>("/admin/delivery-zones")).zones,
   pendingComponent: SettingsSectionPending,
   errorComponent: () => <LoadError headingLevel={2} />,

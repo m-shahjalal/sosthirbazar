@@ -8,6 +8,7 @@ import { api } from "../lib/api"
 import type { LibraryEntry } from "../lib/variants"
 
 export const Route = createFileRoute("/settings/attributes")({
+  staticData: { crumbs: [{ label: "admin.settings.attributesNav" }] },
   loader: async () => (await api.get<{ rows: LibraryEntry[] }>("/admin/settings/attributes?pageSize=100&sort=order.asc")).rows,
   pendingComponent: SettingsSectionPending,
   errorComponent: () => <LoadError headingLevel={2} />,

@@ -3,9 +3,11 @@
 """
 import glob
 import sqlite3
+
+from e2e_auth import local_db
 import sys
 
-f = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+f = local_db()
 c = sqlite3.connect(f, timeout=30)
 c.execute("pragma foreign_keys=on")
 c.execute("pragma defer_foreign_keys=on")

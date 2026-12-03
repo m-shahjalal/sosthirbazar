@@ -30,6 +30,7 @@ import { AppError, BadRequestError, ConflictError, NotFoundError } from "../../l
 import { evaluateDiscount } from "../../lib/discounts"
 import { idempotencyKeyPattern } from "../../lib/idempotency"
 import { CURRENCY, fromPaisa, fromPaisaOrNull, toPaisa } from "../../lib/money"
+import { normalizeOrderNumber } from "../../lib/order-number"
 import { normalizePhone } from "../../lib/phone"
 import { placeOrder } from "../../lib/place-order"
 import { limits } from "../../lib/rate-limit"
@@ -39,6 +40,7 @@ import { readHomepage, readStoreProfile, readTracking } from "../../lib/settings
 import type { AppEnv } from "../../lib/types"
 import { formatUnitLabel } from "../../lib/units"
 import { readStorefrontOrder, storefrontOrderSchema } from "../../lib/storefront-order"
+import { analyticsEventInput, recordStorefrontEvent } from "../../lib/storefront-analytics"
 import { customerLoginEnabled } from "../../services/sms"
 import { loadVariantTitles } from "../../lib/variants"
 import { clientId, enforce, rateLimit } from "../../middleware/rate-limit"
@@ -382,6 +384,7 @@ const storefront = new OpenAPIHono<AppEnv>()
 // Public endpoints that can be hammered: per client. Ordering is limited inside the handler (per client and per phone).
 storefront.use("/discounts/validate", rateLimit("validate", limits.validate))
 storefront.use("/orders/:orderNumber", rateLimit("lookup", limits.lookup))
+storefront.use("/analytics/events", rateLimit("analytics", limits.analytics))
 
 export const storefrontModule = storefront
   .openapi(getCatalogRoute, async (c) => {
@@ -475,6 +478,7 @@ export const storefrontModule = storefront
     else if (sort === "discount") list.sort((a, b) => saving(b) - saving(a))
     else list.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))
 
+    c.set("cacheTags", ["catalog", "category-tree"])
     return c.json(
       {
         categories: categoryRows,
@@ -557,6 +561,7 @@ export const storefrontModule = storefront
       : []
     const imageUrl = new Map(images.map((image) => [image.id, image.url]))
 
+    c.set("cacheTags", ["catalog", `product:${row.productId}`])
     return c.json(
       {
         product: {
@@ -629,8 +634,9 @@ export const storefrontModule = storefront
     const { phone } = c.req.valid("query")
 
     // An order number alone is not a credential: the phone must match, and a mismatch looks like "not found".
+    // An unknown number, a wrong phone and a malformed phone all end in the same 404 with the same body, so nothing leaks.
     const normalized = normalizePhone(phone)
-    const order = normalized ? await readStorefrontOrder(db, and(eq(orders.orderNumber, orderNumber), eq(orders.customerPhone, normalized))) : null
+    const order = normalized ? await readStorefrontOrder(db, and(eq(orders.orderNumber, normalizeOrderNumber(orderNumber)), eq(orders.customerPhone, normalized))) : null
     if (!order) throw new NotFoundError("Order not found")
     return c.json(order, 200)
   })
@@ -759,4 +765,28 @@ export const storefrontModule = storefront
         200
       )
     }
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      path: "/analytics/events",
+      tags: ["Storefront"],
+      request: {
+        body: {
+          content: {
+            "application/json": { schema: analyticsEventInput },
+          },
+        },
+      },
+      responses: {
+        202: {
+          description: "Storefront analytics event recorded",
+          content: { "application/json": { schema: z.object({ ok: z.boolean() }) } },
+        },
+      },
+    }),
+    async (c) => {
+      await recordStorefrontEvent(createDb(c.env.DB), c.req.valid("json"))
+      return c.json({ ok: true }, 202)
+    },
   )

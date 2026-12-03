@@ -66,6 +66,8 @@ import type { AppEnv } from "../../lib/types"
 import { catalogModule } from "./catalog"
 import { variantLevelSql } from "../../lib/variants"
 import { inventoryModule } from "./inventory"
+import { menusModule } from "./menus"
+import { storefrontAdminModule } from "./storefront"
 import { customersModule } from "./customers"
 import { ordersModule } from "./orders"
 import { paymentsModule } from "./payments"
@@ -1305,4 +1307,4 @@ const coreAdminModule = new OpenAPIHono<AppEnv>()
   )
 
 /** Orders, categories, discounts, delivery zones, settings and analytics live here; products and the catalog libraries have their own files. */
-export const adminModule = new OpenAPIHono<AppEnv>().route("/", coreAdminModule).route("/", productsModule).route("/", inventoryModule).route("/", paymentsModule).route("/", catalogModule).route("/", ordersModule).route("/", customersModule)
+export const adminModule = new OpenAPIHono<AppEnv>().route("/", coreAdminModule).route("/", productsModule).route("/", inventoryModule).route("/", paymentsModule).route("/", catalogModule).route("/", ordersModule).route("/", customersModule).route("/", menusModule).route("/", storefrontAdminModule)

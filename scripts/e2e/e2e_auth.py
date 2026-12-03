@@ -12,6 +12,16 @@ import urllib.error
 import urllib.request
 
 BASE = os.environ.get("API", "http://localhost:4300")
+def local_db():
+    """Path of the local D1 sqlite file, derived from this file's location (no machine-specific paths)."""
+    import glob
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    found = glob.glob(os.path.join(root, "apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite"))
+    found = [f for f in found if not f.endswith("metadata.sqlite")]
+    assert len(found) == 1, f"expected one local D1 file, found {found}"
+    return found[0]
+
+
 PASSWORD = os.environ.get("E2E_PASSWORD", "E2e-Passw0rd-001")
 OWNER = "e2e-owner@bagdad.local"
 STAFF = "e2e-staff@bagdad.local"

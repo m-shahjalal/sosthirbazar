@@ -36,6 +36,7 @@ interface Category {
 }
 
 export const Route = createFileRoute("/categories")({
+  staticData: { crumbs: [{ section: "catalog", label: "admin.nav.categories" }] },
   loader: async () => {
     const { categories } = await api.get<{ categories: Category[] }>("/admin/categories")
     return [...categories].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))

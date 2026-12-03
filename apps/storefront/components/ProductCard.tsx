@@ -41,7 +41,7 @@ export function ProductCard({
         >
           <div className="absolute top-2.5 left-2.5 z-10 flex flex-wrap gap-1.5">
             {discount ? (
-              <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">
+              <span className="rounded-full bg-danger-600 px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">
                 {fill(s.variant.off, { percent: discount.toLocaleString(lang === "bn" ? "bn-BD" : "en-US") })}
               </span>
             ) : null}

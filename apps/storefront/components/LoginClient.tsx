@@ -8,13 +8,12 @@ import { accountApi, AccountError, loginErrorText } from "@/lib/account-api";
 import { useAccount } from "@/lib/account-context";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { Header } from "./Header";
 
 const bengaliDigits = "০১২৩৪৫৬৭৮৯";
 const toAscii = (value: string) => value.replace(/[০-৯]/g, (digit) => String(bengaliDigits.indexOf(digit)));
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-base focus-visible:border-emerald-600";
 
 /** Only a path on this site is a valid place to go after signing in. */
 const safeNext = (value: string | null) => (value && /^\/(?!\/)/.test(value) ? value : "/account");
@@ -95,7 +94,6 @@ export function LoginClient() {
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <Header showSearch={false} />
       <main className="mx-auto max-w-md px-4 py-8 sm:py-14">
         <Link href="/" className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700">
           <IconArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -136,7 +134,7 @@ export function LoginClient() {
                 />
               </div>
               {error ? (
-                <p id="login-error" role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700">
+                <p id="login-error" role="alert" className="rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-sm font-medium text-danger-700">
                   {error}
                 </p>
               ) : null}
@@ -179,7 +177,7 @@ export function LoginClient() {
                 />
               </div>
               {error ? (
-                <p id="login-error" role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700">
+                <p id="login-error" role="alert" className="rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-sm font-medium text-danger-700">
                   {error}
                 </p>
               ) : null}

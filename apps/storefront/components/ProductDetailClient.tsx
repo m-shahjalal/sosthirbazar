@@ -24,7 +24,6 @@ import {
   type StorefrontVariant,
 } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
-import { Header } from "./Header";
 import { ProductCard } from "./ProductCard";
 import { lineFromCard } from "@/lib/cart-context";
 
@@ -119,7 +118,6 @@ export function ProductDetailClient({
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <Header showSearch={false} />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         {/* Breadcrumb */}
@@ -142,7 +140,7 @@ export function ProductDetailClient({
           <div className="space-y-3 lg:col-span-6">
             <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-slate-50">
               {discount ? (
-                <span className="absolute top-3 left-3 z-10 rounded-full bg-rose-600 px-3 py-1 text-xs font-bold text-white">
+                <span className="absolute top-3 left-3 z-10 rounded-full bg-danger-600 px-3 py-1 text-xs font-bold text-white">
                   {fill(s.variant.off, { percent: discount.toLocaleString(locale) })}
                 </span>
               ) : null}
@@ -199,14 +197,14 @@ export function ProductDetailClient({
                   {product.categoryName}
                 </span>
                 {product.isOrganic ? (
-                  <span className="rounded-full bg-lime-100 px-3 py-1 text-xs font-semibold text-lime-800">
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
                     {s.shell.organic}
                   </span>
                 ) : null}
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     outOfStock
-                      ? "bg-rose-50 text-rose-700"
+                      ? "bg-danger-50 text-danger-700"
                       : "bg-slate-100 text-slate-700"
                   }`}
                 >

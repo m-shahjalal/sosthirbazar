@@ -70,3 +70,8 @@ export {
   SettingsPage,
   type SettingsPageProps,
 } from "./templates";
+export {
+  PageBreadcrumbs,
+  type PageBreadcrumbsProps,
+  type TrailItem,
+} from "./page-breadcrumbs";

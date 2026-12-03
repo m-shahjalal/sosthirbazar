@@ -17,12 +17,12 @@ import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from e2e_auth import BASE, Checks, Client, anonymous, owner
+from e2e_auth import BASE, Checks, Client, anonymous, owner, local_db
 
 t = Checks("otp")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.environ.get("WRANGLER_LOG", os.path.join(HERE, "wrangler-005.log"))
-DB = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+DB = local_db()
 ORIGIN = "http://localhost:3001"
 RUN = uuid.uuid4().int % 9000 + 1000
 

@@ -20,6 +20,7 @@ interface StoreProfile {
 }
 
 export const Route = createFileRoute("/settings/store")({
+  staticData: { crumbs: [{ label: "admin.settings.storeNav" }] },
   loader: () => api.get<StoreProfile>("/admin/settings/store"),
   pendingComponent: SettingsSectionPending,
   errorComponent: () => <LoadError headingLevel={2} />,

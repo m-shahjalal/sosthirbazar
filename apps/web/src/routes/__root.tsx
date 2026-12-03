@@ -5,6 +5,7 @@ import { createRootRoute, HeadContent, Outlet, redirect, Scripts, useLocation } 
 import type { ReactNode } from "react"
 
 import { AppShell } from "../components/app-shell"
+import { AppBreadcrumbs } from "../components/breadcrumbs"
 import { Overlays } from "../components/overlays"
 import { ErrorPage, NotFoundPage } from "../components/status-page"
 import { can, getSession } from "../lib/session"
@@ -63,6 +64,7 @@ function RootLayout() {
   return (
     <PermissionProvider can={(permission) => can(user.role, permission)}>
       <AppShell locale={locale} theme={theme} sidebarOpen={sidebarOpen} user={user}>
+        <AppBreadcrumbs />
         <Outlet />
       </AppShell>
     </PermissionProvider>
