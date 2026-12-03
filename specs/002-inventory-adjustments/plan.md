@@ -35,7 +35,7 @@ Same stack as 001. Storage D1. Testing Vitest plus browser E2E. Performance goal
 | V | Inventory list uses `?page&pageSize&sort&q&stock&category&status`, returns `{rows,total,all,facets}`. PASS |
 | VI | Permission `product.write` for adjust, `product.read` for list; add `inventory` and `variants` path segments mapping to `product` in `requiredFor`. PASS |
 | VII | New namespace `admin.inventory` bn + en, reason labels reuse `admin.productForm.reasons`. PASS |
-| VIII | Inventory table uses `@bagdad/ui` table, `NumberInput` and form; if the cell needs more than `NumberInput` in a `Table` row (as the variants editor already does), it is added to `packages/ui` with a test. PASS |
+| VIII | Inventory table uses `@sosthirbazar/ui` table, `NumberInput` and form; if the cell needs more than `NumberInput` in a `Table` row (as the variants editor already does), it is added to `packages/ui` with a test. PASS |
 | XI | One small generated migration (two ADD COLUMN; the CHECK on the threshold is added with the column). PASS |
 
 ## Project Structure

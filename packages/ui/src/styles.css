@@ -7,7 +7,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* A project changes its look here. Every element uses only these values.
-   Bagdad brand: forest green on a warm neutral canvas. */
+   Sosthirbazar brand: forest green on a warm neutral canvas. */
 :root {
   color-scheme: light;
   --ui-sidebar: oklch(0.985 0.006 145);

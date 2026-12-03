@@ -102,7 +102,7 @@ describe("readSidebarOpen", () => {
 
   it("reads what the sidebar writes", async () => {
     const { SidebarProvider, SidebarTrigger } = await import("../elements/sidebar");
-    const { I18nProvider } = await import("@bagdad/i18n");
+    const { I18nProvider } = await import("@sosthirbazar/i18n");
     const { render, fireEvent, cleanup } = await import("@testing-library/react");
     render(
       <I18nProvider locale="en">

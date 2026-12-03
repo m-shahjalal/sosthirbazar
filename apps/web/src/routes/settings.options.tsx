@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n"
+import { useTranslations } from "@sosthirbazar/i18n"
 import { createFileRoute } from "@tanstack/react-router"
 import { ShapesIcon } from "lucide-react"
 

@@ -8,8 +8,8 @@ import {
   IconPhone,
   IconTruckDelivery,
 } from "@tabler/icons-react";
-import type { Locale } from "@bagdad/i18n";
-import { messages } from "@bagdad/i18n/catalog";
+import type { Locale } from "@sosthirbazar/i18n";
+import { messages } from "@sosthirbazar/i18n/catalog";
 import { formatBdt, type OrderDetailResponse } from "@/lib/storefront-api";
 import { fill, pick } from "@/lib/text-utils";
 

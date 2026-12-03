@@ -6,7 +6,7 @@ import { phonePrefix } from "./phone"
 
 /**
  * Server-side lists: one URL format for every list endpoint, matching
- * `@bagdad/contracts/list-query` in the web app.
+ * `@sosthirbazar/contracts/list-query` in the web app.
  *
  *   ?page=2&pageSize=20&sort=price.desc,name.asc&q=tomato&status=active,draft
  */

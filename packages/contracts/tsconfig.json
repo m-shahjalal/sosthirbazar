@@ -1,4 +1,4 @@
 {
-  "extends": "@bagdad/config-ts/base.json",
+  "extends": "@sosthirbazar/config-ts/base.json",
   "include": ["src"]
 }

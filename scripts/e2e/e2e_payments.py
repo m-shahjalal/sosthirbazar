@@ -15,7 +15,7 @@ o, s, sf = owner(), staff(), anonymous()
 TAG = uuid.uuid4().hex[:6].upper()
 PHONE = "01712345678"
 SENDER = "01898765432"
-DB = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+DB = glob.glob("/Users/shahjalal/workspace/sosthirbazar/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
 
 
 def method(code, name, number="01711111111", fee_type="none", fee=0, enabled=True, account="personal", **extra):

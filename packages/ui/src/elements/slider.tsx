@@ -1,5 +1,5 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { cn } from "../lib/cn";
 
 function Slider({

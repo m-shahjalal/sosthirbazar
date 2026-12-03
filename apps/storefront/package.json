@@ -1,9 +1,9 @@
 {
-  "name": "@bagdad/storefront",
+  "name": "@sosthirbazar/storefront",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@bagdad/i18n": "workspace:*",
+    "@sosthirbazar/i18n": "workspace:*",
     "@tabler/icons-react": "^3.31.0",
     "@vinext/cloudflare": "latest",
     "nextjs-toploader": "^3.9.17",

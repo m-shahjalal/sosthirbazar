@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { type ReactNode, useId } from "react";
 import { Field, FieldDescription, FieldError, FieldLabel } from "../elements/field";
 import { useFieldContext } from "./context";

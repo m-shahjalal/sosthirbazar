@@ -1,5 +1,5 @@
-import { TopProgress } from "@bagdad/ui/layout";
-import { canLeave, closeAll, OverlayHost } from "@bagdad/ui/overlays";
+import { TopProgress } from "@sosthirbazar/ui/layout";
+import { canLeave, closeAll, OverlayHost } from "@sosthirbazar/ui/overlays";
 import { useBlocker, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 

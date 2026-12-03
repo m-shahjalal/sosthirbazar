@@ -1,6 +1,6 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
-import { FieldRow, useAppForm } from "@bagdad/ui/form"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
+import { FieldRow, useAppForm } from "@sosthirbazar/ui/form"
 import type { ReactNode } from "react"
 import { z } from "zod"
 

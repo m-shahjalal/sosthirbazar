@@ -1,4 +1,4 @@
-import type { Locale } from "@bagdad/i18n";
+import type { Locale } from "@sosthirbazar/i18n";
 import { getApiBaseUrl, type OrderDetailResponse } from "@/lib/storefront-api";
 import { fill } from "@/lib/text-utils";
 

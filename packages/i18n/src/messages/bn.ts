@@ -9,7 +9,7 @@ import { bn as table } from "./table";
 import { bn as ui } from "./ui";
 
 export const bn: Messages = {
-  app: { title: "বাগদাদ স্টোর" },
+  app: { title: "স্বস্তির বাজার" },
   home: {
     heading: "স্বাগতম",
     description: "এই কনটেন্ট একটি শেয়ার্ড প্যাকেজ থেকে এসেছে।",

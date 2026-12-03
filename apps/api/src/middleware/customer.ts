@@ -14,7 +14,7 @@ declare module "hono" {
 }
 
 /**
- * Requires a storefront customer session (401 otherwise). It reads only the `bagdad_customer` cookie and the
+ * Requires a storefront customer session (401 otherwise). It reads only the `sosthirbazar_customer` cookie and the
  * `customer_sessions` table: an admin (Better Auth) session is not a customer session, and the reverse holds in `auth/guard.ts`.
  */
 export const requireCustomer: MiddlewareHandler<AppEnv> = async (c, next) => {

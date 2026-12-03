@@ -1,5 +1,5 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@bagdad/ui/elements/field"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@sosthirbazar/ui/elements/field"
 import { type ReactNode, useId } from "react"
 
 import type { RowErrors } from "../../lib/variants"

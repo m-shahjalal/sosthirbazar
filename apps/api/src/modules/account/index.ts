@@ -153,7 +153,7 @@ function clearSession(c: Context<AppEnv>) {
 }
 
 /**
- * Storefront customer account (spec 005). Sessions are the `bagdad_customer` cookie and `customer_sessions`; nothing
+ * Storefront customer account (spec 005). Sessions are the `sosthirbazar_customer` cookie and `customer_sessions`; nothing
  * here reads the Better Auth admin session, and nothing in /admin reads this cookie.
  */
 export const accountModule = new OpenAPIHono<AppEnv>()

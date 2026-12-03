@@ -8,7 +8,7 @@ import { en as storefront } from "./storefront";
 import { en as table } from "./table";
 import { en as ui } from "./ui";
 export const en = {
-  app: { title: "Bagdad Store" },
+  app: { title: "Sosthirbazar Store" },
   home: {
     heading: "Welcome",
     description: "This content comes from a shared package.",

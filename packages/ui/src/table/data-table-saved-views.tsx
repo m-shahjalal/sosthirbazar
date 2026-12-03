@@ -1,5 +1,5 @@
-import type { ListQuery } from "@bagdad/contracts/list-query";
-import { useTranslations } from "@bagdad/i18n";
+import type { ListQuery } from "@sosthirbazar/contracts/list-query";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { BookmarkIcon, Trash2Icon } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "../elements/button";

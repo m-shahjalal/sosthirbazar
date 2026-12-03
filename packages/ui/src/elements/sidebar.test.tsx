@@ -1,4 +1,4 @@
-import { I18nProvider } from "@bagdad/i18n";
+import { I18nProvider } from "@sosthirbazar/i18n";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";

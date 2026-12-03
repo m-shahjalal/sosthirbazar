@@ -1,7 +1,7 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Badge } from "@bagdad/ui/elements/badge"
-import { Button } from "@bagdad/ui/elements/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Badge } from "@sosthirbazar/ui/elements/badge"
+import { Button } from "@sosthirbazar/ui/elements/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
 import {
   Dialog,
   DialogContent,
@@ -9,21 +9,21 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@bagdad/ui/elements/dialog"
-import { Switch } from "@bagdad/ui/elements/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bagdad/ui/elements/tabs"
-import { useAppForm } from "@bagdad/ui/form"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@bagdad/ui/elements/empty"
-import { usePermission } from "@bagdad/ui/permissions"
-import { FormPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
-import { toast } from "@bagdad/ui/overlays"
+} from "@sosthirbazar/ui/elements/dialog"
+import { Switch } from "@sosthirbazar/ui/elements/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@sosthirbazar/ui/elements/tabs"
+import { useAppForm } from "@sosthirbazar/ui/form"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@sosthirbazar/ui/elements/empty"
+import { usePermission } from "@sosthirbazar/ui/permissions"
+import { FormPageSkeleton, PageContainer, PageHeader } from "@sosthirbazar/ui/layout"
+import { toast } from "@sosthirbazar/ui/overlays"
 import {
   DataTable,
   type DataTableColumnDef,
   DataTablePagination,
   DataTableToolbar,
   useDataTable,
-} from "@bagdad/ui/table"
+} from "@sosthirbazar/ui/table"
 import { createFileRoute, Link, redirect, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
 import { SearchIcon } from "lucide-react"
 import { useMemo, useState } from "react"

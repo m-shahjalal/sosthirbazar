@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from "@bagdad/i18n";
+import { useFormatter, useTranslations } from "@sosthirbazar/i18n";
 import { ClockIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "../lib/cn";

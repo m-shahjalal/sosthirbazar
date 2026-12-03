@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { XIcon } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../lib/cn";

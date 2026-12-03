@@ -1,8 +1,8 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Button, buttonVariants } from "@bagdad/ui/elements/button"
-import { Separator } from "@bagdad/ui/elements/separator"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bagdad/ui/elements/table"
-import { NotFoundState, PageContainer } from "@bagdad/ui/layout"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Button, buttonVariants } from "@sosthirbazar/ui/elements/button"
+import { Separator } from "@sosthirbazar/ui/elements/separator"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@sosthirbazar/ui/elements/table"
+import { NotFoundState, PageContainer } from "@sosthirbazar/ui/layout"
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router"
 import { PrinterIcon } from "lucide-react"
 

@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { BanIcon, FileQuestionIcon, InboxIcon, TriangleAlertIcon } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { Button } from "../elements/button";

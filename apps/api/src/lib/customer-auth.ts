@@ -26,7 +26,7 @@ export const otpPolicy = {
   sessionSeconds: 30 * 24 * 3600,
 } as const
 
-export const CUSTOMER_COOKIE = "bagdad_customer"
+export const CUSTOMER_COOKIE = "sosthirbazar_customer"
 
 const bengaliDigits = "০১২৩৪৫৬৭৮৯"
 
@@ -127,7 +127,7 @@ export async function sendOtp(env: Bindings, db: Db, headers: Headers, phone: st
   if (!written) throw new AppError("A code was just sent. Wait before asking for another.", 429, "OTP_COOLDOWN", { retryAfter: otpPolicy.resendSeconds })
 
   try {
-    const store = (await readStoreProfile(db)).storeName || (lang === "bn" ? "বাগদাদ স্টোর" : "Bagdad")
+    const store = (await readStoreProfile(db)).storeName || (lang === "bn" ? "স্বস্তির বাজার" : "Sosthirbazar")
     await provider.send({ to: phone, text: messageText(lang, store, code) })
   } catch (error) {
     // Nothing reached the customer: forget the code so a retry is possible after a short pause.

@@ -4,7 +4,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 // inlined at build time from NEXT_PUBLIC_API_URL.
 export default defineConfig((ctx) => ({
   worker: defineWorker({
-    name: ctx.mode === "dev" ? "storefront-dev" : "storefront",
+    name: ctx.mode === "dev" ? "sosthirbazar-storefront-dev" : "sosthirbazar-storefront",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-26",
     compatibilityFlags: ["nodejs_compat"],

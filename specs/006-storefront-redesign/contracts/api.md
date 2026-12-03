@@ -163,4 +163,4 @@ Add resource `storefront: ["read", "write"]` in `apps/api/src/auth/permissions.t
 
 ## Errors added
 
-`CATEGORY_TOO_DEEP`, `CATEGORY_CYCLE`, `SLUG_TAKEN`, `STALE_TREE`, `CATEGORY_IN_USE`, `MENU_TOO_DEEP`, `STALE_MENU`, `COLLECTION_IN_USE`, `STALE_DRAFT`, `SECTION_INVALID`, `NOTHING_TO_PUBLISH`, `PREVIEW_INVALID`. All are bn and en in the admin through `@bagdad/i18n` keys of the same name.
+`CATEGORY_TOO_DEEP`, `CATEGORY_CYCLE`, `SLUG_TAKEN`, `STALE_TREE`, `CATEGORY_IN_USE`, `MENU_TOO_DEEP`, `STALE_MENU`, `COLLECTION_IN_USE`, `STALE_DRAFT`, `SECTION_INVALID`, `NOTHING_TO_PUBLISH`, `PREVIEW_INVALID`. All are bn and en in the admin through `@sosthirbazar/i18n` keys of the same name.

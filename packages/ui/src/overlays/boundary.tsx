@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "../elements/button";
 

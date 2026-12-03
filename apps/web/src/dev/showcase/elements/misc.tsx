@@ -3,8 +3,8 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@bagdad/ui/elements/accordion";
-import { Button } from "@bagdad/ui/elements/button";
+} from "@sosthirbazar/ui/elements/accordion";
+import { Button } from "@sosthirbazar/ui/elements/button";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -14,9 +14,9 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
-} from "@bagdad/ui/elements/code-block";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@bagdad/ui/elements/collapsible";
-import { Kbd, KbdGroup } from "@bagdad/ui/elements/kbd";
+} from "@sosthirbazar/ui/elements/code-block";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@sosthirbazar/ui/elements/collapsible";
+import { Kbd, KbdGroup } from "@sosthirbazar/ui/elements/kbd";
 import type { Section } from "../types";
 import { Block, longText, Page, Row } from "./shared";
 

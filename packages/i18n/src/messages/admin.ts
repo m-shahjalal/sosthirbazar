@@ -1,8 +1,8 @@
 import type { MessageShape } from "./shape";
 
-/** Texts of the Bagdad admin app: navigation, shell and every page. */
+/** Texts of the Sosthirbazar admin app: navigation, shell and every page. */
 export const en = {
-  brand: "Bagdad Store",
+  brand: "Sosthirbazar Store",
   nav: {
     general: "General",
     catalog: "Catalog",
@@ -1072,7 +1072,7 @@ export const en = {
 } as const;
 
 export const bn: MessageShape<typeof en> = {
-  brand: "বাগদাদ স্টোর",
+  brand: "স্বস্তির বাজার",
   nav: {
     general: "সাধারণ",
     catalog: "ক্যাটালগ",

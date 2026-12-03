@@ -4,7 +4,7 @@ import {
   type PageSize,
   withFilters,
   withPageSize,
-} from "@bagdad/contracts/list-query";
+} from "@sosthirbazar/contracts/list-query";
 import {
   type ColumnDef,
   type ColumnVisibilityState,

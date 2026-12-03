@@ -1,14 +1,14 @@
-import { locales, useTranslations } from "@bagdad/i18n";
-import { Button } from "@bagdad/ui/elements/button";
-import { Input } from "@bagdad/ui/elements/input";
-import { Label } from "@bagdad/ui/elements/label";
-import { NativeSelect, NativeSelectOption } from "@bagdad/ui/elements/native-select";
+import { locales, useTranslations } from "@sosthirbazar/i18n";
+import { Button } from "@sosthirbazar/ui/elements/button";
+import { Input } from "@sosthirbazar/ui/elements/input";
+import { Label } from "@sosthirbazar/ui/elements/label";
+import { NativeSelect, NativeSelectOption } from "@sosthirbazar/ui/elements/native-select";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { savePreference } from "../../preferences";
 import { sections } from "./sections";
 
-/** Development only. Add one entry for each public component of `@bagdad/ui`. */
+/** Development only. Add one entry for each public component of `@sosthirbazar/ui`. */
 export function Showcase({
   section,
   locale,

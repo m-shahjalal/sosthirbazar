@@ -1,4 +1,4 @@
-import { Checkbox } from "@bagdad/ui/elements/checkbox";
+import { Checkbox } from "@sosthirbazar/ui/elements/checkbox";
 import {
   Combobox,
   ComboboxChip,
@@ -15,9 +15,9 @@ import {
   ComboboxSeparator,
   ComboboxValue,
   useComboboxAnchor,
-} from "@bagdad/ui/elements/combobox";
-import { Label } from "@bagdad/ui/elements/label";
-import { RadioGroup, RadioGroupItem } from "@bagdad/ui/elements/radio-group";
+} from "@sosthirbazar/ui/elements/combobox";
+import { Label } from "@sosthirbazar/ui/elements/label";
+import { RadioGroup, RadioGroupItem } from "@sosthirbazar/ui/elements/radio-group";
 import {
   Select,
   SelectContent,
@@ -27,8 +27,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@bagdad/ui/elements/select";
-import { Switch } from "@bagdad/ui/elements/switch";
+} from "@sosthirbazar/ui/elements/select";
+import { Switch } from "@sosthirbazar/ui/elements/switch";
 import { type ReactNode, useId } from "react";
 import type { Section } from "../types";
 import { Block, Grid, longText, Page, Row } from "./shared";

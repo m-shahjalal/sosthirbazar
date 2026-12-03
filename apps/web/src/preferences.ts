@@ -1,6 +1,6 @@
-import { defaultLocale, isLocale } from "@bagdad/i18n";
-import { SIDEBAR_COOKIE_NAME } from "@bagdad/ui/elements/sidebar";
-import { readSidebarOpen } from "@bagdad/ui/layout";
+import { defaultLocale, isLocale } from "@sosthirbazar/i18n";
+import { SIDEBAR_COOKIE_NAME } from "@sosthirbazar/ui/elements/sidebar";
+import { readSidebarOpen } from "@sosthirbazar/ui/layout";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 

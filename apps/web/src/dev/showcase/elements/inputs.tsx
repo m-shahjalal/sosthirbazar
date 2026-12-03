@@ -1,5 +1,5 @@
-import { Button } from "@bagdad/ui/elements/button";
-import { DatePicker } from "@bagdad/ui/elements/date-picker";
+import { Button } from "@sosthirbazar/ui/elements/button";
+import { DatePicker } from "@sosthirbazar/ui/elements/date-picker";
 import {
   Field,
   FieldContent,
@@ -11,8 +11,8 @@ import {
   FieldSeparator,
   FieldSet,
   FieldTitle,
-} from "@bagdad/ui/elements/field";
-import { Input } from "@bagdad/ui/elements/input";
+} from "@sosthirbazar/ui/elements/field";
+import { Input } from "@sosthirbazar/ui/elements/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -20,22 +20,22 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from "@bagdad/ui/elements/input-group";
+} from "@sosthirbazar/ui/elements/input-group";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
-} from "@bagdad/ui/elements/input-otp";
-import { Label } from "@bagdad/ui/elements/label";
+} from "@sosthirbazar/ui/elements/input-otp";
+import { Label } from "@sosthirbazar/ui/elements/label";
 import {
   NativeSelect,
   NativeSelectOptGroup,
   NativeSelectOption,
-} from "@bagdad/ui/elements/native-select";
-import { Slider } from "@bagdad/ui/elements/slider";
-import { Textarea } from "@bagdad/ui/elements/textarea";
-import { TimePicker } from "@bagdad/ui/elements/time-picker";
+} from "@sosthirbazar/ui/elements/native-select";
+import { Slider } from "@sosthirbazar/ui/elements/slider";
+import { Textarea } from "@sosthirbazar/ui/elements/textarea";
+import { TimePicker } from "@sosthirbazar/ui/elements/time-picker";
 import { useId, useState } from "react";
 import type { Section } from "../types";
 import { Block, Glyph, Grid, longText, Page } from "./shared";

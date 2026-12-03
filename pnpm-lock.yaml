@@ -258,7 +258,7 @@ importers:
 
   apps/storefront:
     dependencies:
-      '@bagdad/i18n':
+      '@sosthirbazar/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
       '@tabler/icons-react':
@@ -319,16 +319,16 @@ importers:
 
   apps/web:
     dependencies:
-      '@bagdad/api':
+      '@sosthirbazar/api':
         specifier: workspace:*
         version: link:../api
-      '@bagdad/contracts':
+      '@sosthirbazar/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@bagdad/i18n':
+      '@sosthirbazar/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@bagdad/ui':
+      '@sosthirbazar/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-router':
@@ -359,12 +359,12 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@bagdad/config-ts':
-        specifier: workspace:*
-        version: link:../../packages/config-ts
       '@cloudflare/vite-plugin':
         specifier: 2.0.0-rc.8
         version: 2.0.0-rc.8(@types/node@24.10.1)(vite@8.4.0(@types/node@24.10.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workerd@1.20261129.1)
+      '@sosthirbazar/config-ts':
+        specifier: workspace:*
+        version: link:../../packages/config-ts
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@24.10.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -407,7 +407,7 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@bagdad/config-ts':
+      '@sosthirbazar/config-ts':
         specifier: workspace:*
         version: link:../config-ts
       '@types/node':
@@ -429,7 +429,7 @@ importers:
         specifier: 4.15.1
         version: 4.15.1(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
-      '@bagdad/config-ts':
+      '@sosthirbazar/config-ts':
         specifier: workspace:*
         version: link:../config-ts
       '@types/node':
@@ -459,18 +459,18 @@ importers:
 
   packages/ui:
     dependencies:
-      '@bagdad/contracts':
-        specifier: workspace:*
-        version: link:../contracts
-      '@bagdad/i18n':
-        specifier: workspace:*
-        version: link:../i18n
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@shadcn/react':
         specifier: 0.3.1
         version: 0.3.1(@types/react@19.3.3)(react@19.3.1)
+      '@sosthirbazar/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@sosthirbazar/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@tanstack/react-form':
         specifier: 1.33.6
         version: 1.33.6(@tanstack/react-start@1.170.0(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@24.10.1))))(react@19.3.1)(vite@8.4.0(@types/node@24.10.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.0(@types/node@24.10.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@24.10.1))))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -523,7 +523,7 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@bagdad/config-ts':
+      '@sosthirbazar/config-ts':
         specifier: workspace:*
         version: link:../config-ts
       '@testing-library/dom':

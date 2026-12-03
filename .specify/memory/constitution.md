@@ -1,8 +1,8 @@
-# Bagdad Constitution
+# Sosthirbazar Constitution
 
-Bagdad is a grocery store for Bangladesh: a Hono + Drizzle API on Cloudflare D1 (`apps/api`), a TanStack Start
-admin (`apps/web`) and a Next.js storefront (`apps/storefront`), sharing `@bagdad/ui`, `@bagdad/i18n` and
-`@bagdad/contracts`. These rules are derived from `apps/api/src/database/README.md`, the schema in
+Sosthirbazar is a grocery store for Bangladesh: a Hono + Drizzle API on Cloudflare D1 (`apps/api`), a TanStack Start
+admin (`apps/web`) and a Next.js storefront (`apps/storefront`), sharing `@sosthirbazar/ui`, `@sosthirbazar/i18n` and
+`@sosthirbazar/contracts`. These rules are derived from `apps/api/src/database/README.md`, the schema in
 `apps/api/src/database/schema/` and the patterns already in the code. Every spec, plan and task list MUST
 pass them.
 
@@ -37,7 +37,7 @@ not from error text, and maps it to 400, 403, 404 or 409. Stock changes always w
 same batch.
 
 ### V. One list contract
-Every list endpoint takes `?page&pageSize&sort&q&<facet>` (`lib/list.ts`, `@bagdad/contracts/list-query`) and
+Every list endpoint takes `?page&pageSize&sort&q&<facet>` (`lib/list.ts`, `@sosthirbazar/contracts/list-query`) and
 returns `{ rows, total, all, facets }`. `pageSize` is one of 10, 20, 50, 100. Sort ids are whitelisted;
 facets are comma separated; filtering, sorting, paging and counting happen on the server. No client-side
 paging of a server list.
@@ -46,7 +46,7 @@ paging of a server list.
 `apps/api/src/auth/permissions.ts` (Better Auth admin plugin access control) is the only place that says who
 may do what. A new admin resource adds a statement there, grants it to `owner` and `staff` explicitly, and
 adds its path segment to `requiredFor`. The web app uses `usePermission("resource.action")` from
-`@bagdad/ui/permissions`, which reads the same statements. No role string checks elsewhere.
+`@sosthirbazar/ui/permissions`, which reads the same statements. No role string checks elsewhere.
 
 ### VII. Bangla first, English second
 Every user-visible string exists in both `bn` and `en` in `packages/i18n/src/messages`; Bangla is the default
@@ -55,8 +55,8 @@ printed documents and emails. Customer-facing content that an admin authors (pay
 names, unit names) is stored with a bn and an en value. Numbers, money and dates are formatted per locale.
 The storefront follows the same rule.
 
-### VIII. `@bagdad/ui` only
-Admin UI is built from `@bagdad/ui` components and tokens (form, table, overlays, layout, elements). No ad hoc
+### VIII. `@sosthirbazar/ui` only
+Admin UI is built from `@sosthirbazar/ui` components and tokens (form, table, overlays, layout, elements). No ad hoc
 styling libraries, no one-off copies of a component that exists. A missing component is added to
 `packages/ui` first, with a test, then used. Pixel perfection is a requirement: misalignment, overflow,
 unreadable Bangla text or a broken dark mode found while working is fixed in the same change.

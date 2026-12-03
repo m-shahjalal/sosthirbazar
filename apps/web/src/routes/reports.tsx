@@ -1,10 +1,10 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Button, buttonVariants } from "@bagdad/ui/elements/button"
-import { Field, FieldLabel } from "@bagdad/ui/elements/field"
-import { DatePicker } from "@bagdad/ui/elements/date-picker"
-import { fromIsoDate, toIsoDate } from "@bagdad/ui/form"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bagdad/ui/elements/table"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Button, buttonVariants } from "@sosthirbazar/ui/elements/button"
+import { Field, FieldLabel } from "@sosthirbazar/ui/elements/field"
+import { DatePicker } from "@sosthirbazar/ui/elements/date-picker"
+import { fromIsoDate, toIsoDate } from "@sosthirbazar/ui/form"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@sosthirbazar/ui/elements/table"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
 import {
   type ChartConfig,
   ChartContainer,
@@ -12,9 +12,9 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@bagdad/ui/elements/chart"
-import { DashboardPageSkeleton, PageContainer, PageGrid, PageHeader } from "@bagdad/ui/layout"
-import { cn } from "@bagdad/ui/lib/cn"
+} from "@sosthirbazar/ui/elements/chart"
+import { DashboardPageSkeleton, PageContainer, PageGrid, PageHeader } from "@sosthirbazar/ui/layout"
+import { cn } from "@sosthirbazar/ui/lib/cn"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { BarChart3Icon, ClipboardListIcon, ReceiptIcon, WalletIcon } from "lucide-react"

@@ -1,4 +1,4 @@
-import { defaultLocale, isLocale, messages } from "@bagdad/i18n"
+import { defaultLocale, isLocale, messages } from "@sosthirbazar/i18n"
 import { redirect } from "@tanstack/react-router"
 
 const apiBase = import.meta.env.VITE_API_URL ?? "http://localhost:4000"

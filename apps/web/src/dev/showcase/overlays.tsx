@@ -1,5 +1,5 @@
-import { Button } from "@bagdad/ui/elements/button";
-import { useAppForm } from "@bagdad/ui/form";
+import { Button } from "@sosthirbazar/ui/elements/button";
+import { useAppForm } from "@sosthirbazar/ui/form";
 import {
   confirm,
   defineOverlay,
@@ -7,7 +7,7 @@ import {
   type OverlayProps,
   open,
   toast,
-} from "@bagdad/ui/overlays";
+} from "@sosthirbazar/ui/overlays";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import type { Section } from "./types";

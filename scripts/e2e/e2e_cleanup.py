@@ -5,7 +5,7 @@ import glob
 import sqlite3
 import sys
 
-f = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+f = glob.glob("/Users/shahjalal/workspace/sosthirbazar/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
 c = sqlite3.connect(f, timeout=30)
 c.execute("pragma foreign_keys=on")
 c.execute("pragma defer_foreign_keys=on")
@@ -35,11 +35,11 @@ q("delete from rate_limit")
 q("delete from rate_limit_counters")
 q("update store_profile set bin_number = null where bin_number like 'E2E%'")
 if "--users" in sys.argv:
-    ids = "(select id from user where email like 'e2e-%@bagdad.local')"
+    ids = "(select id from user where email like 'e2e-%@sosthirbazar.local')"
     q(f"delete from session where user_id in {ids}")
     q(f"delete from account where user_id in {ids}")
     q(f"update order_events set actor_user_id = null where actor_user_id in {ids}")
-    q("delete from user where email like 'e2e-%@bagdad.local'")
+    q("delete from user where email like 'e2e-%@sosthirbazar.local'")
 c.commit()
 left = {t: c.execute(f"select count(*) from {t}").fetchone()[0] for t in ("products", "variants", "orders", "order_items", "stock_movements", "payments", "payment_methods", "options", "attributes", "units")}
 print("after cleanup:", left, "stock:", c.execute("select sum(stock_quantity) from variants").fetchone()[0])

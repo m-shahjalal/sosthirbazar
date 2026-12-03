@@ -1,4 +1,4 @@
-import { defaultLocale, I18nProvider, useTranslations } from "@bagdad/i18n";
+import { defaultLocale, I18nProvider, useTranslations } from "@sosthirbazar/i18n";
 import { getRouteApi } from "@tanstack/react-router";
 
 const root = getRouteApi("__root__");

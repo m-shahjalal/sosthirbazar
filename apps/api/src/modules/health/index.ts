@@ -53,7 +53,7 @@ export const healthModule = new OpenAPIHono<AppEnv>().openapi(getHealthRoute, as
   const ok = d1.status === "ok" && r2.status === "ok"
   const body = {
     status: ok ? ("ok" as const) : ("degraded" as const),
-    service: "@bagdad/api",
+    service: "@sosthirbazar/api",
     timestamp: new Date().toISOString(),
     checks: { d1, r2 },
   }

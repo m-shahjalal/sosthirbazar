@@ -3,7 +3,7 @@ import {
   type ListQuery,
   type ListSearch,
   lastPage,
-} from "@bagdad/contracts/list-query";
+} from "@sosthirbazar/contracts/list-query";
 
 /** Connects a list's URL state to TanStack Router. */
 export function createListSearch<const S extends string, const F extends string>(allowed: {

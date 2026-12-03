@@ -1,4 +1,4 @@
-import { I18nProvider } from "@bagdad/i18n";
+import { I18nProvider } from "@sosthirbazar/i18n";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";

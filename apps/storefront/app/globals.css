@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Bagdad Store brand green (matched to logo cart & title) */
+  /* Sosthirbazar Store brand green (matched to logo cart & title) */
   --color-emerald-50: #f2f9f3;
   --color-emerald-100: #dff2e3;
   --color-emerald-200: #bfe4c8;
@@ -14,14 +14,14 @@
   --color-emerald-900: #073414;
   --color-emerald-950: #031d0a;
 
-  /* Bagdad Store secondary leaf green (matched to logo tagline & swoosh) */
+  /* Sosthirbazar Store secondary leaf green (matched to logo tagline & swoosh) */
   --color-lime-50: #f6fbef;
   --color-lime-100: #e9f6d9;
   --color-lime-500: #62a71d;
   --color-lime-600: #4d8a12;
   --color-lime-700: #3c6d0e;
 
-  /* Bagdad Store warm orange accent (matched to logo "প্রতিদিনের") */
+  /* Sosthirbazar Store warm orange accent (matched to logo "প্রতিদিনের") */
   --color-amber-50: #fff7ed;
   --color-amber-100: #ffedd5;
   --color-amber-200: #fed7aa;

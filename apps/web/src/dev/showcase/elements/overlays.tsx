@@ -9,8 +9,8 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@bagdad/ui/elements/alert-dialog";
-import { Button } from "@bagdad/ui/elements/button";
+} from "@sosthirbazar/ui/elements/alert-dialog";
+import { Button } from "@sosthirbazar/ui/elements/button";
 import {
   Dialog,
   DialogClose,
@@ -20,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@bagdad/ui/elements/dialog";
+} from "@sosthirbazar/ui/elements/dialog";
 import {
   Drawer,
   DrawerClose,
@@ -30,10 +30,10 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@bagdad/ui/elements/drawer";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@bagdad/ui/elements/hover-card";
-import { Input } from "@bagdad/ui/elements/input";
-import { Label } from "@bagdad/ui/elements/label";
+} from "@sosthirbazar/ui/elements/drawer";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@sosthirbazar/ui/elements/hover-card";
+import { Input } from "@sosthirbazar/ui/elements/input";
+import { Label } from "@sosthirbazar/ui/elements/label";
 import {
   Popover,
   PopoverContent,
@@ -41,7 +41,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "@bagdad/ui/elements/popover";
+} from "@sosthirbazar/ui/elements/popover";
 import {
   Sheet,
   SheetClose,
@@ -51,13 +51,13 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@bagdad/ui/elements/sheet";
+} from "@sosthirbazar/ui/elements/sheet";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@bagdad/ui/elements/tooltip";
+} from "@sosthirbazar/ui/elements/tooltip";
 import { useId } from "react";
 import type { Section } from "../types";
 import { Block, Glyph, longText, Page, Row } from "./shared";

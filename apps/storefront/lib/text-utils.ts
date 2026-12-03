@@ -1,4 +1,4 @@
-import type { Locale } from "@bagdad/i18n";
+import type { Locale } from "@sosthirbazar/i18n";
 
 /** `fill("Only {count} left", { count: 3 })`. Plain functions, so server and client components can both use them. */
 export function fill(template: string, values: Record<string, string | number>): string {

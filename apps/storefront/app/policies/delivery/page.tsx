@@ -3,9 +3,9 @@ import Link from "next/link";
 import { IconArrowLeft, IconTruckDelivery } from "@tabler/icons-react";
 
 export const metadata: Metadata = {
-  title: "ডেলিভারি পলিসি | বাগদাদ স্টোর",
+  title: "ডেলিভারি পলিসি | স্বস্তির বাজার",
   description:
-    "বাগদাদ স্টোরের ডেলিভারি নিয়ম, চার্জ, এলাকা ও সময়সীমা সম্পর্কে বিস্তারিত জানুন।",
+    "স্বস্তির বাজারের ডেলিভারি নিয়ম, চার্জ, এলাকা ও সময়সীমা সম্পর্কে বিস্তারিত জানুন।",
 };
 
 export default function DeliveryPolicyPage() {

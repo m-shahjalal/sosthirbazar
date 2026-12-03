@@ -21,9 +21,10 @@ const email = flag("email")?.trim().toLowerCase()
 const name = flag("name")?.trim() || email?.split("@")[0]
 const role = flag("role") ?? "owner"
 const remote = args.includes("--remote")
+const env = flag("env")
 
 if (!email || !email.includes("@") || !["owner", "staff"].includes(role)) {
-  console.error('Usage: auth:create-owner -- --email <email> [--name <name>] [--role owner|staff] [--remote]')
+  console.error('Usage: auth:create-owner -- --email <email> [--name <name>] [--role owner|staff] [--env dev|staging|production] [--remote]')
   process.exit(1)
 }
 
@@ -55,10 +56,10 @@ SELECT ${q(accountId)}, id, 'credential', id, ${q(hash)}, ${now}, ${now} FROM us
 DELETE FROM session WHERE user_id = (SELECT id FROM user WHERE email = ${q(email)});
 `
 
-const dir = mkdtempSync(join(tmpdir(), "bagdad-auth-"))
+const dir = mkdtempSync(join(tmpdir(), "sosthirbazar-auth-"))
 const file = join(dir, "user.sql")
 writeFileSync(file, sql)
-const result = spawnSync("npx", ["wrangler", "d1", "execute", "bagdad-db", remote ? "--remote" : "--local", "--file", file], { stdio: "inherit" })
+const result = spawnSync("npx", ["wrangler", "d1", "execute", "DB", ...(env ? ["--env", env] : []), remote ? "--remote" : "--local", "--file", file], { stdio: "inherit" })
 rmSync(dir, { recursive: true, force: true })
 if (result.status !== 0) process.exit(result.status ?? 1)
 console.log(`${role} ${email} is ready (${remote ? "remote" : "local"}).`)

@@ -12,7 +12,7 @@ import { misc } from "./misc";
 import { navigation } from "./navigation";
 import { overlays } from "./overlays";
 
-/** One page for each family of the elements of `@bagdad/ui`. */
+/** One page for each family of the elements of `@sosthirbazar/ui`. */
 export const elementSections: Section[] = [
   buttons,
   inputs,

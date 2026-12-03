@@ -1,6 +1,6 @@
-import { locales, useTranslations } from "@bagdad/i18n"
-import { Avatar, AvatarFallback } from "@bagdad/ui/elements/avatar"
-import { Button } from "@bagdad/ui/elements/button"
+import { locales, useTranslations } from "@sosthirbazar/i18n"
+import { Avatar, AvatarFallback } from "@sosthirbazar/ui/elements/avatar"
+import { Button } from "@sosthirbazar/ui/elements/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,9 +9,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@bagdad/ui/elements/dropdown-menu"
-import { AdminLayout, type NavConfig } from "@bagdad/ui/layout"
-import { toast } from "@bagdad/ui/overlays"
+} from "@sosthirbazar/ui/elements/dropdown-menu"
+import { AdminLayout, type NavConfig } from "@sosthirbazar/ui/layout"
+import { toast } from "@sosthirbazar/ui/overlays"
 import { Link, useLocation, useRouter } from "@tanstack/react-router"
 import {
   BarChart3Icon,

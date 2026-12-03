@@ -8,10 +8,10 @@ import {
   AttachmentMedia,
   AttachmentTitle,
   AttachmentTrigger,
-} from "@bagdad/ui/elements/attachment";
-import { Avatar, AvatarFallback } from "@bagdad/ui/elements/avatar";
-import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@bagdad/ui/elements/bubble";
-import { Marker, MarkerContent, MarkerIcon } from "@bagdad/ui/elements/marker";
+} from "@sosthirbazar/ui/elements/attachment";
+import { Avatar, AvatarFallback } from "@sosthirbazar/ui/elements/avatar";
+import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@sosthirbazar/ui/elements/bubble";
+import { Marker, MarkerContent, MarkerIcon } from "@sosthirbazar/ui/elements/marker";
 import {
   Message,
   MessageAvatar,
@@ -19,7 +19,7 @@ import {
   MessageFooter,
   MessageGroup,
   MessageHeader,
-} from "@bagdad/ui/elements/message";
+} from "@sosthirbazar/ui/elements/message";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -27,7 +27,7 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@bagdad/ui/elements/message-scroller";
+} from "@sosthirbazar/ui/elements/message-scroller";
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -44,7 +44,7 @@ import {
   QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-} from "@bagdad/ui/elements/questionnaire";
+} from "@sosthirbazar/ui/elements/questionnaire";
 import {
   Trace,
   TraceCollapsible,
@@ -54,7 +54,7 @@ import {
   TraceIcon,
   TraceLine,
   TraceTitle,
-} from "@bagdad/ui/elements/trace";
+} from "@sosthirbazar/ui/elements/trace";
 import type { Section } from "../types";
 import { Block, Glyph, longText, Page, pictureUrl } from "./shared";
 

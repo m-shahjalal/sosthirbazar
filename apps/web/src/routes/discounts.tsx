@@ -1,6 +1,6 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Badge } from "@bagdad/ui/elements/badge"
-import { Button } from "@bagdad/ui/elements/button"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Badge } from "@sosthirbazar/ui/elements/badge"
+import { Button } from "@sosthirbazar/ui/elements/button"
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@bagdad/ui/elements/dialog"
+} from "@sosthirbazar/ui/elements/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,12 +16,12 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@bagdad/ui/elements/dropdown-menu"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@bagdad/ui/elements/empty"
-import { Switch } from "@bagdad/ui/elements/switch"
-import { FieldRow, useAppForm } from "@bagdad/ui/form"
-import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
-import { confirm, toast } from "@bagdad/ui/overlays"
+} from "@sosthirbazar/ui/elements/dropdown-menu"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@sosthirbazar/ui/elements/empty"
+import { Switch } from "@sosthirbazar/ui/elements/switch"
+import { FieldRow, useAppForm } from "@sosthirbazar/ui/form"
+import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@sosthirbazar/ui/layout"
+import { confirm, toast } from "@sosthirbazar/ui/overlays"
 import {
   DataTable,
   type DataTableColumnDef,
@@ -29,12 +29,12 @@ import {
   DataTablePagination,
   DataTableToolbar,
   useDataTable,
-} from "@bagdad/ui/table"
+} from "@sosthirbazar/ui/table"
 import { createFileRoute, redirect, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
 import { CopyIcon, MoreHorizontalIcon, PencilIcon, PercentIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useMemo, useState } from "react"
 
-import { usePermission } from "@bagdad/ui/permissions"
+import { usePermission } from "@sosthirbazar/ui/permissions"
 import { z } from "zod"
 
 import { LoadError } from "../components/shared"

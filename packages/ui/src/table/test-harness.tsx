@@ -1,5 +1,5 @@
-import type { ListQuery } from "@bagdad/contracts/list-query";
-import { I18nProvider, type Locale } from "@bagdad/i18n";
+import type { ListQuery } from "@sosthirbazar/contracts/list-query";
+import { I18nProvider, type Locale } from "@sosthirbazar/i18n";
 import { render } from "@testing-library/react";
 import { type ReactNode, useState } from "react";
 import { DataTableColumnHeader } from "./data-table-column-header";

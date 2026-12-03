@@ -1,8 +1,8 @@
-import { Badge } from "@bagdad/ui/elements/badge";
-import { Button } from "@bagdad/ui/elements/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card";
-import { Input } from "@bagdad/ui/elements/input";
-import { Label } from "@bagdad/ui/elements/label";
+import { Badge } from "@sosthirbazar/ui/elements/badge";
+import { Button } from "@sosthirbazar/ui/elements/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card";
+import { Input } from "@sosthirbazar/ui/elements/input";
+import { Label } from "@sosthirbazar/ui/elements/label";
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@bagdad/ui/elements/table";
+} from "@sosthirbazar/ui/elements/table";
 import {
   AdminLayout,
   AuthPage,
@@ -37,7 +37,7 @@ import {
   SettingsPage,
   SettingsPageSkeleton,
   TopProgress,
-} from "@bagdad/ui/layout";
+} from "@sosthirbazar/ui/layout";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Section } from "./types";

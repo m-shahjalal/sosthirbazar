@@ -1,4 +1,4 @@
-import { useFormatter, useLocale } from "@bagdad/i18n"
+import { useFormatter, useLocale } from "@sosthirbazar/i18n"
 import { useCallback, useMemo } from "react"
 
 /** Number, money and date formatting that follows the selected language (Bangla digits in bn). */

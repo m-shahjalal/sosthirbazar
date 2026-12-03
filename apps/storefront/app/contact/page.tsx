@@ -10,9 +10,9 @@ import {
 } from "@tabler/icons-react";
 
 export const metadata: Metadata = {
-  title: "যোগাযোগ | বাগদাদ স্টোর",
+  title: "যোগাযোগ | স্বস্তির বাজার",
   description:
-    "বাগদাদ স্টোরের সাথে যোগাযোগ করুন - ফোন, হোয়াটসঅ্যাপ বা ফেসবুকের মাধ্যমে।",
+    "স্বস্তির বাজারের সাথে যোগাযোগ করুন - ফোন, হোয়াটসঅ্যাপ বা ফেসবুকের মাধ্যমে।",
 };
 
 export default function ContactPage() {
@@ -79,7 +79,7 @@ export default function ContactPage() {
 
         {/* Facebook */}
         <a
-          href="https://facebook.com/bagdadstore"
+          href="https://facebook.com/sosthirbazarstore"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
@@ -92,7 +92,7 @@ export default function ContactPage() {
               ফেসবুক
             </p>
             <p className="text-sm font-semibold text-slate-900">
-              Bagdad Store
+              Sosthirbazar Store
             </p>
             <p className="mt-1 text-xs text-slate-500">
               পেজে মেসেজ বা কমেন্ট করুন

@@ -1,6 +1,6 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
-import { NativeSelect, NativeSelectOption } from "@bagdad/ui/elements/native-select"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
+import { NativeSelect, NativeSelectOption } from "@sosthirbazar/ui/elements/native-select"
 import { Link } from "@tanstack/react-router"
 
 import { useLang } from "../../lib/format"

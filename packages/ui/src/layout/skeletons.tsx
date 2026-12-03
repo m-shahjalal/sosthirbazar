@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader } from "../elements/card";
 import { Skeleton } from "../elements/skeleton";

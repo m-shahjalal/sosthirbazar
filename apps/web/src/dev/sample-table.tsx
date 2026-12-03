@@ -1,4 +1,4 @@
-import { toast } from "@bagdad/ui/overlays";
+import { toast } from "@sosthirbazar/ui/overlays";
 import {
   createLocalStorageViews,
   DataTable,
@@ -13,7 +13,7 @@ import {
   getSelectColumn,
   toCsv,
   useDataTable,
-} from "@bagdad/ui/table";
+} from "@sosthirbazar/ui/table";
 import { getRouteApi, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 
 const Route = getRouteApi("/dev/table");

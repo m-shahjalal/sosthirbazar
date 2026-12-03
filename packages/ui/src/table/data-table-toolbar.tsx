@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from "@bagdad/i18n";
+import { useFormatter, useTranslations } from "@sosthirbazar/i18n";
 import type { RowData } from "@tanstack/react-table";
 import { ListFilterIcon, XIcon } from "lucide-react";
 import type * as React from "react";

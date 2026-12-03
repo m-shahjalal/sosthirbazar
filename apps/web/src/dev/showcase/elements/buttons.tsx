@@ -1,8 +1,8 @@
-import { Button } from "@bagdad/ui/elements/button";
-import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@bagdad/ui/elements/button-group";
-import { Spinner } from "@bagdad/ui/elements/spinner";
-import { Toggle } from "@bagdad/ui/elements/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@bagdad/ui/elements/toggle-group";
+import { Button } from "@sosthirbazar/ui/elements/button";
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@sosthirbazar/ui/elements/button-group";
+import { Spinner } from "@sosthirbazar/ui/elements/spinner";
+import { Toggle } from "@sosthirbazar/ui/elements/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@sosthirbazar/ui/elements/toggle-group";
 import type { Section } from "../types";
 import { Block, Glyph, longText, Page, Row } from "./shared";
 

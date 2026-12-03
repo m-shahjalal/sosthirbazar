@@ -1,4 +1,4 @@
-import { useFormatter } from "@bagdad/i18n";
+import { useFormatter } from "@sosthirbazar/i18n";
 import { useId } from "react";
 import { Checkbox } from "../elements/checkbox";
 import { RadioGroupItem } from "../elements/radio-group";

@@ -31,11 +31,11 @@ The admin build needs `VITE_API_URL` (the API URL); the storefront needs `NEXT_P
 
 ## Order of a deploy
 
-1. `wrangler d1 create bagdad-db-<env>` and `wrangler r2 bucket create bagdad-media-<env>` (first time), paste the ids into `wrangler.jsonc`.
+1. `wrangler d1 create sosthirbazar-db-<env>` and `wrangler r2 bucket create sosthirbazar-media-<env>` (first time), paste the ids into `wrangler.jsonc`.
 2. Secrets: `wrangler secret put BETTER_AUTH_SECRET --env <env>` (and `META_ACCESS_TOKEN` if used).
 3. Back up, list, apply and verify the D1 migrations (runbook). Apply them before the new API: an old API cannot read a new schema.
 4. `wrangler deploy --env <env>` (this also registers the daily cron that purges expired idempotency keys and rate limit windows).
-5. Create the owner: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" --remote`.
+5. Create the owner: `pnpm --filter @sosthirbazar/api auth:create-owner -- --email you@x.com --name "You" --remote`.
 6. Deploy the admin and the storefront with their API URLs.
 7. Smoke test: sign in to the admin, place a storefront order, upload a product image, open the order, print its invoice.
 
@@ -45,7 +45,7 @@ Public routes are limited per client (the `cf-connecting-ip` header, set by Clou
 
 ## Customer login (SMS)
 
-Storefront customers sign in with a phone number and an SMS code (`/account/*`, spec 005). Staging and production ship with `CUSTOMER_LOGIN=off` (the login link is hidden and `/account/otp/*` answers 404) because no SMS vendor is chosen yet. To switch it on: set `SMS_PROVIDER=webhook` and the Worker secrets `SMS_WEBHOOK_URL` (https) and `SMS_WEBHOOK_TOKEN`, then remove `CUSTOMER_LOGIN`. The config check refuses staging and production that have neither a real provider nor `CUSTOMER_LOGIN=off`, and refuses the `console` provider (development only; it prints the code to the log). A vendor with another request shape is one new file in `apps/api/src/services/sms` registered in `providers`. The customer cookie `bagdad_customer` follows `AUTH_COOKIE_DOMAIN` like the admin cookie; the storefront origin must be in `CORS_ORIGIN`.
+Storefront customers sign in with a phone number and an SMS code (`/account/*`, spec 005). Staging and production ship with `CUSTOMER_LOGIN=off` (the login link is hidden and `/account/otp/*` answers 404) because no SMS vendor is chosen yet. To switch it on: set `SMS_PROVIDER=webhook` and the Worker secrets `SMS_WEBHOOK_URL` (https) and `SMS_WEBHOOK_TOKEN`, then remove `CUSTOMER_LOGIN`. The config check refuses staging and production that have neither a real provider nor `CUSTOMER_LOGIN=off`, and refuses the `console` provider (development only; it prints the code to the log). A vendor with another request shape is one new file in `apps/api/src/services/sms` registered in `providers`. The customer cookie `sosthirbazar_customer` follows `AUTH_COOKIE_DOMAIN` like the admin cookie; the storefront origin must be in `CORS_ORIGIN`.
 
 ## Pre-launch checklist
 

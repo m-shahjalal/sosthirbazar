@@ -1,7 +1,7 @@
-import { useTranslations } from "@bagdad/i18n"
-import { buttonVariants } from "@bagdad/ui/elements/button"
-import { FormPage, FormPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
-import { toast } from "@bagdad/ui/overlays"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { buttonVariants } from "@sosthirbazar/ui/elements/button"
+import { FormPage, FormPageSkeleton, PageContainer, PageHeader } from "@sosthirbazar/ui/layout"
+import { toast } from "@sosthirbazar/ui/overlays"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 

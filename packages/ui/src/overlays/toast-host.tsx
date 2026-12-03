@@ -1,5 +1,5 @@
 import { Toast } from "@base-ui/react/toast";
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import {
   CircleCheckIcon,
   CircleXIcon,

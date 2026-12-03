@@ -1,8 +1,8 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Input } from "@bagdad/ui/elements/input"
-import { NativeSelect, NativeSelectOption } from "@bagdad/ui/elements/native-select"
-import { Switch } from "@bagdad/ui/elements/switch"
-import { FieldRow, NumberInput } from "@bagdad/ui/form"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Input } from "@sosthirbazar/ui/elements/input"
+import { NativeSelect, NativeSelectOption } from "@sosthirbazar/ui/elements/native-select"
+import { Switch } from "@sosthirbazar/ui/elements/switch"
+import { FieldRow, NumberInput } from "@sosthirbazar/ui/form"
 import { useId } from "react"
 
 import { useFormat, useLang } from "../../lib/format"

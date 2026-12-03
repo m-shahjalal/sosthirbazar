@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { FlexRender, type RowData } from "@tanstack/react-table";
 import { InboxIcon, SearchXIcon, TriangleAlertIcon } from "lucide-react";
 import type * as React from "react";

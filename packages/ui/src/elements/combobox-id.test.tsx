@@ -1,4 +1,4 @@
-import { I18nProvider } from "@bagdad/i18n";
+import { I18nProvider } from "@sosthirbazar/i18n";
 import { renderToString } from "react-dom/server";
 import { expect, it } from "vitest";
 import { Combobox, ComboboxInput } from "./combobox";

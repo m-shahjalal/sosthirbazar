@@ -1,6 +1,6 @@
 "use client";
 
-import { type Locale, messages } from "@bagdad/i18n";
+import { type Locale, messages } from "@sosthirbazar/i18n";
 import * as React from "react";
 
 export { fill, pick } from "./text-utils";

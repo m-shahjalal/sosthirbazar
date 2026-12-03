@@ -22,7 +22,7 @@ from e2e_auth import BASE, Checks, Client, anonymous, owner
 t = Checks("otp")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.environ.get("WRANGLER_LOG", os.path.join(HERE, "wrangler-005.log"))
-DB = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+DB = glob.glob("/Users/shahjalal/workspace/sosthirbazar/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
 ORIGIN = "http://localhost:3001"
 RUN = uuid.uuid4().int % 9000 + 1000
 
@@ -181,17 +181,17 @@ t.eq((s, b["code"], b["attemptsLeft"]), (400, "OTP_INVALID", 4), "wrong code: 40
 s, b, h = raw("POST", "/account/otp/verify", {"phone": P1, "code": code})
 cookie = h.get("set-cookie") or ""
 t.eq(s, 200, "right code signs in")
-t.ok("bagdad_customer=" in cookie and "HttpOnly" in cookie and "SameSite=Lax" in cookie and "Path=/" in cookie and "Max-Age=2592000" in cookie, "session cookie is HttpOnly, SameSite=Lax, 30 days", cookie)
+t.ok("sosthirbazar_customer=" in cookie and "HttpOnly" in cookie and "SameSite=Lax" in cookie and "Path=/" in cookie and "Max-Age=2592000" in cookie, "session cookie is HttpOnly, SameSite=Lax, 30 days", cookie)
 t.ok(b["customer"]["phone"] == e164(P1) and b["customer"]["name"] == "E2E OTP Guest", "login links the existing guest customer (same row, name kept)")
 t.eq(sql("select count(*) from customer_otp_challenges where phone=?", e164(P1))[0][0], 0, "the code is consumed")
-token = re.search(r"bagdad_customer=([^;]+)", cookie).group(1)
+token = re.search(r"sosthirbazar_customer=([^;]+)", cookie).group(1)
 t.ok(sql("select count(*) from customer_sessions where token_hash = ?", token)[0][0] == 0 and sql("select count(*) from customer_sessions")[0][0] >= 1, "the raw token is not stored")
 s, b = verify(c, P1, code)
 t.eq(b["code"], "OTP_EXPIRED", "the same code cannot be used twice")
 
 print("session, orders link, addresses, name")
 me = Client()
-me.opener.addheaders.append(("Cookie", f"bagdad_customer={token}"))
+me.opener.addheaders.append(("Cookie", f"sosthirbazar_customer={token}"))
 s, b = me.get("/account/me")
 t.eq((s, b["customer"]["phone"]), (200, e164(P1)), "me returns the customer")
 s, b = me.get("/account/orders")
@@ -231,9 +231,9 @@ t.eq(o.get("/account/orders")[0], 401, "an admin session cannot read /account/or
 t.eq(sql("select count(*) from user where role not in ('owner','staff')")[0][0], 0, "every user is owner or staff")
 
 print("sign out")
-s, b, h = raw("POST", "/account/logout", None, {"cookie": f"bagdad_customer={token}"})
+s, b, h = raw("POST", "/account/logout", None, {"cookie": f"sosthirbazar_customer={token}"})
 t.eq((s, b), (200, {"ok": True}), "logout answers ok")
-t.ok("bagdad_customer=;" in (h.get("set-cookie") or "") or "Max-Age=0" in (h.get("set-cookie") or ""), "logout clears the cookie", h.get("set-cookie"))
+t.ok("sosthirbazar_customer=;" in (h.get("set-cookie") or "") or "Max-Age=0" in (h.get("set-cookie") or ""), "logout clears the cookie", h.get("set-cookie"))
 t.eq(me.get("/account/me")[0], 401, "the old token no longer works")
 t.eq(sql("select count(*) from customer_sessions where customer_id=?", cid)[0][0], 0, "the session row is gone")
 t.eq(raw("POST", "/account/logout")[0], 200, "logout without a session is fine")
@@ -346,7 +346,7 @@ codes = [o.get("/api/auth/get-session")[0] for _ in range(150)]
 t.eq(set(codes), {200}, "150 get-session calls in a row are never rate limited")
 t.eq(o.get("/admin/settings/units")[0], 200, "admin still works after the burst")
 bad = Client()
-codes = [bad.post("/api/auth/sign-in/email", {"email": "nobody@bagdad.local", "password": "wrong-password-1"})[0] for _ in range(7)]
+codes = [bad.post("/api/auth/sign-in/email", {"email": "nobody@sosthirbazar.local", "password": "wrong-password-1"})[0] for _ in range(7)]
 t.ok(codes[:5] == [401] * 5 and codes[5] == 429 and codes[6] == 429, "sign-in stays strict: 5 tries then 429", str(codes))
 sql("delete from rate_limit", write=True)
 

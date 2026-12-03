@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { createFormHook, useStore } from "@tanstack/react-form";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "../elements/button";

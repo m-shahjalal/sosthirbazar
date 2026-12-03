@@ -1,6 +1,6 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Input } from "@bagdad/ui/elements/input"
-import { Spinner } from "@bagdad/ui/elements/spinner"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Input } from "@sosthirbazar/ui/elements/input"
+import { Spinner } from "@sosthirbazar/ui/elements/spinner"
 import { useEffect, useId, useState } from "react"
 
 import { api } from "../lib/api"

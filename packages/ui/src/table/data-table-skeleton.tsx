@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { Skeleton } from "../elements/skeleton";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "../elements/table";
 import { cn } from "../lib/cn";

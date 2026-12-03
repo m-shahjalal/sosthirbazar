@@ -1,4 +1,4 @@
-import { useFormatter } from "@bagdad/i18n";
+import { useFormatter } from "@sosthirbazar/i18n";
 import * as React from "react";
 import type { TooltipValueType } from "recharts";
 import * as RechartsPrimitive from "recharts";

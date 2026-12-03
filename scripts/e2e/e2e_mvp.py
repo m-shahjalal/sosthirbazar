@@ -20,7 +20,7 @@ t = Checks("mvp")
 o, s = owner(), staff()
 sf = anonymous()
 TAG = uuid.uuid4().hex[:6].upper()
-DB = glob.glob("/Users/shahjalal/workspace/bagdad/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
+DB = glob.glob("/Users/shahjalal/workspace/sosthirbazar/apps/api/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2*.sqlite")[0]
 SENDER = "01898765432"
 
 

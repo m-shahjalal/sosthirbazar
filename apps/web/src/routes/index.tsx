@@ -1,10 +1,10 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Badge } from "@bagdad/ui/elements/badge"
-import { buttonVariants } from "@bagdad/ui/elements/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@bagdad/ui/elements/chart"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@bagdad/ui/elements/empty"
-import { DashboardPage, DashboardPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Badge } from "@sosthirbazar/ui/elements/badge"
+import { buttonVariants } from "@sosthirbazar/ui/elements/button"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@sosthirbazar/ui/elements/chart"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@sosthirbazar/ui/elements/empty"
+import { DashboardPage, DashboardPageSkeleton, PageContainer, PageHeader } from "@sosthirbazar/ui/layout"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import {
   ArrowRightIcon,

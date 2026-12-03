@@ -44,7 +44,7 @@ registerOpenApiDocs(baseApp)
 
 const app = registerModules(baseApp).get("/", (c) => {
   return c.json({
-    name: "@bagdad/api",
+    name: "@sosthirbazar/api",
     version: "0.1.0",
     docs: "/docs",
   })

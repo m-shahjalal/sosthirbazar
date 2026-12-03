@@ -1,5 +1,5 @@
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "@bagdad/ui/elements/alert";
-import { Button } from "@bagdad/ui/elements/button";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@sosthirbazar/ui/elements/alert";
+import { Button } from "@sosthirbazar/ui/elements/button";
 import {
   Empty,
   EmptyContent,
@@ -7,11 +7,11 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@bagdad/ui/elements/empty";
-import { Progress, ProgressLabel, ProgressValue } from "@bagdad/ui/elements/progress";
-import { Skeleton } from "@bagdad/ui/elements/skeleton";
-import { Spinner } from "@bagdad/ui/elements/spinner";
-import { createToastManager, Toaster } from "@bagdad/ui/elements/toast";
+} from "@sosthirbazar/ui/elements/empty";
+import { Progress, ProgressLabel, ProgressValue } from "@sosthirbazar/ui/elements/progress";
+import { Skeleton } from "@sosthirbazar/ui/elements/skeleton";
+import { Spinner } from "@sosthirbazar/ui/elements/spinner";
+import { createToastManager, Toaster } from "@sosthirbazar/ui/elements/toast";
 import type { Section } from "../types";
 import { Block, Glyph, longText, Page, Row } from "./shared";
 

@@ -1,4 +1,4 @@
-import { useFormatter, useLocale, useTranslations } from "@bagdad/i18n";
+import { useFormatter, useLocale, useTranslations } from "@sosthirbazar/i18n";
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 import { bn, enUS } from "react-day-picker/locale";

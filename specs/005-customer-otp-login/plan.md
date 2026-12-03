@@ -30,7 +30,7 @@ Checked `better-auth@1.7` types and source (`plugins/phone-number`).
 - Our own flow needs two small tables, is about 250 lines, hashes the code (HMAC), has atomic attempt counting and
   one winner under parallel verify, and reuses `customers` as the identity (no second identity table).
 
-**Decision**: custom OTP and session in their own tables, own cookie `bagdad_customer`. Isolation is structural: the
+**Decision**: custom OTP and session in their own tables, own cookie `sosthirbazar_customer`. Isolation is structural: the
 admin guard only reads Better Auth sessions (table `session`), the customer guard only reads `customer_sessions`.
 No code path writes to `user`. Rejected: phoneNumber plugin on the shared tables (weaker isolation), second Better
 Auth instance (four more tables for no benefit).
@@ -67,7 +67,7 @@ Auth instance (four more tables for no benefit).
 | V | `GET /account/orders` takes `?page&pageSize&sort&q&status` and returns `{ rows, total, all, facets }`. PASS |
 | VI | Customer routes are not admin resources and are not in `requiredFor`; the `/admin` guard stays Better Auth only. No new role. PASS |
 | VII | New `storefront.account` and `storefront.login` namespaces in bn and en; `admin.customers.account*` keys. PASS |
-| VIII | The admin change uses existing `@bagdad/ui` badge and card. The storefront has its own Tailwind components today (it does not depend on `@bagdad/ui`); the new pages follow the existing storefront classes. See Complexity Tracking. PASS with note |
+| VIII | The admin change uses existing `@sosthirbazar/ui` badge and card. The storefront has its own Tailwind components today (it does not depend on `@sosthirbazar/ui`); the new pages follow the existing storefront classes. See Complexity Tracking. PASS with note |
 | IX | Admin customer detail adds a card row, no new patterns. PASS |
 | X | `e2e_otp.py` plus a browser pass in bn and en at desktop and 390 px. PASS (planned) |
 | XI | `drizzle-kit generate`, hand review, ADD COLUMN and CREATE TABLE only (no rebuild, no DROP), rehearsal on a copy, `generate` clean and `check` green. PASS |
@@ -112,4 +112,4 @@ apps/web/src/routes/customers.$customerId.tsx
 | Violation | Why | Rejected simpler |
 | --- | --- | --- |
 | Custom OTP and sessions instead of the Better Auth plugin | Structural isolation from admin sessions; no shared `user` table | phoneNumber plugin on shared tables |
-| Storefront pages not built from `@bagdad/ui` | The storefront has no dependency on it and uses its own Tailwind components | Adding the admin kit to the storefront bundle |
+| Storefront pages not built from `@sosthirbazar/ui` | The storefront has no dependency on it and uses its own Tailwind components | Adding the admin kit to the storefront bundle |

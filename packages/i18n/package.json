@@ -1,5 +1,5 @@
 {
-  "name": "@bagdad/i18n",
+  "name": "@sosthirbazar/i18n",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@bagdad/config-ts": "workspace:*",
+    "@sosthirbazar/config-ts": "workspace:*",
     "@types/node": "24.10.1",
     "typescript": "6.0.3",
     "vite": "8.4.0",

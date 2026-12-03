@@ -1,4 +1,4 @@
-import { I18nProvider, type Locale } from "@bagdad/i18n";
+import { I18nProvider, type Locale } from "@sosthirbazar/i18n";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";

@@ -1,7 +1,7 @@
 # API contract: customer account
 
 Base: the API origin. All bodies JSON. Errors are `{ error, code, requestId? }`; 429 carries `Retry-After`.
-Cookie `bagdad_customer` (HttpOnly, SameSite=Lax, Path=/, 30 days) is set by verify and read only by `/account`.
+Cookie `sosthirbazar_customer` (HttpOnly, SameSite=Lax, Path=/, 30 days) is set by verify and read only by `/account`.
 CORS: credentials allowed for `CORS_ORIGIN`. State changing routes (POST, PATCH) reject a request whose `Origin` is
 sent and is not in `CORS_ORIGIN` (403 `FORBIDDEN`). When `CUSTOMER_LOGIN=off` every `/account/otp/*` route answers 404
 `CUSTOMER_LOGIN_DISABLED` and the others answer 401.
@@ -20,7 +20,7 @@ Body `{ phone: string, lang?: "bn" | "en" }` (default bn). `phone` accepts any f
 
 Body `{ phone: string, code: string }` (`code` is 6 digits, Bangla digits accepted).
 
-- 200 `{ customer: { id, name, phone, email } }` and `Set-Cookie: bagdad_customer=...`
+- 200 `{ customer: { id, name, phone, email } }` and `Set-Cookie: sosthirbazar_customer=...`
 - 400 `OTP_INVALID` `{ attemptsLeft }` wrong code or no active code; `OTP_EXPIRED`
 - 403 `FORBIDDEN` blocked customer
 - 429 `OTP_LOCKED` (5 wrong codes, `retryAfter`) or `RATE_LIMITED`

@@ -1,5 +1,5 @@
 {
-  "name": "@bagdad/api",
+  "name": "@sosthirbazar/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -19,8 +19,8 @@
     "typegen": "wrangler types --env-interface CloudflareBindings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:migrate:local": "wrangler d1 migrations apply bagdad-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply bagdad-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply sosthirbazar-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply sosthirbazar-db --remote",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:studio": "drizzle-kit studio",

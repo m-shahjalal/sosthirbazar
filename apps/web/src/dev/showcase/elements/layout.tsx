@@ -1,13 +1,13 @@
-import { AspectRatio } from "@bagdad/ui/elements/aspect-ratio";
-import { Button } from "@bagdad/ui/elements/button";
+import { AspectRatio } from "@sosthirbazar/ui/elements/aspect-ratio";
+import { Button } from "@sosthirbazar/ui/elements/button";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "@bagdad/ui/elements/carousel";
-import { DirectionProvider } from "@bagdad/ui/elements/direction";
+} from "@sosthirbazar/ui/elements/carousel";
+import { DirectionProvider } from "@sosthirbazar/ui/elements/direction";
 import {
   Pagination,
   PaginationContent,
@@ -15,10 +15,10 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@bagdad/ui/elements/pagination";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@bagdad/ui/elements/resizable";
-import { ScrollArea } from "@bagdad/ui/elements/scroll-area";
-import { Separator } from "@bagdad/ui/elements/separator";
+} from "@sosthirbazar/ui/elements/pagination";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@sosthirbazar/ui/elements/resizable";
+import { ScrollArea } from "@sosthirbazar/ui/elements/scroll-area";
+import { Separator } from "@sosthirbazar/ui/elements/separator";
 import type { Section } from "../types";
 import { Block, longText, Page, pictureUrl } from "./shared";
 

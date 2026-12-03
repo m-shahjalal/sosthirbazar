@@ -6,7 +6,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@bagdad/ui/elements/breadcrumb";
+} from "@sosthirbazar/ui/elements/breadcrumb";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -15,7 +15,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
-} from "@bagdad/ui/elements/navigation-menu";
+} from "@sosthirbazar/ui/elements/navigation-menu";
 import {
   Pagination,
   PaginationContent,
@@ -24,7 +24,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@bagdad/ui/elements/pagination";
+} from "@sosthirbazar/ui/elements/pagination";
 import {
   Sidebar,
   SidebarContent,
@@ -45,8 +45,8 @@ import {
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
-} from "@bagdad/ui/elements/sidebar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bagdad/ui/elements/tabs";
+} from "@sosthirbazar/ui/elements/sidebar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@sosthirbazar/ui/elements/tabs";
 import type { Section } from "../types";
 import { Block, Glyph, longText, Page } from "./shared";
 

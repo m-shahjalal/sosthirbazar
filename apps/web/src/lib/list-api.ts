@@ -1,4 +1,4 @@
-import type { ListQuery } from "@bagdad/contracts/list-query"
+import type { ListQuery } from "@sosthirbazar/contracts/list-query"
 
 /**
  * Turns a table's list query into the API's query string:

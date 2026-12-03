@@ -1,4 +1,4 @@
-import { I18nProvider } from "@bagdad/i18n";
+import { I18nProvider } from "@sosthirbazar/i18n";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";

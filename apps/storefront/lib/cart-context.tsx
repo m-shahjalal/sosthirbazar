@@ -25,8 +25,8 @@ interface CartContextValue {
 }
 
 /** v2 keeps one line per variant. v1 kept one per product, without a variant (see migrateV1). */
-const CART_STORAGE_KEY = "bagdad-storefront-cart-v2";
-const LEGACY_STORAGE_KEY = "bagdad-storefront-cart-v1";
+const CART_STORAGE_KEY = "sosthirbazar-storefront-cart-v2";
+const LEGACY_STORAGE_KEY = "sosthirbazar-storefront-cart-v1";
 
 const CartContext = React.createContext<CartContextValue | null>(null);
 

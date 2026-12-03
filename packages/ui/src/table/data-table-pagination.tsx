@@ -1,5 +1,5 @@
-import { pageSizes } from "@bagdad/contracts/list-query";
-import { useFormatter, useTranslations } from "@bagdad/i18n";
+import { pageSizes } from "@sosthirbazar/contracts/list-query";
+import { useFormatter, useTranslations } from "@sosthirbazar/i18n";
 import type { RowData } from "@tanstack/react-table";
 import {
   ChevronLeftIcon,

@@ -1,6 +1,6 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Field, FieldError, FieldLabel } from "@bagdad/ui/elements/field"
-import { NativeSelect, NativeSelectOption } from "@bagdad/ui/elements/native-select"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Field, FieldError, FieldLabel } from "@sosthirbazar/ui/elements/field"
+import { NativeSelect, NativeSelectOption } from "@sosthirbazar/ui/elements/native-select"
 import { useId } from "react"
 
 import { type ManualReason, manualReasons } from "../../lib/stock"

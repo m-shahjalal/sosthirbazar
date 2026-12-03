@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { type ReactNode, useState } from "react";
 import { Checkbox } from "../elements/checkbox";
 import { Input } from "../elements/input";

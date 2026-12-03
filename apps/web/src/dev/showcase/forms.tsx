@@ -4,8 +4,8 @@ import {
   type UploadedFile,
   uploadSchema,
   useAppForm,
-} from "@bagdad/ui/form";
-import { toast } from "@bagdad/ui/overlays";
+} from "@sosthirbazar/ui/form";
+import { toast } from "@sosthirbazar/ui/overlays";
 import { z } from "zod";
 import type { Section } from "./types";
 

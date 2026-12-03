@@ -1,8 +1,8 @@
-import { useTranslations } from "@bagdad/i18n"
-import { buttonVariants } from "@bagdad/ui/elements/button"
-import { PageHeader, SettingsPage } from "@bagdad/ui/layout"
-import { cn } from "@bagdad/ui/lib/cn"
-import { usePermission } from "@bagdad/ui/permissions"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { buttonVariants } from "@sosthirbazar/ui/elements/button"
+import { PageHeader, SettingsPage } from "@sosthirbazar/ui/layout"
+import { cn } from "@sosthirbazar/ui/lib/cn"
+import { usePermission } from "@sosthirbazar/ui/permissions"
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router"
 import { CreditCardIcon, MegaphoneIcon, RulerIcon, ShapesIcon, StoreIcon, TagsIcon, TruckIcon } from "lucide-react"
 

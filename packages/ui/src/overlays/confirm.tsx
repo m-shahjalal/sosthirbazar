@@ -1,5 +1,5 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "../elements/button";
 import { Input } from "../elements/input";

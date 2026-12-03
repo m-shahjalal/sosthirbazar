@@ -4,7 +4,7 @@ import { SIDEBAR_COOKIE_NAME } from "../elements/sidebar";
 /** DOM props handed to a link renderer; spread them on the element you return. */
 export type LinkProps = React.ComponentProps<"a">;
 
-/** Lets the app supply its router link without `@bagdad/ui` importing a router. */
+/** Lets the app supply its router link without `@sosthirbazar/ui` importing a router. */
 export type LinkRenderer<T> = (item: T, props: LinkProps) => ReactElement;
 
 type NavItemBase = {

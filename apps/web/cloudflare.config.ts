@@ -10,7 +10,7 @@ export default defineConfig((ctx) => {
 		case "dev": {
 			return {
 				worker: {
-					name: "bagdad-admin-dev",
+					name: "sosthirbazar-admin-dev",
 					compatibilityDate: "2025-05-01",
 					compatibilityFlags: [
 						"nodejs_compat",
@@ -28,7 +28,7 @@ export default defineConfig((ctx) => {
 		default: {
 			return {
 				worker: {
-					name: "bagdad-admin",
+					name: "sosthirbazar-admin",
 					compatibilityDate: "2025-05-01",
 					compatibilityFlags: [
 						"nodejs_compat",

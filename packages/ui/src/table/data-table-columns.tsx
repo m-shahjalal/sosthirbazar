@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import type { CellContext, HeaderContext, RowData } from "@tanstack/react-table";
 import type * as React from "react";
 import { Checkbox } from "../elements/checkbox";

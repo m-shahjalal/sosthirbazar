@@ -93,7 +93,7 @@ jobs:
             });')
           echo "Affected: $affected"
           for app in api web storefront; do
-            if echo " $affected " | grep -q " @bagdad/$app "; then echo "$app=true"; else echo "$app=false"; fi >> "$GITHUB_OUTPUT"
+            if echo " $affected " | grep -q " @sosthirbazar/$app "; then echo "$app=true"; else echo "$app=false"; fi >> "$GITHUB_OUTPUT"
           done
 
   api:

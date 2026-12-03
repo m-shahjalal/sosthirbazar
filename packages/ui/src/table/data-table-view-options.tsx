@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import type { RowData } from "@tanstack/react-table";
 import { Columns3Icon } from "lucide-react";
 import { Button } from "../elements/button";

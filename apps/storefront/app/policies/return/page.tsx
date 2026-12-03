@@ -3,9 +3,9 @@ import Link from "next/link";
 import { IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 
 export const metadata: Metadata = {
-  title: "রিটার্ন পলিসি | বাগদাদ স্টোর",
+  title: "রিটার্ন পলিসি | স্বস্তির বাজার",
   description:
-    "বাগদাদ স্টোরের পণ্য ফেরত ও রিফান্ড নীতি সম্পর্কে বিস্তারিত জানুন।",
+    "স্বস্তির বাজারের পণ্য ফেরত ও রিফান্ড নীতি সম্পর্কে বিস্তারিত জানুন।",
 };
 
 export default function ReturnPolicyPage() {
@@ -32,7 +32,7 @@ export default function ReturnPolicyPage() {
             আমাদের প্রতিশ্রুতি
           </h2>
           <p>
-            বাগদাদ স্টোর সর্বদা তাজা ও মানসম্পন্ন পণ্য সরবরাহ করতে প্রতিশ্রুতিবদ্ধ।
+            স্বস্তির বাজার সর্বদা তাজা ও মানসম্পন্ন পণ্য সরবরাহ করতে প্রতিশ্রুতিবদ্ধ।
             কোনো পণ্যে সমস্যা থাকলে আমরা তাৎক্ষণিক ব্যবস্থা নেব।
           </p>
         </section>

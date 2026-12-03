@@ -15,17 +15,17 @@ export async function generateMetadata({
 
   if (!data) {
     return {
-      title: "পণ্য পাওয়া যায়নি | বাগদাদ স্টোর",
+      title: "পণ্য পাওয়া যায়নি | স্বস্তির বাজার",
     };
   }
 
   const { product } = data;
-  const title = product.seoTitle ?? `${product.name} | বাগদাদ স্টোর`;
+  const title = product.seoTitle ?? `${product.name} | স্বস্তির বাজার`;
   const description =
     product.seoDescription ??
     product.shortDescription ??
     product.description ??
-    "বাগদাদ স্টোর থেকে তাজা গ্রোসারি অর্ডার করুন।";
+    "স্বস্তির বাজার থেকে তাজা গ্রোসারি অর্ডার করুন।";
   const ogImage = resolveMediaUrl(product.ogImage ?? product.primaryImage);
 
   return {

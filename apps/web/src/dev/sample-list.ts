@@ -1,4 +1,4 @@
-import type { ListQuery } from "@bagdad/contracts/list-query";
+import type { ListQuery } from "@sosthirbazar/contracts/list-query";
 
 // Development only: a fake data source that sorts, filters and pages like a real one would.
 export const statuses = ["active", "draft", "archived"] as const;

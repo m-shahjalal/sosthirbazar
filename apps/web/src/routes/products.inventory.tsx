@@ -1,14 +1,14 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Badge } from "@bagdad/ui/elements/badge"
-import { Button } from "@bagdad/ui/elements/button"
-import { Card, CardContent } from "@bagdad/ui/elements/card"
-import { Field, FieldDescription, FieldLabel } from "@bagdad/ui/elements/field"
-import { Input } from "@bagdad/ui/elements/input"
-import { Spinner } from "@bagdad/ui/elements/spinner"
-import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
-import { NumberInput } from "@bagdad/ui/form"
-import { confirm, toast } from "@bagdad/ui/overlays"
-import { usePermission } from "@bagdad/ui/permissions"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Badge } from "@sosthirbazar/ui/elements/badge"
+import { Button } from "@sosthirbazar/ui/elements/button"
+import { Card, CardContent } from "@sosthirbazar/ui/elements/card"
+import { Field, FieldDescription, FieldLabel } from "@sosthirbazar/ui/elements/field"
+import { Input } from "@sosthirbazar/ui/elements/input"
+import { Spinner } from "@sosthirbazar/ui/elements/spinner"
+import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@sosthirbazar/ui/layout"
+import { NumberInput } from "@sosthirbazar/ui/form"
+import { confirm, toast } from "@sosthirbazar/ui/overlays"
+import { usePermission } from "@sosthirbazar/ui/permissions"
 import {
   DataTable,
   type DataTableColumnDef,
@@ -17,7 +17,7 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
   useDataTable,
-} from "@bagdad/ui/table"
+} from "@sosthirbazar/ui/table"
 import { createFileRoute, Link, redirect, useBlocker, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
 import { AlertTriangleIcon, BoxIcon, MinusIcon, PlusIcon, ScanBarcodeIcon, WalletIcon, WarehouseIcon } from "lucide-react"
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react"

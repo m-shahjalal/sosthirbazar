@@ -1,8 +1,8 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
-import { FieldRow, useAppForm } from "@bagdad/ui/form"
-import { toast } from "@bagdad/ui/overlays"
-import { usePermission } from "@bagdad/ui/permissions"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
+import { FieldRow, useAppForm } from "@sosthirbazar/ui/form"
+import { toast } from "@sosthirbazar/ui/overlays"
+import { usePermission } from "@sosthirbazar/ui/permissions"
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
 import { z } from "zod"
 

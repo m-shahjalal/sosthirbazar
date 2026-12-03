@@ -1,4 +1,4 @@
-import { Button } from "@bagdad/ui/elements/button";
+import { Button } from "@sosthirbazar/ui/elements/button";
 import {
   Command,
   CommandDialog,
@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from "@bagdad/ui/elements/command";
+} from "@sosthirbazar/ui/elements/command";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -25,7 +25,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from "@bagdad/ui/elements/context-menu";
+} from "@sosthirbazar/ui/elements/context-menu";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -41,7 +41,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@bagdad/ui/elements/dropdown-menu";
+} from "@sosthirbazar/ui/elements/dropdown-menu";
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -58,7 +58,7 @@ import {
   MenubarSubContent,
   MenubarSubTrigger,
   MenubarTrigger,
-} from "@bagdad/ui/elements/menubar";
+} from "@sosthirbazar/ui/elements/menubar";
 import { useState } from "react";
 import type { Section } from "../types";
 import { Block, longText, Page, Row } from "./shared";

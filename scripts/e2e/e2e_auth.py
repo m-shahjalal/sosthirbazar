@@ -13,8 +13,8 @@ import urllib.request
 
 BASE = os.environ.get("API", "http://localhost:4300")
 PASSWORD = os.environ.get("E2E_PASSWORD", "E2e-Passw0rd-001")
-OWNER = "e2e-owner@bagdad.local"
-STAFF = "e2e-staff@bagdad.local"
+OWNER = "e2e-owner@sosthirbazar.local"
+STAFF = "e2e-staff@sosthirbazar.local"
 
 
 BYPASS = os.environ.get("RATE_LIMIT_BYPASS", "e2e-bypass-token")

@@ -1,4 +1,4 @@
-import type { ListQuery } from "@bagdad/contracts/list-query";
+import type { ListQuery } from "@sosthirbazar/contracts/list-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { type ListPage, useListData } from "./use-list-data";

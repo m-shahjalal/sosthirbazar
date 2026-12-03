@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { Loader2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "../lib/cn";

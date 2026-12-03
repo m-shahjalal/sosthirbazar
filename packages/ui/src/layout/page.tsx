@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { ArrowLeftIcon } from "lucide-react";
 import { Fragment, type ReactNode, useId } from "react";
 import {

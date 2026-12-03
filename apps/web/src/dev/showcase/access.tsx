@@ -1,8 +1,8 @@
-import { useFormatter, useNow } from "@bagdad/i18n";
-import { type AppCommand, CommandButton, CommandProvider, useCommands } from "@bagdad/ui/command";
-import { Button } from "@bagdad/ui/elements/button";
-import { NativeSelect, NativeSelectOption } from "@bagdad/ui/elements/native-select";
-import { Can, PermissionProvider } from "@bagdad/ui/permissions";
+import { useFormatter, useNow } from "@sosthirbazar/i18n";
+import { type AppCommand, CommandButton, CommandProvider, useCommands } from "@sosthirbazar/ui/command";
+import { Button } from "@sosthirbazar/ui/elements/button";
+import { NativeSelect, NativeSelectOption } from "@sosthirbazar/ui/elements/native-select";
+import { Can, PermissionProvider } from "@sosthirbazar/ui/permissions";
 import { useState } from "react";
 import type { Section } from "./types";
 

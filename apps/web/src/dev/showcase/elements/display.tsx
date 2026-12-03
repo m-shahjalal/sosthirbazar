@@ -5,9 +5,9 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   AvatarImage,
-} from "@bagdad/ui/elements/avatar";
-import { Badge } from "@bagdad/ui/elements/badge";
-import { Button } from "@bagdad/ui/elements/button";
+} from "@sosthirbazar/ui/elements/avatar";
+import { Badge } from "@sosthirbazar/ui/elements/badge";
+import { Button } from "@sosthirbazar/ui/elements/button";
 import {
   Card,
   CardAction,
@@ -16,7 +16,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@bagdad/ui/elements/card";
+} from "@sosthirbazar/ui/elements/card";
 import {
   Item,
   ItemActions,
@@ -28,7 +28,7 @@ import {
   ItemMedia,
   ItemSeparator,
   ItemTitle,
-} from "@bagdad/ui/elements/item";
+} from "@sosthirbazar/ui/elements/item";
 import {
   Table,
   TableBody,
@@ -38,7 +38,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@bagdad/ui/elements/table";
+} from "@sosthirbazar/ui/elements/table";
 import type { Section } from "../types";
 import { Block, Glyph, longText, Page, pictureUrl, Row } from "./shared";
 

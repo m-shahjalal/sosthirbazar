@@ -1,6 +1,6 @@
-import { defaultLocale, I18nProvider } from "@bagdad/i18n"
-import uiStyles from "@bagdad/ui/styles.css?url"
-import { PermissionProvider } from "@bagdad/ui/permissions"
+import { defaultLocale, I18nProvider } from "@sosthirbazar/i18n"
+import uiStyles from "@sosthirbazar/ui/styles.css?url"
+import { PermissionProvider } from "@sosthirbazar/ui/permissions"
 import { createRootRoute, HeadContent, Outlet, redirect, Scripts, useLocation } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 
@@ -23,7 +23,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Bagdad Store Admin" },
+      { title: "Sosthirbazar Store Admin" },
     ],
     links: [
       { rel: "stylesheet", href: uiStyles },

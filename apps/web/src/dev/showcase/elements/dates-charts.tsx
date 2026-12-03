@@ -1,10 +1,10 @@
-import { Calendar } from "@bagdad/ui/elements/calendar";
+import { Calendar } from "@sosthirbazar/ui/elements/calendar";
 import {
   type ChartConfig,
   ChartContainer,
   ChartLegendContent,
   ChartTooltipContent,
-} from "@bagdad/ui/elements/chart";
+} from "@sosthirbazar/ui/elements/chart";
 import { useState } from "react";
 import type { Section } from "../types";
 import { Block, Page } from "./shared";

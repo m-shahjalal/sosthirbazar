@@ -1,4 +1,4 @@
-import { useTranslations } from "@bagdad/i18n";
+import { useTranslations } from "@sosthirbazar/i18n";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "../elements/button";

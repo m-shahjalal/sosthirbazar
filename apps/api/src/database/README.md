@@ -273,7 +273,7 @@ All tables below are in 1NF: every column is atomic, there are no repeating grou
 ## Runbook: remote migration
 
 Run from `apps/api`. Use `--env production` (or `staging`) on every command, and
-database name `bagdad-db-production` (or the staging name from `wrangler.jsonc`). Do staging first.
+database name `sosthirbazar-db-production` (or the staging name from `wrangler.jsonc`). Do staging first.
 Commands follow `wrangler d1 --help` (export, execute, time-travel, migrations); check
 `wrangler d1 <command> --help` after a wrangler upgrade.
 
@@ -283,7 +283,7 @@ Time Travel is the primary backup. D1 keeps 30 days of point-in-time history and
 Record the bookmark before touching anything:
 
 ```sh
-wrangler d1 time-travel info bagdad-db-production
+wrangler d1 time-travel info sosthirbazar-db-production
 # note the printed "bookmark" and timestamp, for example 00000085-0000024c-...
 ```
 
@@ -293,10 +293,10 @@ every table except `products_fts` and its shadow tables (`products_fts_data`, `_
 `_docsize`, `_config`):
 
 ```sh
-for t in $(wrangler d1 execute bagdad-db-production --remote --json \
+for t in $(wrangler d1 execute sosthirbazar-db-production --remote --json \
   --command "select name from sqlite_master where type='table' and name not like 'products_fts%' and name not like '_cf_%' and name not like 'sqlite_%'" \
   | jq -r '.[0].results[].name'); do
-  wrangler d1 export bagdad-db-production --remote --table "$t" --output "backup/$t.sql"
+  wrangler d1 export sosthirbazar-db-production --remote --table "$t" --output "backup/$t.sql"
 done
 ```
 
@@ -308,8 +308,8 @@ then re-run that migration's SQL; prefer the per-table loop, which changes nothi
 ### 2. Apply
 
 ```sh
-wrangler d1 migrations list bagdad-db-production --remote      # what is pending
-wrangler d1 migrations apply bagdad-db-production --remote     # applies in filename order
+wrangler d1 migrations list sosthirbazar-db-production --remote      # what is pending
+wrangler d1 migrations apply sosthirbazar-db-production --remote     # applies in filename order
 ```
 
 Migrations apply in ascending filename order (`0001_...` first, then the timestamped ones) and each
@@ -320,13 +320,13 @@ only after the migrations succeed, and deploy admin and storefront after the API
 ### 3. Verify
 
 ```sh
-wrangler d1 migrations list bagdad-db-production --remote      # expect: no migrations to apply
-wrangler d1 execute bagdad-db-production --remote --command "select count(*) products from products"
-wrangler d1 execute bagdad-db-production --remote --command "select count(*) from products_fts"   # equals products
-wrangler d1 execute bagdad-db-production --remote --command "pragma foreign_key_check"            # no rows
-wrangler d1 execute bagdad-db-production --remote --command "pragma integrity_check"              # ok
+wrangler d1 migrations list sosthirbazar-db-production --remote      # expect: no migrations to apply
+wrangler d1 execute sosthirbazar-db-production --remote --command "select count(*) products from products"
+wrangler d1 execute sosthirbazar-db-production --remote --command "select count(*) from products_fts"   # equals products
+wrangler d1 execute sosthirbazar-db-production --remote --command "pragma foreign_key_check"            # no rows
+wrangler d1 execute sosthirbazar-db-production --remote --command "pragma integrity_check"              # ok
 # stock ledger matches stock, expect 0 rows
-wrangler d1 execute bagdad-db-production --remote --command "select v.id from variants v left join stock_movements m on m.variant_id = v.id group by v.id having v.stock_quantity != coalesce(sum(m.delta), 0)"
+wrangler d1 execute sosthirbazar-db-production --remote --command "select v.id from variants v left join stock_movements m on m.variant_id = v.id group by v.id having v.stock_quantity != coalesce(sum(m.delta), 0)"
 ```
 
 Then smoke test: sign in as the owner, open an order (Payments card), `GET /storefront/settings`,
@@ -339,7 +339,7 @@ whole database, including data written since, so deploy the previous API version
 shop in maintenance:
 
 ```sh
-wrangler d1 time-travel restore bagdad-db-production --bookmark=<bookmark>
+wrangler d1 time-travel restore sosthirbazar-db-production --bookmark=<bookmark>
 # or: --timestamp=2026-12-03T10:00:00Z
 ```
 

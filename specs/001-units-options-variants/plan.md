@@ -9,7 +9,7 @@ Introduce `units`, `options`, `option_values`, `product_options`, `variants` and
 ## Technical Context
 
 **Language/Version**: TypeScript, Node 22, Cloudflare Workers
-**Primary Dependencies**: Hono + @hono/zod-openapi, Drizzle ORM, Better Auth, TanStack Start (admin), Next.js (storefront), @bagdad/ui, @bagdad/i18n, @bagdad/contracts
+**Primary Dependencies**: Hono + @hono/zod-openapi, Drizzle ORM, Better Auth, TanStack Start (admin), Next.js (storefront), @sosthirbazar/ui, @sosthirbazar/i18n, @sosthirbazar/contracts
 **Storage**: Cloudflare D1 (SQLite), migrations in `apps/api/migrations`
 **Testing**: Vitest (API rules, contracts, ui), end-to-end pass in a browser against local wrangler D1 (constitution X)
 **Target Platform**: Workers + browsers (admin desktop first, storefront mobile first)

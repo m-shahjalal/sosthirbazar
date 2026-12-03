@@ -1,10 +1,10 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Button, buttonVariants } from "@bagdad/ui/elements/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@bagdad/ui/elements/empty"
-import { Spinner } from "@bagdad/ui/elements/spinner"
-import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
-import { toast } from "@bagdad/ui/overlays"
-import { usePermission } from "@bagdad/ui/permissions"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Button, buttonVariants } from "@sosthirbazar/ui/elements/button"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@sosthirbazar/ui/elements/empty"
+import { Spinner } from "@sosthirbazar/ui/elements/spinner"
+import { ListPage, ListPageSkeleton, PageContainer, PageHeader } from "@sosthirbazar/ui/layout"
+import { toast } from "@sosthirbazar/ui/overlays"
+import { usePermission } from "@sosthirbazar/ui/permissions"
 import {
   DataTable,
   type DataTableColumnDef,
@@ -13,7 +13,7 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
   useDataTable,
-} from "@bagdad/ui/table"
+} from "@sosthirbazar/ui/table"
 import { createFileRoute, Link, redirect, useNavigate, useRouter, useRouterState } from "@tanstack/react-router"
 import { CheckIcon, ChevronRightIcon, ClipboardListIcon, PlusIcon } from "lucide-react"
 import { useMemo, useState } from "react"

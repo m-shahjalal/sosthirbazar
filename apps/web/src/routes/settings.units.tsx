@@ -1,7 +1,7 @@
-import { useTranslations } from "@bagdad/i18n"
-import { Badge } from "@bagdad/ui/elements/badge"
-import { Button } from "@bagdad/ui/elements/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
+import { useTranslations } from "@sosthirbazar/i18n"
+import { Badge } from "@sosthirbazar/ui/elements/badge"
+import { Button } from "@sosthirbazar/ui/elements/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@sosthirbazar/ui/elements/card"
 import {
   Dialog,
   DialogContent,
@@ -9,13 +9,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@bagdad/ui/elements/dialog"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@bagdad/ui/elements/empty"
-import { Switch } from "@bagdad/ui/elements/switch"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bagdad/ui/elements/table"
-import { FieldRow, useAppForm } from "@bagdad/ui/form"
-import { confirm, toast } from "@bagdad/ui/overlays"
-import { usePermission } from "@bagdad/ui/permissions"
+} from "@sosthirbazar/ui/elements/dialog"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@sosthirbazar/ui/elements/empty"
+import { Switch } from "@sosthirbazar/ui/elements/switch"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@sosthirbazar/ui/elements/table"
+import { FieldRow, useAppForm } from "@sosthirbazar/ui/form"
+import { confirm, toast } from "@sosthirbazar/ui/overlays"
+import { usePermission } from "@sosthirbazar/ui/permissions"
 import { createFileRoute, useRouter } from "@tanstack/react-router"
 import { PencilIcon, PlusIcon, RulerIcon, Trash2Icon } from "lucide-react"
 import { Fragment, useState } from "react"
