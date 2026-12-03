@@ -1,0 +1,40 @@
+{
+  "name": "@bagdad/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 3000",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bagdad/api": "workspace:*",
+    "@bagdad/contracts": "workspace:*",
+    "@bagdad/i18n": "workspace:*",
+    "@bagdad/ui": "workspace:*",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.170.0",
+    "better-auth": "^1.7.29",
+    "hono": "^4.7.10",
+    "lucide-react": "1.84.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.8.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@bagdad/config-ts": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

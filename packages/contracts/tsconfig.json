@@ -1,0 +1,4 @@
+{
+  "extends": "@bagdad/config-ts/base.json",
+  "include": ["src"]
+}

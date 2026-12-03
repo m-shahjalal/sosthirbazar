@@ -1,0 +1,9 @@
+# Copy to .dev.vars (git-ignored) for local `wrangler dev`.
+# Generate: openssl rand -base64 32
+BETTER_AUTH_SECRET=change-me-to-32-or-more-random-characters
+BETTER_AUTH_URL=http://localhost:4000
+# META_ACCESS_TOKEN=
+# Customer SMS login (development): the console provider prints the code to the wrangler log. Staging and production
+# need SMS_PROVIDER=webhook with SMS_WEBHOOK_URL and SMS_WEBHOOK_TOKEN (Worker secrets), or CUSTOMER_LOGIN=off.
+# SMS_PROVIDER=console
+# CUSTOMER_LOGIN=off

@@ -1,0 +1,15 @@
+node_modules
+.turbo
+dist
+.output
+.vinxi
+.DS_Store
+*.log
+.env
+.env.local
+.wrangler
+.cloudflare
+.pnpm-store
+.dev.vars
+*.tsbuildinfo
+.tanstack

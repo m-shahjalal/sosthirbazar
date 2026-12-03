@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  /* Bagdad Store brand green (matched to logo cart & title) */
+  --color-emerald-50: #f2f9f3;
+  --color-emerald-100: #dff2e3;
+  --color-emerald-200: #bfe4c8;
+  --color-emerald-300: #8dd09e;
+  --color-emerald-400: #52b46b;
+  --color-emerald-500: #228b3e;
+  --color-emerald-600: #116a28;
+  --color-emerald-700: #0d5620;
+  --color-emerald-800: #0a441a;
+  --color-emerald-900: #073414;
+  --color-emerald-950: #031d0a;
+
+  /* Bagdad Store secondary leaf green (matched to logo tagline & swoosh) */
+  --color-lime-50: #f6fbef;
+  --color-lime-100: #e9f6d9;
+  --color-lime-500: #62a71d;
+  --color-lime-600: #4d8a12;
+  --color-lime-700: #3c6d0e;
+
+  /* Bagdad Store warm orange accent (matched to logo "প্রতিদিনের") */
+  --color-amber-50: #fff7ed;
+  --color-amber-100: #ffedd5;
+  --color-amber-200: #fed7aa;
+  --color-amber-300: #fdba74;
+  --color-amber-400: #fb923c;
+  --color-amber-500: #f97316;
+  --color-amber-600: #ea580c;
+  --color-amber-700: #c2410c;
+  --color-amber-800: #9a3412;
+}
+
+:root {
+  color-scheme: light;
+  --font-sans: "Hind Siliguri", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+/* Hide horizontal scrollbar on category strip while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

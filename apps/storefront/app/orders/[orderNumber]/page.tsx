@@ -1,0 +1,35 @@
+import { notFound } from "next/navigation";
+import { Header } from "@/components/Header";
+import { OrderView } from "@/components/OrderView";
+import { getServerText } from "@/lib/server-lang";
+import { fetchOrderByNumber } from "@/lib/storefront-api";
+
+export const dynamic = "force-dynamic";
+
+export default async function OrderTrackingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ phone?: string }>;
+}) {
+  const { orderNumber } = await params;
+  const { phone } = await searchParams;
+  const order = phone ? await fetchOrderByNumber(orderNumber, phone) : null;
+
+  if (!order) {
+    notFound();
+  }
+
+  const { lang } = await getServerText();
+
+  return (
+    <div className="min-h-screen bg-[#f8faf9]">
+      <Header showSearch={false} />
+
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <OrderView order={order} lang={lang} />
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,245 @@
+@import "tailwindcss" source("./");
+@import "tw-animate-css";
+@import "./shadcn.css";
+
+@source "../../../apps";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* A project changes its look here. Every element uses only these values.
+   Bagdad brand: forest green on a warm neutral canvas. */
+:root {
+  color-scheme: light;
+  --ui-sidebar: oklch(0.985 0.006 145);
+  --ui-sidebar-foreground: oklch(0.2 0.02 150);
+  --ui-sidebar-primary: oklch(0.45 0.13 148);
+  --ui-sidebar-primary-foreground: #ffffff;
+  --ui-sidebar-accent: oklch(0.94 0.03 145);
+  --ui-sidebar-accent-foreground: oklch(0.26 0.07 148);
+  --ui-sidebar-border: oklch(0.9 0.012 145);
+  --ui-sidebar-ring: oklch(0.5 0.14 148);
+  --ui-chart-1: oklch(0.5 0.14 148);
+  --ui-chart-2: oklch(0.6 0.16 50);
+  --ui-chart-3: oklch(0.52 0.12 230);
+  --ui-chart-4: oklch(0.6 0.13 100);
+  --ui-chart-5: oklch(0.52 0.16 15);
+  --ui-background: #ffffff;
+  --ui-foreground: oklch(0.18 0.015 150);
+  --ui-card: #ffffff;
+  --ui-card-foreground: oklch(0.18 0.015 150);
+  --ui-popover: #ffffff;
+  --ui-popover-foreground: oklch(0.18 0.015 150);
+  --ui-primary: oklch(0.45 0.13 148);
+  --ui-primary-foreground: #ffffff;
+  --ui-secondary: oklch(0.96 0.012 145);
+  --ui-secondary-foreground: oklch(0.24 0.04 148);
+  --ui-muted: oklch(0.965 0.006 140);
+  --ui-muted-foreground: oklch(0.45 0.02 150);
+  --ui-accent: oklch(0.945 0.025 145);
+  --ui-accent-foreground: oklch(0.24 0.06 148);
+  --ui-destructive: #b91c1c;
+  --ui-destructive-foreground: #ffffff;
+  --ui-success: oklch(0.45 0.13 148);
+  --ui-warning: oklch(0.5 0.12 65);
+  --ui-info: oklch(0.48 0.13 240);
+  --ui-border: oklch(0.9 0.012 145);
+  --ui-input: oklch(0.62 0.02 150);
+  --ui-ring: oklch(0.5 0.14 148);
+  --ui-overlay: rgb(0 0 0 / 0.5);
+  --ui-radius: 0.5rem;
+  --ui-space: 0.25rem;
+  --ui-text-scale: 1rem;
+  --ui-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+  --ui-layer-overlay: 50;
+  --ui-layer-floating: 60;
+  --ui-layer-toast: 70;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-sidebar: oklch(0.17 0.012 155);
+  --ui-sidebar-foreground: oklch(0.97 0.005 145);
+  --ui-sidebar-primary: oklch(0.72 0.15 148);
+  --ui-sidebar-primary-foreground: oklch(0.16 0.03 150);
+  --ui-sidebar-accent: oklch(0.26 0.03 150);
+  --ui-sidebar-accent-foreground: oklch(0.97 0.01 145);
+  --ui-sidebar-border: oklch(0.3 0.015 152);
+  --ui-sidebar-ring: oklch(0.72 0.15 148);
+  --ui-chart-1: oklch(0.72 0.15 148);
+  --ui-chart-2: oklch(0.76 0.14 55);
+  --ui-chart-3: oklch(0.72 0.11 230);
+  --ui-chart-4: oklch(0.8 0.13 100);
+  --ui-chart-5: oklch(0.72 0.15 15);
+  --ui-background: oklch(0.145 0.01 155);
+  --ui-foreground: oklch(0.97 0.005 145);
+  --ui-card: oklch(0.18 0.012 155);
+  --ui-card-foreground: oklch(0.97 0.005 145);
+  --ui-popover: oklch(0.18 0.012 155);
+  --ui-popover-foreground: oklch(0.97 0.005 145);
+  --ui-primary: oklch(0.72 0.15 148);
+  --ui-primary-foreground: oklch(0.16 0.03 150);
+  --ui-secondary: oklch(0.25 0.015 152);
+  --ui-secondary-foreground: oklch(0.97 0.005 145);
+  --ui-muted: oklch(0.25 0.012 155);
+  --ui-muted-foreground: oklch(0.75 0.015 150);
+  --ui-accent: oklch(0.27 0.025 150);
+  --ui-accent-foreground: oklch(0.97 0.01 145);
+  --ui-destructive: #fca5a5;
+  --ui-destructive-foreground: #450a0a;
+  --ui-success: oklch(0.8 0.14 148);
+  --ui-warning: oklch(0.85 0.13 85);
+  --ui-info: oklch(0.8 0.1 240);
+  --ui-border: oklch(0.3 0.015 152);
+  --ui-input: oklch(0.55 0.015 150);
+  --ui-ring: oklch(0.72 0.15 148);
+  --ui-overlay: rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-sidebar: var(--ui-sidebar);
+  --color-sidebar-foreground: var(--ui-sidebar-foreground);
+  --color-sidebar-primary: var(--ui-sidebar-primary);
+  --color-sidebar-primary-foreground: var(--ui-sidebar-primary-foreground);
+  --color-sidebar-accent: var(--ui-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--ui-sidebar-accent-foreground);
+  --color-sidebar-border: var(--ui-sidebar-border);
+  --color-sidebar-ring: var(--ui-sidebar-ring);
+  --color-chart-1: var(--ui-chart-1);
+  --color-chart-2: var(--ui-chart-2);
+  --color-chart-3: var(--ui-chart-3);
+  --color-chart-4: var(--ui-chart-4);
+  --color-chart-5: var(--ui-chart-5);
+  --radius-xl: calc(var(--ui-radius) + 0.25rem);
+  --radius-2xl: calc(var(--ui-radius) + 0.5rem);
+  --color-background: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+  --color-card: var(--ui-card);
+  --color-card-foreground: var(--ui-card-foreground);
+  --color-popover: var(--ui-popover);
+  --color-popover-foreground: var(--ui-popover-foreground);
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-primary-foreground);
+  --color-secondary: var(--ui-secondary);
+  --color-secondary-foreground: var(--ui-secondary-foreground);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-accent: var(--ui-accent);
+  --color-accent-foreground: var(--ui-accent-foreground);
+  --color-destructive: var(--ui-destructive);
+  --color-destructive-foreground: var(--ui-destructive-foreground);
+  --color-success: var(--ui-success);
+  --color-warning: var(--ui-warning);
+  --color-info: var(--ui-info);
+  --color-border: var(--ui-border);
+  --color-input: var(--ui-input);
+  --color-ring: var(--ui-ring);
+  --color-overlay: var(--ui-overlay);
+  --spacing: var(--ui-space);
+  --radius-sm: calc(var(--ui-radius) - 0.25rem);
+  --radius-md: calc(var(--ui-radius) - 0.125rem);
+  --radius-lg: var(--ui-radius);
+  --text-xs: calc(var(--ui-text-scale) * 0.75);
+  --text-sm: calc(var(--ui-text-scale) * 0.875);
+  --text-base: var(--ui-text-scale);
+  --text-lg: calc(var(--ui-text-scale) * 1.125);
+  --text-xl: calc(var(--ui-text-scale) * 1.25);
+  --shadow-overlay: var(--ui-shadow);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Tailwind's default border color is currentColor; every plain `border` uses the theme border. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--ui-border);
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--ui-background);
+  color: var(--ui-foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* In the base layer, so a component's own focus style (outline-none plus a ring) replaces it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: 2px;
+  }
+}
+
+.ui-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.ui-card {
+  min-width: 0;
+  padding: 1rem;
+  background-color: var(--ui-card);
+  color: var(--ui-foreground);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  overflow-wrap: anywhere;
+}
+
+.ui-card-heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--ui-primary);
+}
+
+.ui-card-description {
+  margin: 0 0 1rem;
+  color: var(--ui-muted-foreground);
+}
+
+.ui-card-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.ui-card-item {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ui-border);
+}
+
+.ui-card-label {
+  color: var(--ui-muted-foreground);
+  font-size: 0.875rem;
+}
+
+.ui-card-value {
+  margin: 0;
+  color: var(--ui-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

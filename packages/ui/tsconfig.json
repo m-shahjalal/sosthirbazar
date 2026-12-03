@@ -1,0 +1,4 @@
+{
+  "extends": "@bagdad/config-ts/react.json",
+  "include": ["src", "vitest.config.ts"]
+}

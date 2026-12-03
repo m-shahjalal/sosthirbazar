@@ -1,0 +1,93 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bagdad-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Secrets (never in this file or the database):
+  //   META_ACCESS_TOKEN  Meta Conversions API token. Production: `wrangler secret put META_ACCESS_TOKEN`.
+  //                      Local: put META_ACCESS_TOKEN=... in apps/api/.dev.vars (git-ignored).
+  "observability": { "enabled": true },
+  //   BETTER_AUTH_SECRET Better Auth signing secret (32+ random chars). Production:
+  //                      `wrangler secret put BETTER_AUTH_SECRET`. Local: apps/api/.dev.vars (see .dev.vars.example).
+  // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
+  //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
+  //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
+  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
+  "vars": {
+    "ENVIRONMENT": "development",
+    "CORS_ORIGIN": "http://localhost:3000,http://localhost:3001",
+    "BETTER_AUTH_URL": "http://localhost:4000"
+  },
+  //   ENVIRONMENT        development (default) | staging | production. The last two validate the secrets and origins on
+  //                      the first request and answer 500 CONFIG_INVALID naming the variable (src/config/env.ts).
+  //   CUSTOMER_LOGIN     off | (unset). Staging and production ship with "off" until an SMS provider is chosen: set SMS_PROVIDER=webhook
+  //                      plus secrets SMS_WEBHOOK_URL and SMS_WEBHOOK_TOKEN, then remove CUSTOMER_LOGIN. Development uses the console
+  //                      provider, which prints the code to the wrangler log (it refuses to run anywhere else).
+  //   RATE_LIMIT_BYPASS_TOKEN  Local tests only (apps/api/.dev.vars or `wrangler dev --var`): requests carrying it in
+  //                      the x-rate-limit-bypass header skip the public rate limits. Never set it in staging or production.
+  // Daily clean up of expired idempotency keys and rate limit windows (the scheduled handler in src/index.ts).
+  "triggers": { "crons": ["17 3 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bagdad-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "bagdad-media"
+    }
+  ],
+  // Deployed environments. Top-level config above is used by plain `wrangler dev` (local) unchanged.
+  // Fill in: `wrangler d1 create bagdad-db-staging` / `bagdad-db-production`, paste the printed database_id,
+  // and `wrangler r2 bucket create bagdad-media-staging` / `bagdad-media-production`.
+  // Deploy with `wrangler deploy --env staging` / `--env production`. Bindings and vars are NOT inherited.
+  "env": {
+    "staging": {
+      "name": "bagdad-api-staging",
+      "observability": { "enabled": true },
+      //   BETTER_AUTH_SECRET Better Auth signing secret (32+ random chars). Production:
+  //                      `wrangler secret put BETTER_AUTH_SECRET`. Local: apps/api/.dev.vars (see .dev.vars.example).
+  // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
+  //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
+  //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
+  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
+  "vars": { "ENVIRONMENT": "staging", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin-staging.example.com,https://staging.example.com", "BETTER_AUTH_URL": "https://api-staging.example.com" },
+      "triggers": { "crons": ["17 3 * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "bagdad-db-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "bagdad-media-staging" }]
+    },
+    "production": {
+      "name": "bagdad-api-production",
+      "observability": { "enabled": true },
+      //   BETTER_AUTH_SECRET Better Auth signing secret (32+ random chars). Production:
+  //                      `wrangler secret put BETTER_AUTH_SECRET`. Local: apps/api/.dev.vars (see .dev.vars.example).
+  // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
+  //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
+  //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
+  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
+  "vars": { "ENVIRONMENT": "production", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin.example.com,https://www.example.com", "BETTER_AUTH_URL": "https://api.example.com" },
+      "triggers": { "crons": ["17 3 * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "bagdad-db-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "bagdad-media-production" }]
+    }
+  }
+}

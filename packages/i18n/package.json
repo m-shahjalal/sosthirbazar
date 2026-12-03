@@ -1,0 +1,32 @@
+{
+  "name": "@bagdad/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./locales": "./src/locales.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@bagdad/config-ts": "workspace:*",
+    "@types/node": "24.10.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  },
+  "dependencies": {
+    "use-intl": "4.15.1"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

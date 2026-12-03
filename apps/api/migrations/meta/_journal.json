@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796304083184,
+      "tag": "20261203132123_gorgeous_mongoose",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796304546704,
+      "tag": "20261203132906_customer_otp_login",
+      "breakpoints": true
+    }
+  ]
+}
