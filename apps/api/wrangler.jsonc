@@ -67,7 +67,7 @@
         {
           "binding": "DB",
           "database_name": "bagdad-db-dev",
-          "database_id": "da130c03-2c58-4eb7-bfcb-9ca0678a90a3",
+          "database_id": "98115ee0-7094-4158-bfc9-0b76db7be1b9",
           "migrations_dir": "migrations"
         }
       ],
@@ -88,7 +88,7 @@
         {
           "binding": "DB",
           "database_name": "bagdad-db-staging",
-          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "database_id": "6fa7b43e-4010-451d-8cb0-c2c8ac3d6fff",
           "migrations_dir": "migrations"
         }
       ],
@@ -109,7 +109,7 @@
         {
           "binding": "DB",
           "database_name": "bagdad-db-production",
-          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "database_id": "a090f465-86ca-403b-b4b2-e4b44fcc3c5f",
           "migrations_dir": "migrations"
         }
       ],
