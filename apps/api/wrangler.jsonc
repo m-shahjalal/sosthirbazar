@@ -47,6 +47,32 @@
   // and `wrangler r2 bucket create bagdad-media-staging` / `bagdad-media-production`.
   // Deploy with `wrangler deploy --env staging` / `--env production`. Bindings and vars are NOT inherited.
   "env": {
+    // Dev deployment: the `dev` branch deploys here (dev.sosthirbazar.com). Uses the strict
+    // "staging" validation so a missing secret or origin fails fast.
+    "dev": {
+      "name": "bagdad-api-dev",
+      "observability": { "enabled": true },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CUSTOMER_LOGIN": "off",
+        "CORS_ORIGIN": "https://dev-admin.sosthirbazar.com,https://dev.sosthirbazar.com",
+        "BETTER_AUTH_URL": "https://dev-api.sosthirbazar.com",
+        "STOREFRONT_ORIGIN": "https://dev.sosthirbazar.com",
+        "AUTH_COOKIE_DOMAIN": ".sosthirbazar.com",
+        "IMAGE_RESIZING": "off"
+      },
+      "routes": [{ "pattern": "dev-api.sosthirbazar.com", "custom_domain": true }],
+      "triggers": { "crons": ["17 3 * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "bagdad-db-dev",
+          "database_id": "da130c03-2c58-4eb7-bfcb-9ca0678a90a3",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "bagdad-media-dev" }]
+    },
     "staging": {
       "name": "bagdad-api-staging",
       "observability": { "enabled": true },

@@ -1,11 +1,14 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-export default defineConfig({
+// `--mode dev` targets the dev deployment (dev.sosthirbazar.com). The API base URL is
+// inlined at build time from NEXT_PUBLIC_API_URL.
+export default defineConfig((ctx) => ({
   worker: defineWorker({
-    name: "storefront",
+    name: ctx.mode === "dev" ? "storefront-dev" : "storefront",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-26",
     compatibilityFlags: ["nodejs_compat"],
+    ...(ctx.mode === "dev" ? { domains: ["dev.sosthirbazar.com"] } : {}),
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
@@ -16,4 +19,4 @@ export default defineConfig({
       IMAGES: bindings.images(),
     },
   }),
-});
+}));

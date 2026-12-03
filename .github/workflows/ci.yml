@@ -1,0 +1,48 @@
+name: CI
+
+# Pull requests: type check, test and build only the packages the change affects
+# (Turborepo --affected follows the dependency graph, so a change in packages/ui
+# also checks apps/web).
+on:
+  pull_request:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, test, build (affected)
+    runs-on: ubuntu-latest
+    env:
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm turbo run typecheck --affected
+
+      - name: Test
+        run: pnpm turbo run test --affected
+
+      - name: Build
+        run: pnpm turbo run build --affected
+        env:
+          VITE_API_URL: https://dev-api.sosthirbazar.com
+          NEXT_PUBLIC_API_URL: https://dev-api.sosthirbazar.com
