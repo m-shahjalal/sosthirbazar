@@ -13,7 +13,7 @@ import {
   IconMapPin,
   IconPhoneCall,
 } from "@tabler/icons-react";
-import { NavLink } from "@/components/header/NavLink";
+import { NavLink } from "@/components/header/nav-link";
 import { useNav } from "@/lib/nav-context";
 import { localText } from "@/lib/storefront-api";
 import { hasThirdPartyTrackers, trackingConfigFrom } from "@/lib/tracking/config";

@@ -11,7 +11,7 @@ import {
 import { resolveMediaUrl } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { HeroSlider } from "./HomeSections";
+import { HeroSlider } from "./home-sections";
 
 interface HeroBannerProps {
   onShowDeals: () => void;

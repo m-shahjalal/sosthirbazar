@@ -9,5 +9,11 @@
       "a11y": { "useSemanticElements": "off", "noNoninteractiveElementToInteractiveRole": "off", "useFocusableInteractive": "off", "useAriaPropsSupportedByRole": "off" },
       "style": { "noNonNullAssertion": "off", "useImportType": "off" }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/storefront/**"],
+      "linter": { "rules": { "style": { "useFilenamingConvention": { "level": "error", "options": { "filenameCases": ["kebab-case"] } } } } }
+    }
+  ]
 }

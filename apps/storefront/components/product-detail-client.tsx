@@ -25,10 +25,10 @@ import {
   type StorefrontVariant,
 } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
-import { ProductCard } from "./ProductCard";
-import { ProductTabs, ShareButtons } from "./ProductExtras";
-import { RecentlyViewed } from "./SavedProducts";
-import { WishlistButton } from "./WishlistButton";
+import { ProductCard } from "./product-card";
+import { ProductTabs, ShareButtons } from "./product-extras";
+import { RecentlyViewed } from "./saved-products";
+import { WishlistButton } from "./wishlist-button";
 import { recordViewed } from "@/lib/saved-store";
 import { lineFromCard } from "@/lib/cart-context";
 

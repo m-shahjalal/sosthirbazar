@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProductDetailClient } from "@/components/ProductDetailClient";
+import { ProductDetailClient } from "@/components/product-detail-client";
 import { getServerText } from "@/lib/server-lang";
 import { fill } from "@/lib/text-utils";
 import { fetchStorefrontProductBySlug, fetchStorefrontSettings, resolveMediaUrl } from "@/lib/storefront-api";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WishlistPageClient } from "@/components/SavedProducts";
+import { WishlistPageClient } from "@/components/saved-products";
 import { getServerText } from "@/lib/server-lang";
 
 export const dynamic = "force-dynamic";

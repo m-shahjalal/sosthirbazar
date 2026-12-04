@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProductListing } from "@/components/ProductListing";
+import { ProductListing } from "@/components/product-listing";
 import { findCategory } from "@/lib/category-tree";
 import { LISTING_PAGE_SIZE, parseListing } from "@/lib/listing";
 import { getServerText } from "@/lib/server-lang";

@@ -12,9 +12,9 @@ import { useNavUi } from "@/lib/nav-ui";
 import { localText } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { LanguageSwitch } from "./LanguageSwitch";
-import { NavLink } from "./NavLink";
-import { useHeaderNav } from "./CategoryNav";
+import { LanguageSwitch } from "./language-switch";
+import { NavLink } from "./nav-link";
+import { useHeaderNav } from "./category-nav";
 
 /**
  * The menu on a phone, as in the Belmonte shop: everything the bar drops on a small screen (search, wishlist, account,

@@ -18,7 +18,7 @@ import {
 } from "@/lib/listing";
 import { formatBdt, localText, type BilingualText, type NavCategory, type StorefrontProduct } from "@/lib/storefront-api";
 import { fill, useStoreText } from "@/lib/text";
-import { ProductCard } from "./ProductCard";
+import { ProductCard } from "./product-card";
 
 interface ProductListingProps {
   categories: NavCategory[];

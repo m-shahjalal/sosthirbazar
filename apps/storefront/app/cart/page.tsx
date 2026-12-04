@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CartPageClient } from "@/components/CartPageClient";
+import { CartPageClient } from "@/components/cart-page-client";
 import { getServerText } from "@/lib/server-lang";
 
 export const dynamic = "force-dynamic";

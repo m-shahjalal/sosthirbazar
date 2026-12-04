@@ -1,4 +1,4 @@
-import { CheckoutClient } from "@/components/CheckoutClient";
+import { CheckoutClient } from "@/components/checkout-client";
 import { fetchPaymentMethods, fetchStorefrontCatalog } from "@/lib/storefront-api";
 
 export const dynamic = "force-dynamic";

@@ -21,7 +21,7 @@ import {
 import { localText, resolveMediaUrl, type UspIcon } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { NavLink } from "./header/NavLink";
+import { NavLink } from "./header/nav-link";
 
 const ICONS: Record<UspIcon, typeof IconLeaf> = {
   truck: IconTruckDelivery,

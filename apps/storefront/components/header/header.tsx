@@ -17,8 +17,8 @@ import { useCart } from "@/lib/cart-context";
 import { useNavUi } from "@/lib/nav-ui";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { LanguageSwitch } from "./LanguageSwitch";
-import { CategoryNav } from "./CategoryNav";
+import { LanguageSwitch } from "./language-switch";
+import { CategoryNav } from "./category-nav";
 
 const DISMISS_KEY = "bagdad-announcement-dismissed";
 

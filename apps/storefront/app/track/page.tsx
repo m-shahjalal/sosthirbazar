@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TrackOrderForm } from "@/components/TrackOrderForm";
+import { TrackOrderForm } from "@/components/track-order-form";
 import { getServerText } from "@/lib/server-lang";
 
 export const dynamic = "force-dynamic";

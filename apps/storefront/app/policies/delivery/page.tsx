@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { IconTruckDelivery } from "@tabler/icons-react";
-import { PolicyPage } from "@/components/PolicyPage";
+import { PolicyPage } from "@/components/policy-page";
 import { getServerText } from "@/lib/server-lang";
 import { fetchStorefrontSettings } from "@/lib/storefront-api";
 import { fill } from "@/lib/text-utils";

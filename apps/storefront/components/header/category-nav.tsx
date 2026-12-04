@@ -8,7 +8,7 @@ import type { NavNode } from "@/lib/nav-nodes";
 import { localText, resolveMediaUrl } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { NavLink } from "./NavLink";
+import { NavLink } from "./nav-link";
 
 /** The header items: the admin's navigation categories (or the top-level ones), items with subcategories open a mega panel. */
 export function useHeaderNav(): NavNode[] {

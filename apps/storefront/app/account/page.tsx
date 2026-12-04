@@ -1,4 +1,4 @@
-import { AccountClient } from "@/components/AccountClient";
+import { AccountClient } from "@/components/account-client";
 
 export const dynamic = "force-dynamic";
 

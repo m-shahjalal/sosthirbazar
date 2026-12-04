@@ -6,7 +6,7 @@ import { orderBySlugs } from "@/lib/saved-list";
 import { useRecentSlugs, useWishlist } from "@/lib/saved-store";
 import { fetchProductList, type StorefrontProduct } from "@/lib/storefront-api";
 import { useStoreText } from "@/lib/text";
-import { ProductCard } from "./ProductCard";
+import { ProductCard } from "./product-card";
 
 /** Fresh cards (price, stock) for the saved slugs, in saved order. Slugs no longer sold are dropped. */
 function useSavedCards(slugs: string[]) {

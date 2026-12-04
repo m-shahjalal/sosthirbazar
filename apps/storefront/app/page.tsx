@@ -1,4 +1,4 @@
-import { StorefrontClient } from "@/components/StorefrontClient";
+import { StorefrontClient } from "@/components/storefront-client";
 import { fetchStorefrontCatalog } from "@/lib/storefront-api";
 
 export const dynamic = "force-dynamic";

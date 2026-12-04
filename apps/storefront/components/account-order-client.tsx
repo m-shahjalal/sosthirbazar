@@ -8,7 +8,7 @@ import { accountApi, AccountError } from "@/lib/account-api";
 import { useAccount } from "@/lib/account-context";
 import type { OrderDetailResponse } from "@/lib/storefront-api";
 import { useStoreText } from "@/lib/text";
-import { OrderView } from "./OrderView";
+import { OrderView } from "./order-view";
 
 export function AccountOrderClient({ orderNumber }: { orderNumber: string }) {
   const router = useRouter();

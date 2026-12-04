@@ -9,11 +9,11 @@ import { LISTING_PAGE_SIZE, listingHref } from "@/lib/listing";
 import { localText, type StorefrontProduct } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
-import { HeroBanner } from "./HeroBanner";
-import { PromoBanners, UspBar } from "./HomeSections";
-import { ProductCard } from "./ProductCard";
+import { HeroBanner } from "./hero-banner";
+import { PromoBanners, UspBar } from "./home-sections";
+import { ProductCard } from "./product-card";
 import { ProductCarousel } from "./product-carousel";
-import { RecentlyViewed } from "./SavedProducts";
+import { RecentlyViewed } from "./saved-products";
 
 /** Products shown in one home collection row; the rest is behind "View all" (the common 8 to 12 before a link). */
 export const COLLECTION_ROW_MAX = 12;

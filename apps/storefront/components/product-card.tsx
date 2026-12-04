@@ -9,7 +9,7 @@ import {
   type StorefrontProduct,
 } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
-import { WishlistButton } from "./WishlistButton";
+import { WishlistButton } from "./wishlist-button";
 
 interface ProductCardProps {
   product: StorefrontProduct;

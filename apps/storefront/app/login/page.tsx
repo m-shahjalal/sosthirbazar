@@ -1,4 +1,4 @@
-import { LoginClient } from "@/components/LoginClient";
+import { LoginClient } from "@/components/login-client";
 
 export const dynamic = "force-dynamic";
 

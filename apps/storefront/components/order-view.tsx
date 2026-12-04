@@ -10,7 +10,7 @@ import {
 } from "@tabler/icons-react";
 import type { Locale } from "@bagdad/i18n";
 import { messages } from "@bagdad/i18n/catalog";
-import { CopyOrderNumber } from "@/components/CopyOrderNumber";
+import { CopyOrderNumber } from "@/components/copy-order-number";
 import { formatBdt, type OrderDetailResponse } from "@/lib/storefront-api";
 import { fill, pick } from "@/lib/text-utils";
 

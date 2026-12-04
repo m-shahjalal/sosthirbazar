@@ -1,4 +1,4 @@
-import { AccountOrderClient } from "@/components/AccountOrderClient";
+import { AccountOrderClient } from "@/components/account-order-client";
 
 export const dynamic = "force-dynamic";
 

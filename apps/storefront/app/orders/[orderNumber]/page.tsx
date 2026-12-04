@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { OrderView } from "@/components/OrderView";
+import { OrderView } from "@/components/order-view";
 import { getServerText } from "@/lib/server-lang";
 import { fetchOrderByNumber } from "@/lib/storefront-api";
 
