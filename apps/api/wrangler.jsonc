@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bagdad-api",
+  "name": "sosthirbazar-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -15,7 +15,7 @@
   // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
   //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
   //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
-  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
+  // Owner account: `pnpm --filter @sosthirbazar/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
   "vars": {
     "ENVIRONMENT": "development",
     "CORS_ORIGIN": "http://localhost:3000,http://localhost:3001",
@@ -40,7 +40,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "bagdad-db",
+      "database_name": "sosthirbazar-db",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
@@ -48,55 +48,85 @@
   "r2_buckets": [
     {
       "binding": "BUCKET",
-      "bucket_name": "bagdad-media"
+      "bucket_name": "sosthirbazar-media"
     }
   ],
-  // Deployed environments. Top-level config above is used by plain `wrangler dev` (local) unchanged.
-  // Fill in: `wrangler d1 create bagdad-db-staging` / `bagdad-db-production`, paste the printed database_id,
-  // and `wrangler r2 bucket create bagdad-media-staging` / `bagdad-media-production`.
-  // Deploy with `wrangler deploy --env staging` / `--env production`. Bindings and vars are NOT inherited.
+  // Deployed environments (Cloudflare account "Odoi"). Top-level config above is used by plain `wrangler dev` unchanged.
+  // Bindings and vars are NOT inherited. Deploy with `wrangler deploy --env dev|staging|production`.
+  // Hostnames below are the intended ones; DNS zone sosthirbazar.com must be on the same account (see docs/deploy.md).
+  // The dev environment uses ENVIRONMENT=staging so the strict config validation runs there too.
   "env": {
-    "staging": {
-      "name": "bagdad-api-staging",
+    "dev": {
+      "name": "sosthirbazar-api-dev",
       "observability": { "enabled": true },
-      //   BETTER_AUTH_SECRET Better Auth signing secret (32+ random chars). Production:
-  //                      `wrangler secret put BETTER_AUTH_SECRET`. Local: apps/api/.dev.vars (see .dev.vars.example).
-  // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
-  //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
-  //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
-  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
-  "vars": { "ENVIRONMENT": "staging", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin-staging.example.com,https://staging.example.com", "BETTER_AUTH_URL": "https://api-staging.example.com", "STOREFRONT_ORIGIN": "https://staging.example.com", "IMAGE_RESIZING": "off" },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CUSTOMER_LOGIN": "off",
+        "CORS_ORIGIN": "https://dev-admin.sosthirbazar.com,https://dev.sosthirbazar.com",
+        "BETTER_AUTH_URL": "https://dev-api.sosthirbazar.com",
+        "STOREFRONT_ORIGIN": "https://dev.sosthirbazar.com",
+        "AUTH_COOKIE_DOMAIN": ".sosthirbazar.com",
+        "IMAGE_RESIZING": "off"
+      },
+      "routes": [{ "pattern": "dev-api.sosthirbazar.com", "custom_domain": true }],
       "triggers": { "crons": ["17 3 * * *"] },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "bagdad-db-staging",
-          "database_id": "9997ec69-1cd2-42b6-97c3-6b35b7ef4e54",
+          "database_name": "sosthirbazar-db-dev",
+          "database_id": "f6f77fb0-6876-456e-bc42-06a22c25380d",
           "migrations_dir": "migrations"
         }
       ],
-      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "bagdad-media-staging" }]
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "sosthirbazar-media-dev" }]
+    },
+    "staging": {
+      "name": "sosthirbazar-api-staging",
+      "observability": { "enabled": true },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CUSTOMER_LOGIN": "off",
+        "CORS_ORIGIN": "https://staging-admin.sosthirbazar.com,https://staging.sosthirbazar.com",
+        "BETTER_AUTH_URL": "https://staging-api.sosthirbazar.com",
+        "STOREFRONT_ORIGIN": "https://staging.sosthirbazar.com",
+        "AUTH_COOKIE_DOMAIN": ".sosthirbazar.com",
+        "IMAGE_RESIZING": "off"
+      },
+      "routes": [{ "pattern": "staging-api.sosthirbazar.com", "custom_domain": true }],
+      "triggers": { "crons": ["17 3 * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "sosthirbazar-db-staging",
+          "database_id": "3833e259-5d7f-4054-a039-42ddf0092d52",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "sosthirbazar-media-staging" }]
     },
     "production": {
-      "name": "bagdad-api-production",
+      "name": "sosthirbazar-api-production",
       "observability": { "enabled": true },
-      //   BETTER_AUTH_SECRET Better Auth signing secret (32+ random chars). Production:
-  //                      `wrangler secret put BETTER_AUTH_SECRET`. Local: apps/api/.dev.vars (see .dev.vars.example).
-  // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
-  //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
-  //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
-  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
-  "vars": { "ENVIRONMENT": "production", "CUSTOMER_LOGIN": "off", "CORS_ORIGIN": "https://admin.example.com,https://www.example.com", "BETTER_AUTH_URL": "https://api.example.com", "STOREFRONT_ORIGIN": "https://www.example.com", "IMAGE_RESIZING": "off" },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "CUSTOMER_LOGIN": "off",
+        "CORS_ORIGIN": "https://admin.sosthirbazar.com,https://www.sosthirbazar.com",
+        "BETTER_AUTH_URL": "https://api.sosthirbazar.com",
+        "STOREFRONT_ORIGIN": "https://www.sosthirbazar.com",
+        "AUTH_COOKIE_DOMAIN": ".sosthirbazar.com",
+        "IMAGE_RESIZING": "off"
+      },
+      "routes": [{ "pattern": "api.sosthirbazar.com", "custom_domain": true }],
       "triggers": { "crons": ["17 3 * * *"] },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "bagdad-db-production",
-          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "database_name": "sosthirbazar-db-production",
+          "database_id": "cbcf602c-354d-477e-ab42-e90160157e76",
           "migrations_dir": "migrations"
         }
       ],
-      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "bagdad-media-production" }]
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "sosthirbazar-media-production" }]
     }
   }
 }
