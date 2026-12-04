@@ -49,7 +49,7 @@ export const reportsRoutes = new OpenAPIHono<AppEnv>()
             stockValue: sql<number>`coalesce((select sum(variants.price * variants.stock_quantity) from variants where variants.product_id = products.id and variants.status = 'active' and variants.stock_quantity > 0), 0)`.mapWith(Number),
           })
           .from(products),
-        db.select({ id: categories.id, name: categories.name }).from(categories).orderBy(asc(categories.sortOrder)),
+        db.select({ id: categories.id, name: categories.name, parentId: categories.parentId }).from(categories).orderBy(asc(categories.sortOrder)),
         db.select({ status: effectiveDiscountStatus() }).from(discounts).where(isNull(discounts.deletedAt)),
         db.select({ status: storefrontProducts.status }).from(storefrontProducts),
       ])
@@ -87,14 +87,31 @@ export const reportsRoutes = new OpenAPIHono<AppEnv>()
         cur.stockValue += fromPaisa(p.stockValue)
         catMap.set(p.categoryId, cur)
       }
-      const categoryBreakdown = categoryRows.map((cat) => {
-        const stats = catMap.get(cat.id) ?? { productCount: 0, stockValue: 0 }
-        return {
-          name: cat.name,
-          productCount: stats.productCount,
-          stockValue: stats.stockValue,
+      // Roll every category up into its top-level ancestor so the chart shows a readable handful of rows.
+      const parentOf = new Map(categoryRows.map((cat) => [cat.id, cat.parentId]))
+      const rootOf = (id: string) => {
+        let current = id
+        const seen = new Set<string>()
+        for (let parent = parentOf.get(current); parent && parentOf.has(parent) && !seen.has(parent); parent = parentOf.get(current)) {
+          seen.add(current)
+          current = parent
         }
-      })
+        return current
+      }
+      const rolled = new Map<string, { productCount: number; stockValue: number }>()
+      for (const [id, stats] of catMap) {
+        const root = rootOf(id)
+        const cur = rolled.get(root) ?? { productCount: 0, stockValue: 0 }
+        cur.productCount += stats.productCount
+        cur.stockValue += stats.stockValue
+        rolled.set(root, cur)
+      }
+      const categoryBreakdown = categoryRows
+        .filter((cat) => rootOf(cat.id) === cat.id)
+        .map((cat) => {
+          const stats = rolled.get(cat.id) ?? { productCount: 0, stockValue: 0 }
+          return { name: cat.name, productCount: stats.productCount, stockValue: stats.stockValue }
+        })
 
       return c.json(
         {

@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
+import { CategoryStockChart } from "../components/category-stock-chart"
 import { LoadError, OrderStatusBadge, RefreshButton, StatCard } from "../components/shared"
 import { api } from "../lib/api"
 import { useFormat, useLang } from "../lib/format"
@@ -91,9 +92,6 @@ function Dashboard() {
   const stockWarning = kpis.lowStockCount > 0 || kpis.outOfStockCount > 0
 
   const trendConfig = { revenue: { label: t("trendLabel"), color: "var(--color-chart-1)" } } satisfies ChartConfig
-  const categoryConfig = {
-    stockValue: { label: t("categoryLabel"), color: "var(--color-chart-2)" },
-  } satisfies ChartConfig
   const hasTrend = analytics.revenueTrend.some((point) => point.revenue > 0)
 
   const shortcuts = [
@@ -241,27 +239,7 @@ function Dashboard() {
           </CardHeader>
           <CardContent>
             {analytics.categoryBreakdown.length > 0 ? (
-              <ChartContainer config={categoryConfig} className="aspect-auto h-64 w-full">
-                <BarChart data={analytics.categoryBreakdown} layout="vertical" margin={{ left: 0, right: 12 }}>
-                  <CartesianGrid horizontal={false} />
-                  <XAxis
-                    type="number"
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(value: number) => format.compact(value)}
-                  />
-                  <YAxis
-                    dataKey="name"
-                    type="category"
-                    tickLine={false}
-                    axisLine={false}
-                    width={112}
-                    interval={0}
-                  />
-                  <ChartTooltip content={<ChartTooltipContent hideIndicator />} />
-                  <Bar dataKey="stockValue" fill="var(--color-stockValue)" radius={4} />
-                </BarChart>
-              </ChartContainer>
+              <CategoryStockChart rows={analytics.categoryBreakdown} />
             ) : (
               <ChartEmpty text={t("noData")} />
             )}
