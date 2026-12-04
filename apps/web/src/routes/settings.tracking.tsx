@@ -2,7 +2,7 @@ import { useTranslations } from "@bagdad/i18n"
 import { Alert, AlertDescription, AlertTitle } from "@bagdad/ui/elements/alert"
 import { Badge } from "@bagdad/ui/elements/badge"
 import { Button, buttonVariants } from "@bagdad/ui/elements/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
+import { Card, CardContent, CardFooter, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
 import { Field, FieldLabel } from "@bagdad/ui/elements/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bagdad/ui/elements/select"
 import { FieldRow, useAppForm } from "@bagdad/ui/form"
@@ -278,7 +278,7 @@ function TrackingPage() {
               <CardTitle>{t("eventsTitle")}</CardTitle>
               <CardDescription>{t("eventsDescription")}</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid gap-6">
               {eventKeys.map((key) => (
                 <form.AppField key={key} name={key}>
                   {(field) => (
@@ -334,14 +334,13 @@ function TrackingPage() {
                 </form.AppField>
               </FieldRow>
             </CardContent>
+            {canSave ? (
+              <CardFooter className="justify-end gap-2 border-t">
+                <form.ResetButton />
+                <form.SubmitButton>{common("save")}</form.SubmitButton>
+              </CardFooter>
+            ) : null}
           </Card>
-
-          {canSave ? (
-            <div className="flex justify-end gap-2">
-              <form.ResetButton />
-              <form.SubmitButton>{common("save")}</form.SubmitButton>
-            </div>
-          ) : null}
 
           <Card>
             <CardHeader>
