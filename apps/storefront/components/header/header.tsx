@@ -129,7 +129,7 @@ export function Header() {
         <div className="bg-emerald-600">
           <div className="page-container relative grid h-16 lg:h-20 grid-cols-[auto_1fr_auto] items-center gap-3">
             <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg sm:h-auto" aria-label={settings.storeName}>
-              <img src="/logo.png" alt="" width={815} height={356} className="h-12 w-auto rounded-lg bg-white px-1.5 py-1 lg:h-16" />
+              <img src="/logo.png" alt="" width={815} height={356} className="h-12 w-auto brightness-0 invert lg:h-16" />
             </Link>
 
             <div className="flex h-full justify-center">
