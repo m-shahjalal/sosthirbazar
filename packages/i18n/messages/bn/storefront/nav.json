@@ -44,5 +44,6 @@
   "footerContact": "হটলাইন {hotline}",
   "copyright": "© {year} {name}। সর্বস্বত্ব সংরক্ষিত।",
   "noCategories": "এখনও কোনো ক্যাটাগরি নেই",
-  "loadFailed": "মেনু লোড করা যায়নি। আবার চেষ্টা করুন।"
+  "loadFailed": "মেনু লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "callHotline": "হটলাইনে কল করুন: {number}"
 }

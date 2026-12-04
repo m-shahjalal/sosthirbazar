@@ -1,36 +1,45 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-import { IconArrowRight, IconMinus, IconPackage, IconPlus, IconShoppingBag, IconTrash, IconTruckDelivery } from "@tabler/icons-react";
+import { IconArrowRight, IconMinus, IconPackage, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCart } from "@/lib/cart-context";
 import { cartEstimate } from "@/lib/cart-totals";
-import { formatBdt, resolveMediaUrl, variantTitleOf } from "@/lib/storefront-api";
+import { useDeliveryQuote } from "@/lib/delivery-zones";
+import { takeReorderNotice } from "@/lib/reorder";
+import { type DeliveryZone, formatBdt, resolveMediaUrl, variantTitleOf } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
+import { CartSkeleton, DeliveryValue, EmptyCart, FreeDeliveryProgress } from "./cart-parts";
 
 /** The full cart page: edit or remove lines, see totals, go on to checkout. Uses the same cart store as the drawer. */
-export function CartPageClient() {
-  const { items, cartCount, cartSubtotal, updateQuantity, clearCart, cartNotice, dismissCartNotice } = useCart();
+export function CartPageClient({ deliveryZones }: { deliveryZones: DeliveryZone[] }) {
+  const { hydrated, items, cartCount, cartSubtotal, updateQuantity, clearCart, cartNotice, dismissCartNotice } = useCart();
   const { lang, s } = useStoreText();
   const locale = lang === "bn" ? "bn-BD" : "en-US";
-  const { deliveryFee, total, remainingForFree, progressPercent } = cartEstimate(cartSubtotal);
+  const estimate = cartEstimate(cartSubtotal, useDeliveryQuote(deliveryZones));
+  const { total, remainingForFree, progressPercent } = estimate;
+  // Items "order again" could not add; read once, so a refresh does not show them again.
+  const [reorderLeft, setReorderLeft] = React.useState<string[]>([]);
+  React.useEffect(() => setReorderLeft(takeReorderNotice()), []);
+
+  if (!hydrated) {
+    return (
+      <div className="page-container flex-1 py-6">
+        <CartSkeleton label={s.account.loading} />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
-      <main id="main" className="page-container flex-1 py-16 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-          <IconShoppingBag className="h-7 w-7" aria-hidden="true" />
-        </div>
-        <h1 className="text-h1 font-bold text-slate-900">{s.shell.cartEmpty}</h1>
-        <p className="mt-1 text-sm text-slate-600">{s.shell.cartEmptyHint}</p>
-        <Link href="/products" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white hover:bg-emerald-700">
-          {s.shell.cartBrowse}
-        </Link>
-      </main>
+      <div className="page-container flex-1">
+        <EmptyCart heading="h1" />
+      </div>
     );
   }
 
   return (
-    <main id="main" className="flex-1 pb-24 sm:pb-16">
+    <div className="flex-1 pb-24 sm:pb-16">
       <div className="page-container pt-4 sm:pt-6">
         <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 pb-4">
           <div>
@@ -56,6 +65,15 @@ export function CartPageClient() {
           </div>
         ) : null}
 
+        {reorderLeft.length > 0 ? (
+          <div role="status" className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span>{fill(s.cart.reorderUnavailable, { names: reorderLeft.join(", ") })}</span>
+            <button type="button" onClick={() => setReorderLeft([])} className="shrink-0 font-semibold underline">
+              {s.cart.dismiss}
+            </button>
+          </div>
+        ) : null}
+
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
           <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4">
             {items.map(({ product, quantity }) => {
@@ -66,7 +84,7 @@ export function CartPageClient() {
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-slate-400">
                     {image ? <img src={image} alt={product.name} width={64} height={64} className="h-full w-full object-cover" /> : <IconPackage className="h-6 w-6" aria-hidden="true" />}
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-40 flex-1">
                     <Link href={`/product/${product.slug}`} className="text-sm font-bold text-slate-900 hover:text-emerald-700">
                       {product.name}
                     </Link>
@@ -97,7 +115,7 @@ export function CartPageClient() {
                       <IconPlus className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <p className="w-20 text-right text-sm font-bold text-slate-900" aria-label={s.cart.lineTotal}>
+                  <p className="ms-auto w-20 text-right text-sm font-bold text-slate-900" aria-label={s.cart.lineTotal}>
                     {formatBdt(product.price * quantity, lang)}
                   </p>
                   <button
@@ -115,14 +133,8 @@ export function CartPageClient() {
 
           <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 lg:sticky lg:top-24">
             <h2 className="text-base font-bold text-slate-900">{s.cart.summary}</h2>
-            <div className="mt-3 rounded-xl bg-emerald-50/60 p-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-emerald-900">
-                <IconTruckDelivery className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                {remainingForFree > 0 ? <span>{fill(s.shell.freeMore, { amount: formatBdt(remainingForFree, lang) })}</span> : <span className="font-semibold text-emerald-700">{s.shell.freeReached}</span>}
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-200/70">
-                <div className="h-full rounded-full bg-emerald-600" style={{ width: `${progressPercent}%` }} />
-              </div>
+            <div className="mt-3">
+              <FreeDeliveryProgress remaining={remainingForFree} percent={progressPercent} />
             </div>
             <dl className="mt-4 space-y-1.5 text-sm">
               <div className="flex justify-between text-slate-600">
@@ -131,11 +143,13 @@ export function CartPageClient() {
               </div>
               <div className="flex justify-between text-slate-600">
                 <dt>{s.shell.estDelivery}</dt>
-                <dd className="font-medium text-emerald-700">{deliveryFee === 0 ? s.shell.free : formatBdt(deliveryFee, lang)}</dd>
+                <dd className="font-medium text-emerald-700">
+                  <DeliveryValue estimate={estimate} />
+                </dd>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
                 <dt>{s.shell.total}</dt>
-                <dd>{formatBdt(total, lang)}</dd>
+                <dd>{estimate.exact || estimate.deliveryFee === null ? formatBdt(total, lang) : fill(s.cart.deliveryFrom, { amount: formatBdt(total, lang) })}</dd>
               </div>
             </dl>
             <p className="mt-2 text-xs text-slate-500">{s.cart.deliveryNote}</p>
@@ -149,6 +163,6 @@ export function CartPageClient() {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

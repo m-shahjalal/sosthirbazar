@@ -56,6 +56,38 @@ describe("DirtyObserver", () => {
   });
 });
 
+describe("DirtyObserver while saving", () => {
+  it("is clean while the save runs, so the save can navigate away", async () => {
+    const onDirty = vi.fn();
+    let finish: (fail: boolean) => void = () => {};
+    function Saving() {
+      const form = useAppForm({
+        defaultValues: { name: "" },
+        onSubmit: () =>
+          new Promise<void>((resolve, reject) => {
+            finish = (fail) => (fail ? reject(new Error("x")) : resolve());
+          }).catch(() => {}),
+      });
+      return (
+        <form.AppForm>
+          <form.Root>
+            <form.AppField name="name">{(field) => <field.TextField label="Name" />}</form.AppField>
+            <form.DirtyObserver onChange={onDirty} />
+            <form.SubmitButton />
+          </form.Root>
+        </form.AppForm>
+      );
+    }
+    show(<Saving />);
+    const last = () => onDirty.mock.calls.at(-1)?.[0];
+    await userEvent.type(screen.getByLabelText("Name"), "Ada");
+    await waitFor(() => expect(last()).toBe(true));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(last()).toBe(false));
+    act(() => finish(true));
+  });
+});
+
 describe("DirtyObserver with an overlay guard", () => {
   const guard = vi.fn(() => false);
   const editor = defineOverlay<{ name: string }, string>({

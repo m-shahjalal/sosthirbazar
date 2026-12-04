@@ -234,7 +234,7 @@ export function StoreProfileCard({
 
         <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex-1 max-w-md">
-            <Progress value={profile.completion} className="gap-2">
+            <Progress value={profile.completion} className="gap-2" getAriaValueText={() => format.percent(profile.completion)}>
               <span className="text-sm font-medium">{t("completion")}</span>
               <span className="ml-auto text-sm font-semibold tabular-nums">{format.percent(profile.completion)}</span>
             </Progress>

@@ -28,7 +28,6 @@ function ButtonGroup({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring form semantics (a legend, and "disabled" cascading to every control) that a plain cluster of buttons must not have.
     <div
       role="group"
       data-slot="button-group"

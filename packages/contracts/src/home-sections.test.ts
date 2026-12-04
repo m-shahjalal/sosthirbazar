@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: fixtures mutate deeply nested section shapes that the strict types forbid.
 import { describe, expect, it } from "vitest"
 
 import {

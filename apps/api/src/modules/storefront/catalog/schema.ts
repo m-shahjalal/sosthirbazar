@@ -59,6 +59,7 @@ const filterFacetSchema = z.object({
 
 const storefrontVariantSchema = z.object({
   id: z.string(),
+  sku: z.string(),
   titleBn: z.string(),
   titleEn: z.string(),
   price: z.number(),

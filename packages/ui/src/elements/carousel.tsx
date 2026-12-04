@@ -128,7 +128,6 @@ function Carousel({
         canScrollNext,
       }}
     >
-      {/* biome-ignore lint/a11y/useSemanticElements: a section is a region landmark only when it is named, and the carousel pattern needs the role in every case. */}
       <div
         onKeyDownCapture={handleKeyDown}
         className={cn("relative", className)}
@@ -160,7 +159,6 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   const { orientation } = useCarousel();
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: the ARIA carousel pattern requires role="group" on every slide; a fieldset would add form semantics.
     <div
       role="group"
       aria-roledescription="slide"

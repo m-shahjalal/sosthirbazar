@@ -44,5 +44,6 @@
   "footerContact": "Hotline {hotline}",
   "copyright": "© {year} {name}. All rights reserved.",
   "noCategories": "No categories yet",
-  "loadFailed": "Could not load the menu. Try again."
+  "loadFailed": "Could not load the menu. Try again.",
+  "callHotline": "Call the hotline: {number}"
 }

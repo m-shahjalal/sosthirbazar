@@ -1,5 +1,5 @@
 import { useTranslations } from "@bagdad/i18n";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, } from "react";
 import { Checkbox } from "../elements/checkbox";
 import { Input } from "../elements/input";
 import { Label } from "../elements/label";
@@ -45,7 +45,7 @@ export function TextField({
   );
 }
 
-export function TextareaField({ rows = 4, ...shell }: FieldProps & { rows?: number }) {
+export function TextareaField({ rows = 4, placeholder, ...shell }: FieldProps & { rows?: number; placeholder?: string }) {
   const field = useFieldContext<string>();
   return (
     <FieldShell {...shell}>
@@ -53,6 +53,7 @@ export function TextareaField({ rows = 4, ...shell }: FieldProps & { rows?: numb
         <Textarea
           {...control}
           rows={rows}
+          placeholder={placeholder}
           value={field.state.value ?? ""}
           onChange={(event) => field.handleChange(event.target.value)}
         />

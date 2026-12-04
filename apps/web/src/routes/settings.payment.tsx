@@ -14,6 +14,7 @@ import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon, TriangleA
 import { useState } from "react"
 import { z } from "zod"
 
+import { useGuardedClose } from "../components/unsaved-guard"
 import { LoadError, SettingsSectionPending } from "../components/shared"
 import { api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
@@ -321,8 +322,9 @@ function MethodDialog({
       }
     },
   })
+  const close = useGuardedClose(form, onClose)
   return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open onOpenChange={(open) => (open ? null : void close())}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <form.AppForm>
           <form.Root>
@@ -369,7 +371,7 @@ function MethodDialog({
               </>
             ) : null}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => void close()}>
                 {common("cancel")}
               </Button>
               <form.SubmitButton>{method ? common("save") : common("create")}</form.SubmitButton>

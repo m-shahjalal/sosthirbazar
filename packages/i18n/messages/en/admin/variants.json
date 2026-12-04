@@ -20,7 +20,7 @@
   "variant": "Variant",
   "price": "Price (৳)",
   "compareAt": "Compare-at price (৳)",
-  "compareAtDescription": "The old price shown crossed out. It cannot be below the price.",
+  "compareAtDescription": "The old price shown crossed out.",
   "cost": "Cost per item (৳)",
   "unit": "Unit",
   "unitQuantity": "Unit size",

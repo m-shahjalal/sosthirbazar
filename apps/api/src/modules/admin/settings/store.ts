@@ -97,7 +97,7 @@ export async function readTracking(db: Db): Promise<TrackingConfig> {
     googleAnalyticsId: row?.googleAnalyticsId ?? "",
     gtmContainerId: row?.gtmContainerId ?? "",
     tiktokPixelId: row?.tiktokPixelId ?? "",
-    requireConsent: row?.requireConsent ?? true,
+    requireConsent: row?.requireConsent ?? false,
     events: Object.fromEntries(trackingEvents.map((event) => [event, enabled.get(event) ?? true])) as Record<TrackingEvent, boolean>,
   }
 }

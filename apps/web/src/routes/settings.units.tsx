@@ -21,6 +21,7 @@ import { PencilIcon, PlusIcon, RulerIcon, Trash2Icon } from "lucide-react"
 import { Fragment, useState } from "react"
 import { z } from "zod"
 
+import { useGuardedClose } from "../components/unsaved-guard"
 import { LoadError, SettingsSectionPending } from "../components/shared"
 import { api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
@@ -263,8 +264,9 @@ function UnitDialog({ unit, onClose }: { unit: UnitEntry | null; onClose: () => 
       }
     },
   })
+  const close = useGuardedClose(form, onClose)
   return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open onOpenChange={(open) => (open ? null : void close())}>
       <DialogContent className="sm:max-w-lg">
         <form.AppForm>
           <form.Root>
@@ -301,7 +303,7 @@ function UnitDialog({ unit, onClose }: { unit: UnitEntry | null; onClose: () => 
             ) : null}
             {locked ? <p className="text-sm text-muted-foreground">{t("factorLocked", { count: unit.usedBy })}</p> : null}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => void close()}>
                 {common("cancel")}
               </Button>
               <form.SubmitButton>{unit ? common("save") : common("create")}</form.SubmitButton>

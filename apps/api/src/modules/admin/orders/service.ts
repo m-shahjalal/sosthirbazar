@@ -16,7 +16,7 @@ export async function listAdminOrders(db: Db, query: ListOrdersQuery) {
   const { rows, matching, everything, status, payment, awaiting } = await readOrderPage(db, query)
   return {
     orders: rows.map(({ awaitingPayment, ...row }) => {
-      const waiting = awaitingPayment ? (JSON.parse(awaitingPayment) as { methodNameBn: string | null; methodNameEn: string | null; transactionId: string | null; amount: number; createdAt: string }) : null
+      const waiting = awaitingPayment ? (JSON.parse(awaitingPayment) as { paymentId: string; senderNumber: string | null; methodNameBn: string | null; methodNameEn: string | null; transactionId: string | null; amount: number; createdAt: string }) : null
       return {
         ...row,
         totalAmount: fromPaisa(row.totalAmount),

@@ -11,7 +11,7 @@
   },
   "amountToSend": "পাঠানোর পরিমাণ",
   "senderNumber": "আপনার {method} নম্বর (যে নম্বর থেকে পাঠিয়েছেন)",
-  "senderPlaceholder": "01XXXXXXXXX",
+  "senderPlaceholder": "০১৭১২৩৪৫৬৭৮",
   "transactionId": "ট্রানজেকশন আইডি (TrxID)",
   "transactionPlaceholder": "যেমন 9AB3XK21",
   "transactionHelp": "টাকা পাঠানোর পরের মেসেজে এটি পাবেন।",
@@ -19,10 +19,14 @@
   "feeBadge": "ফি {amount}",
   "feeNote": "পাঠানোর পরিমাণের মধ্যে ধরা আছে।",
   "noMethods": "এই মুহূর্তে কোনো পেমেন্ট পদ্ধতি চালু নেই। অনুগ্রহ করে দোকানে ফোন করুন।",
-  "senderInvalid": "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।",
+  "senderInvalid": "সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮।",
   "transactionInvalid": "পেমেন্টের মেসেজ থেকে TrxID দিন (৬ থেকে ৩২টি অক্ষর বা সংখ্যা)।",
   "transactionDuplicate": "এই TrxID আগেই ব্যবহার হয়েছে। মিলিয়ে দেখুন, অথবা দোকানে ফোন করুন।",
   "unavailable": "এই পেমেন্ট পদ্ধতি আর পাওয়া যাচ্ছে না। অন্যটি বেছে নিন।",
   "copy": "কপি",
-  "copied": "কপি হয়েছে"
+  "copied": "কপি হয়েছে",
+  "stepCopy": "নম্বরটি কপি করুন",
+  "stepSend": "{method} অ্যাপে সেন্ড মানি করুন",
+  "stepTrx": "টাকা পাঠানোর পর পাওয়া নম্বর ও TrxID এখানে লিখুন",
+  "amountPending": "এলাকা বেছে নিলে পরিমাণ দেখা যাবে"
 }

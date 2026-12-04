@@ -183,7 +183,7 @@ async function create(ctx: PlaceOrderContext, db: Db, body: PlaceOrderInput, pho
   let freeDelivery = false
   if (body.discountCode) {
     const evaluation = await evaluateDiscount(db, body.discountCode, subtotalAmount)
-    if (!evaluation.valid) throw new BadRequestError(evaluation.message)
+    if (!evaluation.valid) throw new BadRequestError(evaluation.message, `PROMO_${evaluation.reason}`)
     discountAmount = evaluation.discountAmount
     discountId = evaluation.discount.id
     freeDelivery = evaluation.freeDelivery
@@ -211,7 +211,12 @@ async function create(ctx: PlaceOrderContext, db: Db, body: PlaceOrderInput, pho
       db
         .insert(customers)
         .values({ id: crypto.randomUUID(), name: body.customerName.trim(), phone })
-        .onConflictDoUpdate({ target: customers.phone, set: { name: body.customerName.trim(), updatedAt: nowIso() } }),
+        .onConflictDoUpdate({ target: customers.phone, set: {
+            // A customer with an account owns their name: a guest checkout never overwrites it.
+            name: sql`case when ${customers.accountCreatedAt} is not null then ${customers.name} else ${body.customerName.trim()} end`,
+            updatedAt: nowIso(),
+          },
+        }),
       // One address row per (customer, address, area); the first one is the default.
       db
         .insert(addresses)

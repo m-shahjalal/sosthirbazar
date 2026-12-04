@@ -55,6 +55,19 @@ export function parseListing(input: Input): ListingState {
   }
 }
 
+/**
+ * The page to redirect to when the `page` in the URL is not a valid one of `pageCount` pages (below 1, not a whole number, or past
+ * the last), or null when it is fine or absent. A reader who followed an old link lands on the nearest page that exists.
+ */
+export function pageRedirect(raw: string | string[] | undefined, pageCount: number): number | null {
+  const value = one(raw);
+  if (value === undefined) return null;
+  const page = Number(value);
+  if (!Number.isInteger(page) || page < 1) return 1;
+  const last = Math.max(1, pageCount);
+  return page > last ? last : null;
+}
+
 /** Canonical href: defaults left out, page 1 never written, fixed key order. */
 export function listingHref(state: Partial<ListingState> = {}): string {
   const out = new URLSearchParams()

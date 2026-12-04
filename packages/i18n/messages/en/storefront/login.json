@@ -26,6 +26,7 @@
     "cooldown": "A code was just sent. You can ask for another in {seconds} seconds.",
     "blocked": "This number cannot sign in. Please contact the store.",
     "smsFailed": "We could not send the SMS. Please try again in a moment.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "phoneRequired": "Enter your mobile number."
   }
 }

@@ -10,5 +10,10 @@
   "summary": "Order summary",
   "lineTotal": "Line total",
   "deliveryNote": "The final delivery fee is shown at checkout for your zone.",
-  "metaTitle": "Cart"
+  "metaTitle": "Cart",
+  "freeMore": "Add {amount} more for free delivery",
+  "freeReached": "You get free delivery",
+  "deliveryFrom": "from {amount}",
+  "deliveryUnknown": "Shown at checkout",
+  "reorderUnavailable": "These items from your earlier order are not available right now: {names}"
 }

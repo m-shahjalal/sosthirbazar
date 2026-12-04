@@ -35,7 +35,7 @@ export function VariantFields({
     <div className="grid gap-6">
       <FieldRow>
         <LabeledField label={t("price")} error={say("price")}>
-          {(control) => <NumberInput {...control} value={row.price} onValueChange={(price) => onChange({ price })} />}
+          {(control) => <NumberInput {...control} data-field="price" value={row.price} onValueChange={(price) => onChange({ price })} />}
         </LabeledField>
         <LabeledField label={t("compareAt")} description={t("compareAtDescription")} error={say("compareAtPrice")} optional>
           {(control) => <NumberInput {...control} value={row.compareAtPrice} onValueChange={(compareAtPrice) => onChange({ compareAtPrice })} />}
@@ -48,9 +48,9 @@ export function VariantFields({
         <LabeledField label={row.id ? t("stock") : t("openingStock")} description={row.id ? t("stockLocked") : undefined} error={say("stockQuantity")}>
           {(control) =>
             row.id ? (
-              <Input {...control} readOnly value={format.number(row.stockQuantity ?? 0)} className="tabular-nums" />
+              <Input {...control} data-field="stock" readOnly value={format.number(row.stockQuantity ?? 0)} className="tabular-nums" />
             ) : (
-              <NumberInput {...control} decimal={false} value={row.stockQuantity} onValueChange={(stockQuantity) => onChange({ stockQuantity })} />
+              <NumberInput {...control} data-field="stock" decimal={false} value={row.stockQuantity} onValueChange={(stockQuantity) => onChange({ stockQuantity })} />
             )
           }
         </LabeledField>

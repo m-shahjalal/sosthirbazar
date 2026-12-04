@@ -23,7 +23,11 @@
     "trackViewContent": "A product page is opened",
     "trackAddToCart": "A product is added to the cart",
     "trackInitiateCheckout": "The checkout page is opened",
-    "trackPurchase": "An order is placed"
+    "trackPurchase": "An order is placed",
+    "trackSearch": "A search is made",
+    "trackAddPaymentInfo": "A payment method is confirmed at checkout",
+    "trackAddToWishlist": "A product is saved to the wishlist",
+    "trackCompleteRegistration": "A customer signs in for the first time"
   },
   "gaTitle": "Google Analytics, Tag Manager & TikTok",
   "thirdPartyDescription": "Connect Google Analytics 4, Google Tag Manager, or TikTok Pixel by entering their IDs.",
@@ -60,5 +64,8 @@
   "providerNeedsId": "Add an ID",
   "providerNeedsSecret": "Secret not set",
   "providerServerNote": "Server events need a secret set on the API Worker: {names}. Ask your developer to set them.",
-  "providerGa4ServerNote": "GA4 receives purchases from the server so a blocked browser still counts them."
+  "providerGa4ServerNote": "GA4 receives purchases from the server so a blocked browser still counts them.",
+  "devMockNote": "Development: no token is set, so the API logs each Meta call to its console instead of sending it.",
+  "testGraph": "Graph API {version}: {received} event(s) received.",
+  "testGraphMocked": "Not sent to Meta (development without a token). Graph API {version} call was logged by the API."
 }

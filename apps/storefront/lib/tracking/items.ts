@@ -14,6 +14,10 @@ export const GA4_EVENT: Record<Exclude<TrackEventName, "PageView">, string> = {
   AddToCart: "add_to_cart",
   InitiateCheckout: "begin_checkout",
   Purchase: "purchase",
+  Search: "search",
+  AddPaymentInfo: "add_payment_info",
+  AddToWishlist: "add_to_wishlist",
+  CompleteRegistration: "sign_up",
 };
 
 export const TIKTOK_EVENT: Record<Exclude<TrackEventName, "PageView">, string> = {
@@ -21,6 +25,10 @@ export const TIKTOK_EVENT: Record<Exclude<TrackEventName, "PageView">, string> =
   AddToCart: "AddToCart",
   InitiateCheckout: "InitiateCheckout",
   Purchase: "CompletePayment",
+  Search: "Search",
+  AddPaymentInfo: "AddPaymentInfo",
+  AddToWishlist: "AddToWishlist",
+  CompleteRegistration: "CompleteRegistration",
 };
 
 /** GA4 ecommerce items. The same list is used for gtag and the GTM dataLayer. */
@@ -34,12 +42,17 @@ export function toGa4Items(items: TrackItem[]) {
   }));
 }
 
-export function ga4Params(event: Exclude<TrackEventName, "PageView">, items: TrackItem[], value: number, currency: string, transactionId?: string) {
+export function ga4Params(event: Exclude<TrackEventName, "PageView">, items: TrackItem[], value: number, currency: string, transactionId?: string, searchString?: string) {
+  if (event === "Search") return { search_term: searchString ?? "" };
+  if (event === "CompleteRegistration") return { method: "otp" };
   return { currency, value, ...(event === "Purchase" && transactionId ? { transaction_id: transactionId } : {}), items: toGa4Items(items) };
 }
 
-export function metaParams(event: TrackEventName, items: TrackItem[], value: number, currency: string, orderId?: string) {
+/** Parameters of a Meta standard event. Pure, shared by the browser pixel and (field for field) the Conversions API. */
+export function metaParams(event: TrackEventName, items: TrackItem[], value: number, currency: string, orderId?: string, searchString?: string) {
   if (event === "PageView") return {};
+  if (event === "CompleteRegistration") return { status: true };
+  if (event === "Search") return { ...(searchString ? { search_string: searchString } : {}), content_type: "product" };
   return {
     content_type: "product",
     content_ids: [...new Set(items.map((item) => item.id))],

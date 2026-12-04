@@ -10,5 +10,10 @@
   "summary": "অর্ডারের সারাংশ",
   "lineTotal": "মোট",
   "deliveryNote": "আপনার জোন অনুযায়ী চূড়ান্ত ডেলিভারি চার্জ চেকআউটে দেখানো হবে।",
-  "metaTitle": "কার্ট"
+  "metaTitle": "কার্ট",
+  "freeMore": "আর {amount} কিনলে ডেলিভারি ফ্রি",
+  "freeReached": "অভিনন্দন! আপনি ফ্রি ডেলিভারি পাচ্ছেন",
+  "deliveryFrom": "{amount} থেকে",
+  "deliveryUnknown": "চেকআউটে জানা যাবে",
+  "reorderUnavailable": "আগের অর্ডারের এই পণ্যগুলো এখন পাওয়া যাচ্ছে না: {names}"
 }

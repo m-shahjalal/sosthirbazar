@@ -202,6 +202,7 @@ export const catalogRoutes = new OpenAPIHono<AppEnv>()
       db
         .select({
           id: variants.id,
+          sku: variants.sku,
           price: variants.price,
           compareAtPrice: variants.compareAtPrice,
           unitQuantity: variants.unitQuantity,
@@ -258,6 +259,7 @@ export const catalogRoutes = new OpenAPIHono<AppEnv>()
           })),
           variants: variantRows.map((variant) => ({
             id: variant.id,
+            sku: variant.sku,
             titleBn: titles.get(variant.id)?.bn ?? "",
             titleEn: titles.get(variant.id)?.en ?? "",
             price: fromPaisa(variant.price),

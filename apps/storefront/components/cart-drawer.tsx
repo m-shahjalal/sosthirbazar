@@ -8,13 +8,14 @@ import {
   IconPlus,
   IconShoppingBag,
   IconTrash,
-  IconTruckDelivery,
   IconX,
 } from "@tabler/icons-react";
 import { useCart } from "@/lib/cart-context";
 import { cartEstimate } from "@/lib/cart-totals";
+import { useDeliveryQuote } from "@/lib/delivery-zones";
 import { formatBdt, resolveMediaUrl, variantTitleOf } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
+import { DeliveryValue, FreeDeliveryProgress } from "./cart-parts";
 
 
 export function CartDrawer() {
@@ -22,9 +23,10 @@ export function CartDrawer() {
     useCart();
   const { lang, s } = useStoreText();
 
-  if (!cartOpen) return null;
+  const estimate = cartEstimate(cartSubtotal, useDeliveryQuote(undefined, cartOpen));
+  const { total, remainingForFree, progressPercent } = estimate;
 
-  const { deliveryFee, total, remainingForFree, progressPercent } = cartEstimate(cartSubtotal);
+  if (!cartOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -57,7 +59,7 @@ export function CartDrawer() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
               <IconShoppingBag className="h-7 w-7" />
             </div>
             <h3 className="text-base font-bold text-slate-900">
@@ -66,13 +68,13 @@ export function CartDrawer() {
             <p className="mt-1 text-sm text-slate-500">
               {s.shell.cartEmptyHint}
             </p>
-            <button
-              type="button"
+            <Link
+              href="/products"
               onClick={() => setCartOpen(false)}
               className="mt-5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
             >
               {s.shell.cartBrowse}
-            </button>
+            </Link>
           </div>
         ) : (
           <>
@@ -86,25 +88,8 @@ export function CartDrawer() {
             ) : null}
 
             {/* Free delivery progress */}
-            <div className="border-b border-slate-100 bg-emerald-50/60 px-5 py-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-emerald-900">
-                <IconTruckDelivery className="h-4 w-4 text-emerald-600" />
-                {remainingForFree > 0 ? (
-                  <span>
-                    {fill(s.shell.freeMore, { amount: formatBdt(remainingForFree, lang) })}
-                  </span>
-                ) : (
-                  <span className="font-semibold text-emerald-700">
-                    {s.shell.freeReached}
-                  </span>
-                )}
-              </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-emerald-200/70">
-                <div
-                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
+            <div className="border-b border-slate-100 px-5 py-3">
+              <FreeDeliveryProgress remaining={remainingForFree} percent={progressPercent} />
             </div>
 
             {/* Cart items */}
@@ -200,12 +185,12 @@ export function CartDrawer() {
                 <div className="flex justify-between text-slate-600">
                   <span>{s.shell.estDelivery}</span>
                   <span className="font-medium text-emerald-700">
-                    {deliveryFee === 0 ? s.shell.free : formatBdt(deliveryFee, lang)}
+                    <DeliveryValue estimate={estimate} />
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
                   <span>{s.shell.total}</span>
-                  <span>{formatBdt(total, lang)}</span>
+                  <span>{estimate.exact || estimate.deliveryFee === null ? formatBdt(total, lang) : fill(s.cart.deliveryFrom, { amount: formatBdt(total, lang) })}</span>
                 </div>
               </div>
 

@@ -50,12 +50,16 @@ export const trackingEventInput = z.object({
   currency: z.literal("BDT").default("BDT"),
   /** Purchase only: the order number the server already knows. */
   orderId: z.string().max(40).optional(),
+  /** Search only: what the visitor typed. */
+  searchString: z.string().trim().max(200).optional(),
+  /** What the visitor told us about themselves (checkout, sign-in). Hashed before it leaves the server. */
+  user: z.object({ phone: z.string().max(40).optional(), email: z.string().max(200).optional(), name: z.string().max(200).optional() }).optional(),
   context: trackingContextSchema.default({ consent: false }),
 })
 export type TrackingEventInput = z.infer<typeof trackingEventInput>
 
-/** The first-party analytics name of each storefront event. */
-export const FIRST_PARTY_EVENT: Record<TrackingEvent, StorefrontEventType> = {
+/** The first-party analytics name of each storefront event. Events without one (search, payment step, wishlist, registration) go to the ad platforms only. */
+export const FIRST_PARTY_EVENT: Partial<Record<TrackingEvent, StorefrontEventType>> = {
   PageView: "page_view",
   ViewContent: "product_view",
   AddToCart: "add_to_cart",

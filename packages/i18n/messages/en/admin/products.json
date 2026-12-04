@@ -17,5 +17,8 @@
   "stockLeft": "{count, number} left",
   "noImage": "No image",
   "empty": "No products yet",
-  "emptyDescription": "Add your first product to start selling."
+  "emptyDescription": "Add your first product to start selling.",
+  "type": "Type",
+  "typeVariable": "Variable",
+  "typeSimple": "Simple"
 }

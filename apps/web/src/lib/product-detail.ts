@@ -7,6 +7,7 @@ export interface ProductStorefront {
   isFeatured: boolean
   seoTitle: string | null
   seoDescription: string | null
+  seoKeywords: string | null
   ogTitle: string | null
   ogDescription: string | null
   ogImage: string | null

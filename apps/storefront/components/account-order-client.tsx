@@ -36,7 +36,7 @@ export function AccountOrderClient({ orderNumber }: { orderNumber: string }) {
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <Link href="/account" className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700">
           <IconArrowLeft className="h-3.5 w-3.5" />
           {t.backToOrders}
@@ -52,7 +52,7 @@ export function AccountOrderClient({ orderNumber }: { orderNumber: string }) {
             {t.loading}
           </p>
         )}
-      </main>
+      </div>
     </div>
   );
 }

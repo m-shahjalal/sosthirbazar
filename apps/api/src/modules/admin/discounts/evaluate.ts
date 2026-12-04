@@ -33,7 +33,7 @@ export async function isDiscountExhausted(db: Db, discountId: string): Promise<b
 }
 
 export type DiscountEvaluation =
-  | { valid: false; code: string; message: string }
+  | { valid: false; code: string; reason: DiscountFailure; message: string; minOrderAmount?: number }
   | {
       valid: true
       code: string
@@ -44,7 +44,12 @@ export type DiscountEvaluation =
       freeDelivery: boolean
     }
 
-const invalid = (code: string, message: string): DiscountEvaluation => ({ valid: false, code, message })
+/** Stable machine codes for why a promo code was refused, so a client can show its own text. The message stays as a Bangla fallback. */
+export type DiscountFailure = "NOT_FOUND_OR_EXPIRED" | "USAGE_LIMIT_REACHED" | "MIN_ORDER_NOT_MET"
+
+const invalid = (code: string, reason: DiscountFailure, message: string, extra: { minOrderAmount?: number } = {}): DiscountEvaluation => ({ valid: false, code, reason, message, ...extra })
+
+const bengaliNumber = new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 })
 
 /** What a discount takes off a subtotal (paisa) and whether it makes delivery free. The one place the amount is computed. */
 export function discountEffect(disc: Pick<Discount, "type" | "value" | "maxDiscountAmount">, subtotalPaisa: number): { discountAmount: number; freeDelivery: boolean } {
@@ -78,14 +83,17 @@ export async function evaluateDiscount(db: Db, rawCode: string, subtotalPaisa: n
       .from(discounts)
       .where(sql`upper(${discounts.code}) = ${code} and ${discounts.deletedAt} is null and ${discounts.status} = 'active' and ${discounts.usageLimit} is not null and ${discountUsageSql} >= ${discounts.usageLimit}`)
       .get()
-    return invalid(code, exhausted ? "এই প্রোমো কোডটির ব্যবহার সীমা শেষ হয়েছে" : "অবৈধ বা মেয়াদোত্তীর্ণ প্রোমো কোড")
+    return exhausted
+      ? invalid(code, "USAGE_LIMIT_REACHED", "এই প্রোমো কোডটির ব্যবহার সীমা শেষ হয়েছে")
+      : invalid(code, "NOT_FOUND_OR_EXPIRED", "অবৈধ বা মেয়াদোত্তীর্ণ প্রোমো কোড")
   }
 
   if (subtotalPaisa < disc.minOrderAmount) {
-    return invalid(code, `ন্যূনতম ৳${disc.minOrderAmount / 100} অর্ডারে এই কোডটি প্রযোজ্য`)
+    const minOrderAmount = disc.minOrderAmount / 100
+    return invalid(code, "MIN_ORDER_NOT_MET", `ন্যূনতম ৳${bengaliNumber.format(minOrderAmount)} অর্ডারে এই কোডটি প্রযোজ্য`, { minOrderAmount })
   }
   if (await isDiscountExhausted(db, disc.id)) {
-    return invalid(code, "এই প্রোমো কোডটির ব্যবহার সীমা শেষ হয়েছে")
+    return invalid(code, "USAGE_LIMIT_REACHED", "এই প্রোমো কোডটির ব্যবহার সীমা শেষ হয়েছে")
   }
 
   const { discountAmount, freeDelivery } = discountEffect(disc, subtotalPaisa)

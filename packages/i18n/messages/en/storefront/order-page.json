@@ -16,5 +16,13 @@
   "subtotal": "Items total",
   "discount": "Discount",
   "delivery": "Delivery",
-  "free": "Free"
+  "free": "Free",
+  "nextTitle": "What happens next",
+  "nextCall": "We will call you to confirm your order.",
+  "nextEta": "Delivery in about {minutes} minutes after confirmation.",
+  "nextEtaGeneric": "We will tell you the delivery time on the confirmation call.",
+  "nextTrack": "Check the status any time with your order number and phone number.",
+  "loading": "Loading your order",
+  "askPhoneTitle": "Enter your phone number to see this order",
+  "askPhoneText": "For your safety, enter the phone number you used when ordering."
 }

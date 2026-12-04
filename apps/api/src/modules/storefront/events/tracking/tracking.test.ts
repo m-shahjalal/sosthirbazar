@@ -20,7 +20,7 @@ const tracking: TrackingConfig = {
   gtmContainerId: "",
   tiktokPixelId: "CABCDEF123456",
   requireConsent: true,
-  events: { PageView: true, ViewContent: true, AddToCart: true, InitiateCheckout: true, Purchase: true },
+  events: { PageView: true, ViewContent: true, AddToCart: true, InitiateCheckout: true, Purchase: true, Search: true, AddPaymentInfo: true, AddToWishlist: true, CompleteRegistration: true },
 }
 const secrets = { META_ACCESS_TOKEN: "meta", TIKTOK_ACCESS_TOKEN: "tt", GA4_API_SECRET: "ga" }
 

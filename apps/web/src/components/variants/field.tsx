@@ -39,7 +39,7 @@ export function LabeledField({
 }) {
   const id = useId()
   const optionalText = useTranslations("form")("optional")
-  const describedBy = [description ? `${id}-help` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ")
+  const describedBy = [description && !error ? `${id}-help` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ")
   return (
     <div className={className ?? "grid gap-2"}>
       <Field data-invalid={Boolean(error)}>
@@ -49,7 +49,7 @@ export function LabeledField({
         </FieldLabel>
         {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy || undefined })}
       </Field>
-      {description ? <FieldDescription id={`${id}-help`}>{description}</FieldDescription> : null}
+      {description && !error ? <FieldDescription id={`${id}-help`}>{description}</FieldDescription> : null}
       {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
     </div>
   )

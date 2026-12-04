@@ -5,6 +5,7 @@ import { Input } from "@bagdad/ui/elements/input"
 import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, PlusIcon, XIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
+import { changed, useConfirmClose } from "../unsaved-guard"
 import { api } from "../../lib/api"
 import { useFormat } from "../../lib/format"
 import { SectionCard, useSaver } from "./shared"
@@ -138,8 +139,9 @@ function NavDialog({ nav, onClose, onSaved }: { nav: NavRow[]; onClose: () => vo
       onClose()
     }
   }
+  const close = useConfirmClose(() => changed(picked, nav.map((row) => row.id)), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{n("dialogTitle")}</DialogTitle>
@@ -181,7 +183,7 @@ function NavDialog({ nav, onClose, onSaved }: { nav: NavRow[]; onClose: () => vo
           </section>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {t("cancel")}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void save()}>

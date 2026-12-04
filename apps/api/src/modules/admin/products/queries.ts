@@ -51,6 +51,7 @@ async function loadProductRows(db: Db, options: { where?: SQL | undefined; order
         isFeatured: storefrontProducts.isFeatured,
         seoTitle: storefrontProducts.seoTitle,
         seoDescription: storefrontProducts.seoDescription,
+        seoKeywords: storefrontProducts.seoKeywords,
         ogTitle: storefrontProducts.ogTitle,
         ogDescription: storefrontProducts.ogDescription,
         ogImage: storefrontProducts.ogImage,

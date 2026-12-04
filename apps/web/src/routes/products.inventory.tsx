@@ -29,7 +29,7 @@ import { useApiErrorText } from "../lib/api-error"
 import { useFormat, useLang } from "../lib/format"
 import { toApiQuery } from "../lib/list-api"
 import { createListSearch } from "../lib/list-search"
-import { checkAdjustment, deltaOf, type ManualReason, type StockLevel } from "../lib/stock"
+import { checkAdjustment, type ManualReason, type StockLevel } from "../lib/stock"
 
 interface InventoryRow {
   variantId: string
@@ -96,7 +96,6 @@ export const Route = createFileRoute("/products/inventory")({
   component: InventoryPage,
 })
 
-const levelTone: Record<StockLevel, "outline" | "destructive"> = { in: "outline", low: "outline", out: "destructive" }
 
 function InventoryPage() {
   const t = useTranslations("admin.inventory")

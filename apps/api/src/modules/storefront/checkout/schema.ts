@@ -102,9 +102,14 @@ export const postDiscountsValidateRoute = createRoute({
             discountAmount: z.number(),
             freeDelivery: z.boolean(),
             message: z.string(),
+            /** Why a code was refused (valid=false): NOT_FOUND_OR_EXPIRED, USAGE_LIMIT_REACHED or MIN_ORDER_NOT_MET. Stable, unlike message. */
+            reason: z.enum(["NOT_FOUND_OR_EXPIRED", "USAGE_LIMIT_REACHED", "MIN_ORDER_NOT_MET"]).optional(),
+            /** Taka; only with MIN_ORDER_NOT_MET. */
+            minOrderAmount: z.number().optional(),
           }),
         },
       },
     },
+    400: { description: "VALIDATION_ERROR: a field is missing or invalid (for example a negative subtotal)", content: { "application/json": { schema: errorSchema } } },
   },
 })

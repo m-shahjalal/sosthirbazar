@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from "@bagdad/i18n"
+import { useTranslations } from "@bagdad/i18n"
 import { Badge } from "@bagdad/ui/elements/badge"
 import { Button } from "@bagdad/ui/elements/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@bagdad/ui/elements/card"
@@ -26,7 +26,7 @@ export function StatCard({
     <Card className={cn("h-full", href && "transition-colors group-hover/stat:border-primary/40")}>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
+        <CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
         {Icon ? (
           <CardAction>
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -36,7 +36,7 @@ export function StatCard({
         ) : null}
       </CardHeader>
       {note ? (
-        <CardContent className={cn("text-sm", tone === "warning" ? "font-medium text-warning" : "text-muted-foreground")}>
+        <CardContent className={cn("text-sm", tone === "warning" ? "font-medium text-amber-800 dark:text-amber-400" : "text-muted-foreground")}>
           {note}
         </CardContent>
       ) : null}
@@ -85,7 +85,7 @@ export function isOrderStatus(value: string): value is OrderStatus {
 
 export function OrderStatusBadge({ status }: { status: string }) {
   const t = useTranslations("admin.orderStatus")
-  return <Badge variant={orderTone[status] ?? "outline"}>{isOrderStatus(status) ? t(status) : status}</Badge>
+  return <Badge variant={orderTone[status] ?? "outline"} className="px-2.5 py-1">{isOrderStatus(status) ? t(status) : status}</Badge>
 }
 
 const paymentStatuses = ["pending", "paid", "failed", "refunded"] as const
@@ -94,7 +94,7 @@ export function PaymentStatusBadge({ status }: { status: string }) {
   const t = useTranslations("admin.paymentStatus")
   const known = (paymentStatuses as readonly string[]).includes(status)
   return (
-    <Badge variant={status === "paid" ? "secondary" : status === "failed" ? "destructive" : "outline"}>
+    <Badge variant={status === "paid" ? "secondary" : status === "failed" ? "destructive" : "outline"} className="px-2.5 py-1">
       {known ? t(status as (typeof paymentStatuses)[number]) : status}
     </Badge>
   )

@@ -11,7 +11,7 @@
   },
   "amountToSend": "Amount to send",
   "senderNumber": "Your {method} number (the one you sent from)",
-  "senderPlaceholder": "01XXXXXXXXX",
+  "senderPlaceholder": "01712345678",
   "transactionId": "Transaction ID (TrxID)",
   "transactionPlaceholder": "For example 9AB3XK21",
   "transactionHelp": "You get it in the message after sending money.",
@@ -24,5 +24,9 @@
   "transactionDuplicate": "This TrxID was already used. Check it, or call the store.",
   "unavailable": "This payment method is not available any more. Please choose another.",
   "copy": "Copy",
-  "copied": "Copied"
+  "copied": "Copied",
+  "stepCopy": "Copy the number",
+  "stepSend": "Use Send Money in the {method} app",
+  "stepTrx": "After paying, enter your number and the TrxID here",
+  "amountPending": "The amount shows once you choose an area"
 }

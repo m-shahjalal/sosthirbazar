@@ -28,5 +28,7 @@
   "email": "Email",
   "openMap": "Open in maps",
   "noStoreInfo": "Store details have not been added yet.",
-  "goHome": "Back to home"
+  "goHome": "Back to home",
+  "privacyPolicy": "Privacy policy",
+  "termsPolicy": "Terms and conditions"
 }

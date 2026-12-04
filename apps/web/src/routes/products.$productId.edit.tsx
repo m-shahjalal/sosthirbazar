@@ -4,22 +4,24 @@ import { usePermission } from "@bagdad/ui/permissions"
 import { FormPage, FormPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
 import { confirm, toast } from "@bagdad/ui/overlays"
 import { createFileRoute, getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router"
-import { useState } from "react"
 
 import {
   type CategoryOption,
   ProductFields,
   type ProductValues,
   productPayload,
-  StatusCard,
+  ProductAside,
+  productAsideClassName,
   UnsavedHint,
   useProductForm,
+  useRowErrors,
 } from "../components/product-form"
+import { UnsavedGuard } from "../components/unsaved-guard"
 import { LoadError } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
 import { loadLibraries } from "../lib/libraries"
-import { type RowErrors, validateRows, type VariantRow } from "../lib/variants"
+import { validateRows, type VariantRow } from "../lib/variants"
 import { ProductStatusBadge } from "./products.index"
 import type { ProductDetail, ProductVariant } from "../lib/product-detail"
 
@@ -72,6 +74,9 @@ function toValues(product: ProductDetail): ProductValues {
     variants: product.variants.map(toRow),
     attributes: Object.fromEntries(product.attributes.map((attribute) => [attribute.attributeId, attribute.valueId])),
     images: product.images.map(({ id, url, altText, isPrimary }) => ({ id, url, altText, isPrimary })),
+    seoTitle: product.storefront?.seoTitle ?? "",
+    seoDescription: product.storefront?.seoDescription ?? "",
+    seoKeywords: product.storefront?.seoKeywords ?? "",
   }
 }
 
@@ -85,34 +90,29 @@ function EditProductPage() {
   const { categories, libraries } = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
-  const [rowErrors, setRowErrors] = useState<RowErrors>({})
 
   const form = useProductForm({
     defaultValues: toValues(product),
     onSubmit: async (values) => {
-      const problems = validateRows(values.variants)
-      setRowErrors(problems)
-      if (Object.keys(problems).length > 0) {
-        toast.error(v("errors.form"))
-        return
-      }
+      if (variantErrors.report(validateRows(values.variants))) return
       try {
         await api.put(`/admin/products/${product.id}`, productPayload(values))
         toast.success(t("saved", { name: values.name.trim() }))
         form.reset(values)
-        setRowErrors({})
+        variantErrors.setRowErrors({})
         await router.invalidate()
         await navigate({ to: "/products/$productId", params: { productId: product.id } })
       } catch (error) {
         if (error instanceof ApiError && typeof error.details.variantIndex === "number") {
           const row = values.variants[error.details.variantIndex]
           const field = error.details.field === "barcode" ? "barcode" : "sku"
-          if (row && (error.code === "SKU_TAKEN" || error.code === "BARCODE_TAKEN")) setRowErrors({ [row.key]: { [field]: "taken" } })
+          if (row && (error.code === "SKU_TAKEN" || error.code === "BARCODE_TAKEN")) variantErrors.setRowErrors({ [row.key]: { [field]: "taken" } })
         }
         toast.error(error instanceof ApiError ? errorText(error) : common("saveFailed"))
       }
     },
   })
+  const variantErrors = useRowErrors(v("errors.form"))
 
   const canDelete = usePermission("product.delete")
 
@@ -133,6 +133,7 @@ function EditProductPage() {
 
   return (
     <form.AppForm>
+      <UnsavedGuard form={form} />
       <form.Root className="contents" summary={false}>
         <FormPage
           header={
@@ -153,7 +154,8 @@ function EditProductPage() {
               }
             />
           }
-          aside={<StatusCard form={form} />}
+          aside={<ProductAside form={form} categories={categories} libraries={libraries} />}
+          asideClassName={productAsideClassName}
           actions={
             <>
               <UnsavedHint form={form} />
@@ -164,7 +166,7 @@ function EditProductPage() {
             </>
           }
         >
-          <ProductFields form={form} categories={categories} libraries={libraries} rowErrors={rowErrors} />
+          <ProductFields form={form} libraries={libraries} rowErrors={variantErrors.rowErrors} onVariantsChange={variantErrors.recheck} slug={product.storefront?.slug} />
         </FormPage>
       </form.Root>
     </form.AppForm>

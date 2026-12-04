@@ -24,6 +24,7 @@ interface CustomerHit {
   id: string
   name: string
   phone: string
+  lastOrderAt?: string | null
 }
 interface Zone {
   id: string
@@ -50,12 +51,13 @@ export const Route = createFileRoute("/orders/new")({
   validateSearch: (input: Record<string, unknown>): { customer?: string } => (typeof input.customer === "string" && input.customer ? { customer: input.customer } : {}),
   loaderDeps: ({ search }) => ({ customer: search.customer }),
   loader: async ({ deps }) => {
-    const [{ zones }, { methods }, customer] = await Promise.all([
+    const [{ zones }, { methods }, customer, recent] = await Promise.all([
       api.get<{ zones: Zone[] }>("/admin/delivery-zones"),
       api.get<{ methods: Method[] }>("/admin/settings/payment-methods"),
       deps.customer ? api.get<{ customer: CustomerHit }>(`/admin/customers/${deps.customer}`).then((result) => result.customer).catch(() => null) : Promise.resolve(null),
+      api.get<{ rows: CustomerHit[] }>("/admin/customers?pageSize=5&sort=lastOrder.desc").then((result) => result.rows.filter((row) => row.lastOrderAt)).catch(() => [] as CustomerHit[]),
     ])
-    return { zones: zones.filter((zone) => zone.isActive), methods: methods.filter((method) => method.enabled), customer }
+    return { zones: zones.filter((zone) => zone.isActive), methods: methods.filter((method) => method.enabled), customer, recent }
   },
   pendingComponent: DetailsPageSkeleton,
   errorComponent: () => (
@@ -83,7 +85,7 @@ function NewOrderPage() {
   const [hits, setHits] = useState<CustomerHit[]>([])
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
-  const [zoneId, setZoneId] = useState(data.zones[0]?.id ?? "")
+  const [zoneId, setZoneId] = useState("")
   const [address, setAddress] = useState("")
   const [lines, setLines] = useState<Line[]>([])
   const [method, setMethod] = useState("cod")
@@ -108,6 +110,24 @@ function NewOrderPage() {
     }, 250)
     return () => clearTimeout(timer)
   }, [search, customer])
+
+  // Picking a customer fills the delivery zone and address from their default saved address, when those are still empty.
+  function pickCustomer(hit: CustomerHit) {
+    setCustomer(hit)
+    api
+      .get<{ addresses: { zoneId: string; addressLine1: string }[] }>(`/admin/customers/${hit.id}`)
+      .then(({ addresses }) => {
+        const saved = addresses.find((entry) => data.zones.some((item) => item.id === entry.zoneId))
+        if (!saved) return
+        setZoneId((current) => current || saved.zoneId)
+        setAddress((current) => current || saved.addressLine1)
+      })
+      .catch(() => undefined)
+  }
+
+  useEffect(() => {
+    if (data.customer) pickCustomer(data.customer)
+  }, [data.customer])
 
   const zone = data.zones.find((item) => item.id === zoneId)
   const subtotal = lines.reduce((sum, line) => sum + line.quantity * line.price, 0)
@@ -165,9 +185,7 @@ function NewOrderPage() {
   return (
     <DetailsPage
       header={<PageHeader title={t("title")} description={t("description")} />}
-      aside={
-        <>
-          <Card>
+      aside={<Card className="lg:sticky lg:top-20">
             <CardHeader>
               <CardTitle>{t("summary")}</CardTitle>
             </CardHeader>
@@ -193,9 +211,7 @@ function NewOrderPage() {
                 {t("place")}
               </Button>
             </CardFooter>
-          </Card>
-        </>
-      }
+          </Card>}
     >
       <Card>
         <CardHeader>
@@ -214,7 +230,7 @@ function NewOrderPage() {
             customer ? (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted px-3 py-2 text-sm">
                 <span>
-                  <span className="font-medium">{customer.name}</span> <span className="text-muted-foreground tabular-nums">{customer.phone}</span>
+                  <span className="font-medium">{customer.name}</span> <span className="text-muted-foreground tabular-nums">{format.phone(customer.phone)}</span>
                 </span>
                 <Button type="button" size="sm" variant="ghost" onClick={() => setCustomer(null)}>
                   {t("changeCustomer")}
@@ -223,14 +239,30 @@ function NewOrderPage() {
             ) : (
               <Field data-invalid={Boolean(err("customer"))}>
                 <FieldLabel htmlFor={`${id}-find`}>{t("findCustomer")}</FieldLabel>
-                <Input id={`${id}-find`} type="search" autoComplete="off" value={search} onChange={(event) => setSearch(event.target.value)} aria-invalid={Boolean(err("customer"))} />
+                <Input id={`${id}-find`} type="search" autoComplete="off" autoFocus value={search} onChange={(event) => setSearch(event.target.value)} aria-invalid={Boolean(err("customer"))} />
+                {search.trim().length < 2 && data.recent.length > 0 ? (
+                  <div className="grid gap-1.5">
+                    <span className="text-xs text-muted-foreground">{t("recentCustomers")}</span>
+                    <div className="flex flex-wrap gap-2">
+                      {data.recent.map((recent) => (
+                        <Button key={recent.id} type="button" size="sm" variant="outline" onClick={() => pickCustomer(recent)}>
+                          {recent.name} <span className="text-muted-foreground tabular-nums">{format.phone(recent.phone)}</span>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
                 {hits.length > 0 ? (
                   <ul className="max-h-56 overflow-auto rounded-md border text-sm">
                     {hits.map((hit) => (
                       <li key={hit.id}>
-                        <button type="button" className="flex w-full justify-between gap-3 px-3 py-2 text-start hover:bg-accent" onClick={() => (setCustomer(hit), setSearch(""), setHits([]))}>
+                        <button type="button" className="flex w-full justify-between gap-3 px-3 py-2 text-start hover:bg-accent" onClick={() => {
+                          pickCustomer(hit)
+                          setSearch("")
+                          setHits([])
+                        }}>
                           <span className="font-medium">{hit.name}</span>
-                          <span className="text-muted-foreground tabular-nums">{hit.phone}</span>
+                          <span className="text-muted-foreground tabular-nums">{format.phone(hit.phone)}</span>
                         </button>
                       </li>
                     ))}
@@ -255,13 +287,17 @@ function NewOrderPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor={`${id}-zone`}>{t("zone")}</FieldLabel>
-              <NativeSelect id={`${id}-zone`} value={zoneId} onChange={(event) => setZoneId(event.target.value)}>
+              <NativeSelect id={`${id}-zone`} value={zoneId} onChange={(event) => setZoneId(event.target.value)} aria-invalid={Boolean(err("zone"))}>
+                <NativeSelectOption value="" disabled>
+                  {t("zonePlaceholder")}
+                </NativeSelectOption>
                 {data.zones.map((item) => (
                   <NativeSelectOption key={item.id} value={item.id}>
                     {item.name}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
+              {err("zone") ? <FieldError>{err("zone")}</FieldError> : null}
             </Field>
             <Field data-invalid={Boolean(err("address"))}>
               <FieldLabel htmlFor={`${id}-address`}>{t("address")}</FieldLabel>

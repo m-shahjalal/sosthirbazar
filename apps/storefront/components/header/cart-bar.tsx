@@ -15,7 +15,13 @@ export function CartBar() {
   const { cartCount, cartSubtotal, setCartOpen, cartOpen } = useCart();
   const { lang, s } = useStoreText();
   const pathname = usePathname();
-  if (cartCount === 0 || cartOpen || pathname.startsWith("/checkout") || pathname.startsWith("/cart")) return null;
+  if (
+    cartCount === 0 ||
+    cartOpen ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/cart")
+  )
+    return null;
   const count = cartCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-US");
   const total = formatBdt(cartSubtotal, lang);
   return (
@@ -31,7 +37,10 @@ export function CartBar() {
       >
         <span className="relative inline-flex">
           <IconShoppingBag className="h-6 w-6" aria-hidden="true" />
-          <span aria-hidden="true" className="absolute -end-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-emerald-700 ring-2 ring-emerald-600">
+          <span
+            aria-hidden="true"
+            className="absolute -inset-e-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-emerald-700 ring-2 ring-emerald-600"
+          >
             {count}
           </span>
         </span>

@@ -8,7 +8,6 @@ import { Textarea } from "./textarea";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a legend and cascade "disabled" to every nested control; this only groups one field with its addons.
     <div
       data-slot="input-group"
       role="group"

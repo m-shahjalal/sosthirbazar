@@ -30,9 +30,24 @@ beforeEach(() => {
   env.sqlite
     .prepare("INSERT INTO orders (id, order_number, customer_name, customer_phone, order_status, delivery_fee, shipping_address_snapshot) VALUES ('o1', 'BG-261203-RK9H8G', 'Rahim', '+8801712345678', 'pending', 6000, 'House 1')")
     .run()
+  env.sqlite
+    .prepare("INSERT INTO orders (id, order_number, customer_name, customer_phone, order_status, delivery_fee, shipping_address_snapshot) VALUES ('o2', 'SB-261204-AB12CD', 'Karim', '+8801812345678', 'pending', 6000, 'House 2')")
+    .run()
 })
 
 describe("order lookup", () => {
+  it("returns each item's variantId and productId so a customer can order again", async () => {
+    const sql = (text: string, ...params: unknown[]) => env.sqlite.prepare(text).run(...params)
+    sql("INSERT INTO categories (id, name, slug) VALUES ('c', 'Rice', 'rice')")
+    sql("INSERT INTO units (id, dimension, code, name_bn, name_en, symbol_bn, symbol_en, factor, status, sort_order) VALUES ('u1','count','pc','পিস','Piece','পিস','pc',1,'active',0)")
+    sql("INSERT INTO products (id, category_id, name) VALUES ('p1', 'c', 'Rice')")
+    sql("INSERT INTO variants (id, product_id, sku, unit_id, unit_quantity, price, stock_quantity, low_stock_threshold, status) VALUES ('v1', 'p1', 'SKU-1', 'u1', 1, 1000, 10, 5, 'active')")
+    sql("INSERT INTO order_items (id, order_id, variant_id, product_name, unit_label, quantity, unit_price) VALUES ('i1', 'o1', 'v1', 'Rice', '1 pc', 2, 1000)")
+    const res = await lookup("BG-261203-RK9H8G", "01712345678", bypass)
+    const body = (await res.json()) as { items: Array<{ id: string; variantId: string; productId: string }> }
+    expect(body.items).toEqual([expect.objectContaining({ id: "i1", variantId: "v1", productId: "p1" })])
+  })
+
   it("returns the order for the right number and phone, uppercased and in any phone format, with no-store", async () => {
     for (const [number, phone] of [
       ["BG-261203-RK9H8G", "01712345678"],
@@ -44,6 +59,12 @@ describe("order lookup", () => {
       expect(res.headers.get("Cache-Control")).toBe("private, no-store")
       expect(((await res.json()) as { orderNumber: string }).orderNumber).toBe("BG-261203-RK9H8G")
     }
+  })
+
+  it("finds a new SB- number as well as an old BG- one", async () => {
+    const res = await lookup("sb-261204-ab12cd", "01812345678", bypass)
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { orderNumber: string }).orderNumber).toBe("SB-261204-AB12CD")
   })
 
   it("answers an unknown order, a wrong phone and a malformed phone with the same status, body and headers", async () => {

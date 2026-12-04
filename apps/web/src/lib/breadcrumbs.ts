@@ -8,11 +8,15 @@ export type CrumbSection = "catalog" | "sales" | "onlineStore" | "system"
  * or a function of the route's loader data (return undefined to skip the step, e.g. while the
  * data is missing on a not-found page). `to` makes it a link; the last step is always the current page.
  */
+/** Loader data of any route: crumbs of different routes share one list, so the data type cannot be narrowed here. */
+// biome-ignore lint/suspicious/noExplicitAny: heterogeneous loader data
+export type LoaderData = any
+
 export interface Crumb {
   section?: CrumbSection
-  label: string | ((data: any) => string | undefined)
+  label: string | ((data: LoaderData) => string | undefined)
   /** Link target; a function of the loader data for pages whose address depends on it (a product's details). */
-  to?: string | ((data: any) => string | undefined)
+  to?: string | ((data: LoaderData) => string | undefined)
 }
 
 declare module "@tanstack/react-router" {
@@ -23,7 +27,7 @@ declare module "@tanstack/react-router" {
 }
 
 /** Typed helper so a route can declare its crumbs next to its loader. */
-export function crumbs<TData = any>(
+export function crumbs<TData = LoaderData>(
   ...steps: readonly {
     section?: CrumbSection
     label: string | ((data: TData) => string | undefined)

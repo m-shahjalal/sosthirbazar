@@ -114,12 +114,15 @@ function DirtyObserver({ onChange }: { onChange: (dirty: boolean) => void }) {
   const values = useStore(form.store, (state) => state.values);
   const changed = useStore(form.store, (state) => !state.isDefaultValue);
   const submitted = useStore(form.store, (state) => state.isSubmitted);
+  // While the save runs the changes are being committed, so a navigation the save itself starts
+  // (to the created record) must not be held back by the unsaved-changes guard.
+  const submitting = useStore(form.store, (state) => state.isSubmitting);
   // The values as saved. A change after a save is a new unsaved change, although the form
   // stays "submitted" until it is reset.
   const saved = useRef<unknown>(null);
   if (!submitted) saved.current = null;
   else if (saved.current === null) saved.current = values;
-  return <Report dirty={changed && !(submitted && saved.current === values)} onChange={onChange} />;
+  return <Report dirty={changed && !submitting && !(submitted && saved.current === values)} onChange={onChange} />;
 }
 
 function Report({ dirty, onChange }: { dirty: boolean; onChange: (dirty: boolean) => void }) {

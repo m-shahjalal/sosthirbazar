@@ -13,6 +13,8 @@ export interface ServerEvent {
   currency: string
   items: TrackItem[]
   orderId?: string
+  /** Search only. */
+  searchString?: string
   context: Pick<TrackingContext, "pageUrl" | "referrer" | "fbp" | "fbc" | "ttp" | "ttclid" | "gaClientId">
   /** Only a real client address. Never a placeholder. */
   clientIp?: string | undefined

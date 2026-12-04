@@ -3,13 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconLogout, IconMapPin, IconPackage } from "@tabler/icons-react";
+import { IconLogout, IconMapPin, IconPackage, IconRepeat } from "@tabler/icons-react";
 import {
   accountApi,
   type AccountAddress,
   type AccountOrderList,
 } from "@/lib/account-api";
 import { useAccount } from "@/lib/account-context";
+import { useCart } from "@/lib/cart-context";
+import { loadReorderPlan, saveReorderNotice } from "@/lib/reorder";
 import { formatBdt } from "@/lib/storefront-api";
 import { fill, useStoreText } from "@/lib/text";
 import { localDigits } from "@/lib/text-utils";
@@ -26,6 +28,7 @@ const badgeClass: Record<string, string> = {
 export function AccountClient() {
   const router = useRouter();
   const { customer, setCustomer, signOut } = useAccount();
+  const { addItem } = useCart();
   const { lang, s } = useStoreText();
   const t = s.account;
   const locale = lang === "bn" ? "bn-BD" : "en-US";
@@ -39,6 +42,8 @@ export function AccountClient() {
   const [name, setName] = React.useState("");
   const [saved, setSaved] = React.useState(false);
   const [reload, setReload] = React.useState(0);
+  const [reordering, setReordering] = React.useState<string | null>(null);
+  const [reorderProblem, setReorderProblem] = React.useState<"none" | "failed" | null>(null);
 
   React.useEffect(() => {
     if (customer === null) router.replace("/login?next=/account");
@@ -90,6 +95,28 @@ export function AccountClient() {
     }
   };
 
+  /** Puts the order's items that are still sold into the cart at today's price, then opens the cart. */
+  const reorder = async (orderNumber: string) => {
+    setReordering(orderNumber);
+    setReorderProblem(null);
+    try {
+      const order = await accountApi.order(orderNumber);
+      const plan = await loadReorderPlan(order.items);
+      if (!plan) throw new Error("catalog");
+      if (plan.lines.length === 0) {
+        setReorderProblem("none");
+        return;
+      }
+      for (const { line, quantity } of plan.lines) addItem(line, quantity);
+      if (plan.unavailable.length > 0) saveReorderNotice(plan.unavailable);
+      router.push("/cart");
+    } catch {
+      setReorderProblem("failed");
+    } finally {
+      setReordering(null);
+    }
+  };
+
   const logout = async () => {
     await signOut();
     router.replace("/");
@@ -97,7 +124,7 @@ export function AccountClient() {
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         {!customer ? (
           <p role="status" className="py-20 text-center text-sm text-slate-500">
             {t.loading}
@@ -148,6 +175,12 @@ export function AccountClient() {
                   })}
                 </div>
 
+                {reorderProblem ? (
+                  <p role="alert" className="mb-3 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700">
+                    {reorderProblem === "none" ? t.reorderNone : t.reorderFailed}
+                  </p>
+                ) : null}
+
                 {failed ? (
                   <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700">
                     <span>{t.loadError}</span>
@@ -177,7 +210,7 @@ export function AccountClient() {
                         <Link
                           href={`/account/orders/${encodeURIComponent(order.orderNumber)}`}
                           aria-label={`${t.view}: ${order.orderNumber}`}
-                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl px-2 py-3.5 transition hover:bg-slate-50"
+                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl px-2 pb-2 pt-3.5 transition hover:bg-slate-50"
                         >
                           <div className="min-w-0">
                             <p className="font-bold tabular-nums text-slate-900">#{order.orderNumber}</p>
@@ -192,6 +225,18 @@ export function AccountClient() {
                             <span className="min-w-20 text-end font-bold tabular-nums text-slate-900">{formatBdt(order.totalAmount, lang)}</span>
                           </div>
                         </Link>
+                        <div className="px-2 pb-3">
+                          <button
+                            type="button"
+                            disabled={reordering !== null}
+                            onClick={() => void reorder(order.orderNumber)}
+                            aria-label={`${t.reorder}: ${order.orderNumber}`}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
+                          >
+                            <IconRepeat className="h-4 w-4" aria-hidden="true" />
+                            {reordering === order.orderNumber ? t.reorderBusy : t.reorder}
+                          </button>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -271,7 +316,7 @@ export function AccountClient() {
             </div>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

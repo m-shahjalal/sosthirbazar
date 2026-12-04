@@ -12,12 +12,21 @@ import type { Locale } from "@bagdad/i18n";
 import { messages } from "@bagdad/i18n/catalog";
 import { CopyOrderNumber } from "@/components/copy-order-number";
 import { formatBdt, type OrderDetailResponse } from "@/lib/storefront-api";
-import { fill, pick } from "@/lib/text-utils";
+import { fill, localDigits, pick } from "@/lib/text-utils";
 
 const STATUS_STEPS = ["pending", "confirmed", "processing", "out_for_delivery", "delivered"] as const;
 
 /** One order as the customer sees it: status steps, payment note, address, items and totals. Shared by the tracking page and "My orders". */
-export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: Locale }) {
+export function OrderView({
+  order,
+  lang,
+  confirmation,
+}: {
+  order: OrderDetailResponse;
+  lang: Locale;
+  /** Set right after checkout: shows what happens next. `etaMinutes` is the chosen zone's estimate, when known. */
+  confirmation?: { etaMinutes?: number };
+}) {
   const s = messages[lang].storefront;
   const t = s.orderPage;
   const pay = s.orderPayment;
@@ -50,10 +59,12 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
             </h1>
             <div className="mt-3">
               <CopyOrderNumber orderNumber={order.orderNumber} />
-              <p className="mt-2 max-w-md text-sm text-slate-600">
-                {s.track.trackingNote}{" "}
-                <Link href="/track" className="font-semibold text-emerald-700 underline">{s.track.trackLink}</Link>
-              </p>
+              {confirmation ? null : (
+                <p className="mt-2 max-w-md text-sm text-slate-600">
+                  {s.track.trackingNote}{" "}
+                  <Link href="/track" className="font-semibold text-emerald-700 underline">{s.track.trackLink}</Link>
+                </p>
+              )}
             </div>
           </div>
           <div className="text-start sm:text-end">
@@ -63,6 +74,29 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
             </p>
           </div>
         </div>
+
+        {confirmation ? (
+          <section aria-labelledby="order-next-steps" className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+            <h2 id="order-next-steps" className="text-sm font-bold text-emerald-900">{t.nextTitle}</h2>
+            <ul className="mt-2 space-y-1.5 text-sm text-emerald-900">
+              <li className="flex items-start gap-2">
+                <IconPhone className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>{t.nextCall}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <IconClock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>{confirmation.etaMinutes ? fill(t.nextEta, { minutes: number(confirmation.etaMinutes) }) : t.nextEtaGeneric}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <IconTruckDelivery className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>
+                  {t.nextTrack}{" "}
+                  <Link href="/track" className="font-semibold underline">{s.track.trackLink}</Link>
+                </span>
+              </li>
+            </ul>
+          </section>
+        ) : null}
 
         {/* Status Timeline */}
         {order.orderStatus === "cancelled" ? (
@@ -119,7 +153,7 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
             <IconPhone className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
             <div>
               <p className="font-semibold text-slate-800">{order.customerName}</p>
-              <p>{order.customerPhone}</p>
+              <p>{localDigits(order.customerPhone.replace(/^\+880/, "0"), lang)}</p>
             </div>
           </div>
           <div className="flex items-start gap-2 sm:col-span-2">

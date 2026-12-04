@@ -14,7 +14,7 @@ const config: TrackingConfig = {
   gtmContainerId: "GTM-ABC1234",
   tiktokPixelId: "CABCDEF123456",
   requireConsent: true,
-  events: { PageView: true, ViewContent: true, AddToCart: true, InitiateCheckout: true, Purchase: true },
+  events: { PageView: true, ViewContent: true, AddToCart: true, InitiateCheckout: true, Purchase: true, Search: true, AddPaymentInfo: true, AddToWishlist: true, CompleteRegistration: true },
 };
 const none: TrackingConfig = { ...config, metaPixelId: "", googleAnalyticsId: "", gtmContainerId: "", tiktokPixelId: "" };
 
@@ -92,7 +92,7 @@ describe("item mapping", () => {
   });
 
   it("builds GA4 ecommerce params with the transaction id only for a purchase", () => {
-    expect(GA4_EVENT).toEqual({ ViewContent: "view_item", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" });
+    expect(GA4_EVENT).toEqual({ ViewContent: "view_item", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase", Search: "search", AddPaymentInfo: "add_payment_info", AddToWishlist: "add_to_wishlist", CompleteRegistration: "sign_up" });
     expect(ga4Params("Purchase", items, 1401, "BDT", "BG-1")).toEqual({
       currency: "BDT",
       value: 1401,

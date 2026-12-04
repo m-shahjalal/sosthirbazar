@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const [{ s }, settings] = await Promise.all([getServerText(), fetchStorefrontSettings()]);
   const text = s.policies.delivery;
-  return { title: fill(text.metaTitle, { name: settings.storeName }), description: fill(text.metaDescription, { name: settings.storeName }) };
+  return { title: text.metaTitle, description: fill(text.metaDescription, { name: settings.storeName }) };
 }
 
 export default async function DeliveryPolicyPage() {

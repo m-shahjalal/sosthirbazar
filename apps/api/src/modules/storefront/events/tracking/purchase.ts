@@ -23,6 +23,7 @@ export async function trackPlacedOrder(input: {
   context: TrackingContext | undefined
   clientIp: string | undefined
   userAgent: string | undefined
+  requestId?: string | undefined
 }): Promise<void> {
   const { env, db, order, customer, context } = input
   try {
@@ -46,8 +47,9 @@ export async function trackPlacedOrder(input: {
       userAgent: context?.userAgent ?? input.userAgent,
       identity: { phone: customer.phone, name: customer.name, externalId: known?.id ?? customer.phone },
     }
-    await dispatchServerEvent({ env, tracking, consent: context?.consent ?? false, event })
-  } catch {
+    await dispatchServerEvent({ env, tracking, consent: context?.consent ?? false, event, requestId: input.requestId })
+  } catch (error) {
     // tracking must never fail an order
+    console.warn("[meta-capi] purchase tracking failed", JSON.stringify({ requestId: input.requestId, orderNumber: order.orderNumber, error: error instanceof Error ? error.message : String(error) }))
   }
 }

@@ -62,7 +62,7 @@ export function WishlistPageClient() {
   const { slugs } = useWishlist();
   const { cards, loading } = useSavedCards(slugs);
   return (
-    <main id="main" className="flex-1 pb-24 sm:pb-16">
+    <div className="flex-1 pb-24 sm:pb-16">
       <div className="page-container pt-4 sm:pt-6">
         <h1 className="border-b border-slate-200 pb-4 text-h1 font-bold text-slate-900">{s.saved.wishlist}</h1>
         {slugs.length === 0 ? (
@@ -81,6 +81,6 @@ export function WishlistPageClient() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

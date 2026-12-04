@@ -3,7 +3,11 @@ import { CartDrawer } from "@/components/cart-drawer";
 import { AccountProvider } from "@/lib/account-context";
 import { CartProvider } from "@/lib/cart-context";
 import { StoreSettingsProvider } from "@/lib/store-settings";
-import { fetchStorefrontSettings, resolveMediaUrl } from "@/lib/storefront-api";
+import { fetchStorefrontSettings } from "@/lib/storefront-api";
+import { resolveLang } from "@/lib/locale";
+import { absoluteImageUrl, getSiteOrigin } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+import { siteJsonLd } from "@/lib/structured-data";
 import { TopLoader } from "@/components/top-loader";
 import { ConsentBanner } from "@/components/consent-banner";
 import { StorefrontTracker } from "@/components/storefront-tracker";
@@ -25,13 +29,15 @@ import { fill } from "@/lib/text-utils";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [settings, { s }] = await Promise.all([fetchStorefrontSettings(), getServerText()]);
+  const [settings, { s }, origin] = await Promise.all([fetchStorefrontSettings(), getServerText(), getSiteOrigin()]);
   const { seo } = settings.home;
   const title = seo.siteTitle || fill(s.meta.title, { name: settings.storeName });
   const description = seo.metaDescription || fill(s.meta.description, { name: settings.storeName });
-  const image = resolveMediaUrl(seo.ogImageUrl || null);
+  const image = absoluteImageUrl(seo.ogImageUrl, origin);
   return {
-    title,
+    metadataBase: origin ? new URL(origin) : undefined,
+    // Every page names itself and gets the brand after it: "<page> | স্বস্তির বাজার". The home page is the default.
+    title: { default: title, template: `%s | ${settings.storeName}` },
     description,
     keywords: seo.keywords || undefined,
     openGraph: {
@@ -66,7 +72,15 @@ export default async function RootLayout({
     fetchNavigation(),
     cookies(),
   ]);
-  const lang = cookieStore.get("locale")?.value === "en" ? "en" : "bn";
+  const lang = resolveLang(cookieStore.get("locale")?.value);
+  const origin = await getSiteOrigin();
+  const site = siteJsonLd({
+    name: settings.storeName,
+    origin,
+    logo: absoluteImageUrl("/logo.png", origin),
+    phone: settings.home.info.hotline,
+    email: settings.home.info.email,
+  });
   const tracking = trackingConfigFrom(settings);
   const consentChoice = parseConsent(cookieStore.get(CONSENT_COOKIE)?.value);
   const scripts = trackingScripts(tracking, consentGiven(tracking, consentChoice));
@@ -91,7 +105,8 @@ export default async function RootLayout({
           ),
         )}
       </head>
-      <body className="min-h-screen bg-surface text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+      <body className="min-h-screen bg-surface pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+        {site ? <JsonLd data={site} /> : null}
         <TopLoader />
         <StorefrontTracker config={tracking} />
 
@@ -101,7 +116,10 @@ export default async function RootLayout({
               <NavProvider value={navigation}>
                 <NavUiProvider>
                   <Header />
-                  <div id="main">{children}</div>
+                  {/* The page's one main landmark and the skip link target; pages render plain divs inside. */}
+                  <main id="main">
+                    {children}
+                  </main>
                   <Footer />
                   <CartBar />
                   <BottomNav />

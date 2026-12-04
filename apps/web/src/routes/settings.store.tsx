@@ -6,6 +6,7 @@ import { usePermission } from "@bagdad/ui/permissions"
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
 import { z } from "zod"
 
+import { UnsavedGuard } from "../components/unsaved-guard"
 import { LoadError, SettingsSectionPending } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 
@@ -61,6 +62,7 @@ function StoreSettingsPage() {
   return (
     <>
       <form.AppForm>
+        <UnsavedGuard form={form} />
         <form.Root>
           <Card>
             <CardHeader>

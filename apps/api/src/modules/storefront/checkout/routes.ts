@@ -12,7 +12,12 @@ import { clientId, enforce, rateLimit, realClientIp } from "../../../middleware/
 import { postDiscountsValidateRoute, postOrderRoute } from "./schema"
 import { fromPaisa, toPaisa } from "../../../lib/money"
 
-const router = new OpenAPIHono<AppEnv>()
+// A body that fails validation is a clean 400 with a stable code, not the raw Zod issue list.
+const router = new OpenAPIHono<AppEnv>({
+  defaultHook: (result) => {
+    if (!result.success) throw new BadRequestError("Invalid request", "VALIDATION_ERROR", { fields: result.error.issues.map((issue) => issue.path.join(".")) })
+  },
+})
 router.use("/discounts/validate", rateLimit("validate", limits.validate))
 
 export const checkoutRoutes = router
@@ -46,6 +51,7 @@ export const checkoutRoutes = router
         context: body.tracking,
         clientIp: realClientIp(headers),
         userAgent: headers.get("user-agent") ?? undefined,
+        requestId: c.get("requestId"),
       })
       try {
         c.executionCtx.waitUntil(purchase)
@@ -73,7 +79,7 @@ export const checkoutRoutes = router
 
       if (!result.valid) {
         return c.json(
-          { valid: false, code: result.code, discountAmount: 0, freeDelivery: false, message: result.message },
+          { valid: false, code: result.code, reason: result.reason, minOrderAmount: result.minOrderAmount, discountAmount: 0, freeDelivery: false, message: result.message },
           200
         )
       }

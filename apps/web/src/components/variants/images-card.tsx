@@ -83,7 +83,6 @@ export function ImagesCard({ images, onChange }: { images: readonly ImageItem[];
             </li>
           ))}
           {Array.from({ length: uploading }, (_, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity
             <li key={`pending-${index}`} className="grid aspect-square place-items-center rounded-lg border bg-muted" aria-label={t("imageUploading")}>
               <Spinner />
             </li>

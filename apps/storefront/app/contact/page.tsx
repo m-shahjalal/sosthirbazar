@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ s }, settings] = await Promise.all([getServerText(), fetchStorefrontSettings()]);
-  return { title: fill(s.contactPage.metaTitle, { name: settings.storeName }), description: fill(s.contactPage.metaDescription, { name: settings.storeName }) };
+  return { title: s.contactPage.metaTitle, description: fill(s.contactPage.metaDescription, { name: settings.storeName }) };
 }
 
 export default async function ContactPage() {
@@ -37,7 +37,7 @@ export default async function ContactPage() {
     { title: s.shell.visionTitle, body: info.vision },
   ].filter((story) => story.body);
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Link
         href="/"
         className="mb-8 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-emerald-700"
@@ -211,6 +211,6 @@ export default async function ContactPage() {
           {s.pages.returnPolicy}
         </Link>
       </div>
-    </main>
+    </div>
   );
 }

@@ -52,7 +52,7 @@ export function StorefrontClient({ initialProducts }: StorefrontClientProps) {
 
   return (
     <div id="top" className="flex flex-col">
-      <main className="flex-1 pb-24 sm:pb-16">
+      <div className="flex-1 pb-24 sm:pb-16">
         <HeroBanner onShowDeals={() => router.push(listingHref({ deals: true }))} />
 
         <UspBar />
@@ -127,7 +127,7 @@ export function StorefrontClient({ initialProducts }: StorefrontClientProps) {
             </div>
           </section>
         ) : null}
-      </main>
+      </div>
     </div>
   );
 }

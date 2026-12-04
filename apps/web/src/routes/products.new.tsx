@@ -3,21 +3,23 @@ import { buttonVariants } from "@bagdad/ui/elements/button"
 import { FormPage, FormPageSkeleton, PageContainer, PageHeader } from "@bagdad/ui/layout"
 import { toast } from "@bagdad/ui/overlays"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
 
 import {
   type CategoryOption,
   ProductFields,
   productPayload,
-  StatusCard,
+  ProductAside,
+  productAsideClassName,
   UnsavedHint,
   useProductForm,
+  useRowErrors,
 } from "../components/product-form"
+import { UnsavedGuard } from "../components/unsaved-guard"
 import { LoadError } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
 import { loadLibraries } from "../lib/libraries"
-import { emptyRow, type RowErrors, validateRows } from "../lib/variants"
+import { emptyRow, validateRows } from "../lib/variants"
 
 export const Route = createFileRoute("/products/new")({
   staticData: { crumbs: [{ section: "catalog", label: "admin.nav.products", to: "/products" }, { label: "admin.productForm.newTitle" }] },
@@ -41,7 +43,6 @@ function NewProductPage() {
   const errorText = useApiErrorText()
   const { categories, libraries } = Route.useLoaderData()
   const navigate = useNavigate()
-  const [rowErrors, setRowErrors] = useState<RowErrors>({})
   const defaultUnit = libraries.units.find((unit) => unit.code === "kg" && unit.status === "active") ?? libraries.units.find((unit) => unit.status === "active")
   const form = useProductForm({
     defaultValues: {
@@ -53,14 +54,12 @@ function NewProductPage() {
       variants: [emptyRow(defaultUnit?.id ?? null)],
       attributes: {},
       images: [],
+      seoTitle: "",
+      seoDescription: "",
+      seoKeywords: "",
     },
     onSubmit: async (values) => {
-      const problems = validateRows(values.variants)
-      setRowErrors(problems)
-      if (Object.keys(problems).length > 0) {
-        toast.error(v("errors.form"))
-        return
-      }
+      if (variantErrors.report(validateRows(values.variants))) return
       try {
         const created = await api.post<{ id: string }>("/admin/products", productPayload(values))
         toast.success(t("created", { name: values.name.trim() }))
@@ -69,15 +68,17 @@ function NewProductPage() {
         if (error instanceof ApiError && typeof error.details.variantIndex === "number") {
           const row = values.variants[error.details.variantIndex]
           const field = error.details.field === "barcode" ? "barcode" : "sku"
-          if (row && (error.code === "SKU_TAKEN" || error.code === "BARCODE_TAKEN")) setRowErrors({ [row.key]: { [field]: "taken" } })
+          if (row && (error.code === "SKU_TAKEN" || error.code === "BARCODE_TAKEN")) variantErrors.setRowErrors({ [row.key]: { [field]: "taken" } })
         }
         toast.error(error instanceof ApiError ? errorText(error) : common("saveFailed"))
       }
     },
   })
+  const variantErrors = useRowErrors(v("errors.form"))
 
   return (
     <form.AppForm>
+      <UnsavedGuard form={form} />
       <form.Root className="contents" summary={false}>
         <FormPage
           header={
@@ -86,7 +87,8 @@ function NewProductPage() {
               description={t("newDescription")}
             />
           }
-          aside={<StatusCard form={form} />}
+          aside={<ProductAside form={form} categories={categories} libraries={libraries} />}
+          asideClassName={productAsideClassName}
           actions={
             <>
               <UnsavedHint form={form} />
@@ -97,7 +99,7 @@ function NewProductPage() {
             </>
           }
         >
-          <ProductFields form={form} categories={categories} libraries={libraries} rowErrors={rowErrors} />
+          <ProductFields form={form} libraries={libraries} rowErrors={variantErrors.rowErrors} onVariantsChange={variantErrors.recheck} />
         </FormPage>
       </form.Root>
     </form.AppForm>

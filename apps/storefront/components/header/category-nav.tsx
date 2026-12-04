@@ -67,7 +67,7 @@ export function CategoryNav() {
 
 const topLink = (open: boolean) =>
   `relative flex h-full items-center px-4 text-sm font-semibold uppercase transition-colors ${
-    open ? "text-white" : "text-white/80 hover:text-white"
+    open ? "text-emerald-700" : "text-slate-700 hover:text-emerald-700"
   }`;
 
 function CategoryItem({ item, open, onOpen, onClose, onNavigate }: { item: NavNode; open: boolean; onOpen: () => void; onClose: () => void; onNavigate: () => void }) {
@@ -76,7 +76,7 @@ function CategoryItem({ item, open, onOpen, onClose, onNavigate }: { item: NavNo
   const label = localText(item.label, lang);
   if (item.children.length === 0) {
     return (
-      <NavLink href={item.href} className={`${topLink(false)} hover:bg-white/5`}>
+      <NavLink href={item.href} className={`${topLink(false)} hover:bg-emerald-50`}>
         {label}
       </NavLink>
     );
@@ -91,10 +91,8 @@ function CategoryItem({ item, open, onOpen, onClose, onNavigate }: { item: NavNo
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onClose();
       }}
     >
-      <NavLink href={item.href} className={`${topLink(open)} ${open ? "bg-white/10" : ""}`} aria-expanded={open} aria-controls={open ? panelId : undefined}>
+      <NavLink href={item.href} className={`${topLink(open)} ${open ? "bg-emerald-50" : ""}`} aria-expanded={open} aria-controls={open ? panelId : undefined}>
         {label}
-        {/* Caret: a white notch rising from the panel into the green bar, pointing at the open item. */}
-        {open ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 mx-auto size-0 border-x-[8px] border-b-[8px] border-x-transparent border-b-white" /> : null}
       </NavLink>
       {open ? <MegaPanel id={panelId} item={item} onNavigate={onNavigate} /> : null}
     </div>

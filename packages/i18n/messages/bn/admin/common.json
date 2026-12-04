@@ -24,5 +24,12 @@
   "loadFailed": "ডেটা লোড করা যায়নি",
   "loadFailedDescription": "সার্ভার সাড়া দেয়নি। API চালু আছে কিনা দেখে আবার চেষ্টা করুন।",
   "retry": "আবার চেষ্টা করুন",
-  "openStorefront": "স্টোরফ্রন্ট দেখুন"
+  "openStorefront": "স্টোরফ্রন্ট দেখুন",
+  "more": "আরও",
+  "unsavedTitle": "সংরক্ষণ না করা পরিবর্তন আছে",
+  "unsavedDescription": "এখন পাতা ছাড়লে করা পরিবর্তনগুলো হারিয়ে যাবে।",
+  "unsavedLeave": "পাতা ছাড়ুন",
+  "unsavedStay": "এখানেই থাকুন",
+  "unsavedDiscard": "বাদ দিন",
+  "unsavedKeepEditing": "সম্পাদনা চালিয়ে যান"
 }

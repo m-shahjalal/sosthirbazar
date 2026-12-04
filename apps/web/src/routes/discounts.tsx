@@ -37,6 +37,7 @@ import { useMemo, useState } from "react"
 import { usePermission } from "@bagdad/ui/permissions"
 import { z } from "zod"
 
+import { useGuardedClose } from "../components/unsaved-guard"
 import { LoadError } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 import { useFormat } from "../lib/format"
@@ -476,8 +477,9 @@ function DiscountDialog({ editing, onClose }: { editing: Editing; onClose: () =>
     },
   })
 
+  const close = useGuardedClose(form, onClose)
   return (
-    <Dialog open={editing !== null} onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open={editing !== null} onOpenChange={(open) => (open ? null : void close())}>
       <DialogContent className="sm:max-w-2xl">
         <form.AppForm>
           <form.Root>
@@ -539,7 +541,7 @@ function DiscountDialog({ editing, onClose }: { editing: Editing; onClose: () =>
               {(field) => <field.TextareaField label={t("descriptionLabel")} rows={2} optional />}
             </form.AppField>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => void close()}>
                 {common("cancel")}
               </Button>
               <form.SubmitButton>{current ? common("save") : common("create")}</form.SubmitButton>

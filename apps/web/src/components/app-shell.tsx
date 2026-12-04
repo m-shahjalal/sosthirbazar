@@ -223,7 +223,8 @@ function Preferences({ locale, theme }: { locale: string; theme: Theme }) {
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
           <LanguagesIcon aria-hidden="true" />
-          <span>{t(`locale.${locale === "en" ? "en" : "bn"}`)}</span>
+          {/* The button names the language you switch to. */}
+          <span lang={locale === "en" ? "bn" : "en"}>{t(`locale.${locale === "en" ? "bn" : "en"}`)}</span>
           <span className="sr-only">{t("locale.label")}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

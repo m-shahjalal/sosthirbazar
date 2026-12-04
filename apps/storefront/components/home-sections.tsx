@@ -22,6 +22,7 @@ import { localText, resolveMediaUrl, type UspIcon } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
 import { NavLink } from "./header/nav-link";
+import { SafeImage } from "./safe-image";
 
 const ICONS: Record<UspIcon, typeof IconLeaf> = {
   truck: IconTruckDelivery,
@@ -83,14 +84,17 @@ export function PromoBanners() {
       <ul className={`grid gap-3 sm:gap-4 ${banners.length > 1 ? "sm:grid-cols-2" : ""} ${banners.length > 2 ? "lg:grid-cols-3" : ""}`}>
         {banners.map((banner, index) => {
           const image = (
-            <img
-              src={resolveMediaUrl(banner.image) ?? banner.image}
-              alt={localText(banner.alt, lang)}
-              width={800}
-              height={350}
-              loading="lazy"
-              className="aspect-[16/7] w-full rounded-2xl object-cover"
-            />
+            <div className="aspect-[16/7] overflow-hidden rounded-2xl bg-slate-100">
+              <SafeImage
+                src={resolveMediaUrl(banner.image) ?? banner.image}
+                alt={localText(banner.alt, lang)}
+                width={800}
+                height={350}
+                loading="lazy"
+                iconClassName="size-12"
+                className="size-full object-cover"
+              />
+            </div>
           );
           return (
             <li key={index}>
@@ -115,6 +119,7 @@ const SLIDE_MS = 6000;
 export function HeroSlider() {
   const { slides } = useStoreSettings().home.sections;
   const { lang, s } = useStoreText();
+  const locale = lang === "bn" ? "bn-BD" : "en-US";
   const [active, setActive] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
   const count = slides.length;
@@ -149,25 +154,27 @@ export function HeroSlider() {
                 key={index}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={fill(s.shell.heroSlide, { number: String(index + 1) })}
+                aria-label={fill(s.shell.heroSlide, { number: (index + 1).toLocaleString(locale) })}
                 aria-hidden={!shown}
                 className={`absolute inset-0 transition-opacity duration-500 ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`}
               >
-                <img
+                <SafeImage
                   src={resolveMediaUrl(slide.image) ?? slide.image}
                   alt={localText(slide.alt, lang)}
                   width={1280}
                   height={560}
                   fetchPriority={index === 0 ? "high" : "auto"}
                   loading={index === 0 ? "eager" : "lazy"}
+                  tileClassName="bg-emerald-900 text-emerald-700"
+                  iconClassName="size-16"
                   className="size-full object-cover"
                 />
                 {title || subtitle || badge || cta ? (
-                  <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/65 via-black/25 to-transparent px-5 pb-10 pt-5 sm:items-center sm:bg-gradient-to-r sm:from-black/60 sm:via-black/20 sm:px-20 sm:py-10 lg:px-24">
+                  <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/80 via-black/45 to-black/10 px-5 pb-10 pt-5 sm:items-center sm:bg-gradient-to-r sm:from-black/70 sm:via-black/35 sm:px-20 sm:py-10 lg:px-24">
                     <div className="max-w-xl space-y-3 text-white">
                       {badge ? <span className="inline-block rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-800">{badge}</span> : null}
-                      {title ? <h2 className="text-2xl font-bold leading-snug sm:text-4xl">{title}</h2> : null}
-                      {subtitle ? <p className="text-sm text-white/90 sm:text-base">{subtitle}</p> : null}
+                      {title ? <h2 className="text-2xl font-bold leading-[1.35] sm:text-4xl">{title}</h2> : null}
+                      {subtitle ? <p className="text-sm leading-relaxed text-white sm:text-base">{subtitle}</p> : null}
                       {cta && slide.ctaHref ? (
                         <NavLink
                           href={slide.ctaHref}
@@ -208,7 +215,7 @@ export function HeroSlider() {
                 <button
                   key={index}
                   type="button"
-                  aria-label={fill(s.shell.heroSlide, { number: String(index + 1) })}
+                  aria-label={fill(s.shell.heroSlide, { number: (index + 1).toLocaleString(locale) })}
                   aria-current={index === active}
                   onClick={() => setActive(index)}
                   className="grid size-6 place-items-center"

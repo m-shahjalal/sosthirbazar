@@ -18,5 +18,20 @@
   "verification": "যাচাই",
   "create": "অর্ডার তৈরি করুন",
   "awaiting": "যাচাইয়ের অপেক্ষায়",
-  "notAwaiting": "যাচাইয়ের কিছু নেই"
+  "notAwaiting": "যাচাইয়ের কিছু নেই",
+  "action": {
+    "pending": "নতুন হিসেবে রাখুন",
+    "confirmed": "নিশ্চিত করুন",
+    "processing": "প্যাকিং শুরু করুন",
+    "out_for_delivery": "ডেলিভারিতে পাঠান",
+    "delivered": "ডেলিভারি সম্পন্ন করুন",
+    "cancelled": "বাতিল করুন",
+    "refunded": "রিফান্ড করুন"
+  },
+  "verifyPaid": "পেমেন্ট পেয়েছি",
+  "verifiedPaid": "অর্ডার {number}-এর পেমেন্ট যাচাই হয়েছে",
+  "trxLine": "TrxID {trx} · প্রেরক {sender}",
+  "viewNeedsAction": "নতুন অর্ডার",
+  "viewAll": "সব অর্ডার",
+  "viewsLabel": "অর্ডারের ধরন"
 }

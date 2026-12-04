@@ -39,5 +39,7 @@
   "needZone": "ডেলিভারি জোন বেছে নিন",
   "needAddress": "ডেলিভারির ঠিকানা লিখুন",
   "needMethodFields": "প্রেরকের নম্বর ও TrxID লিখুন",
-  "invalidPhone": "সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮৯"
+  "invalidPhone": "সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮৯",
+  "zonePlaceholder": "জোন বেছে নিন",
+  "recentCustomers": "সাম্প্রতিক গ্রাহক"
 }

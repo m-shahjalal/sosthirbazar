@@ -11,6 +11,10 @@ export const TIKTOK_EVENT: Record<Exclude<TrackingEvent, "PageView">, string> = 
   AddToCart: "AddToCart",
   InitiateCheckout: "InitiateCheckout",
   Purchase: "CompletePayment",
+  Search: "Search",
+  AddPaymentInfo: "AddPaymentInfo",
+  AddToWishlist: "AddToWishlist",
+  CompleteRegistration: "CompleteRegistration",
 }
 
 export function tiktokActive(tracking: TrackingConfig, accessToken: string | undefined, event: TrackingEvent): boolean {

@@ -70,7 +70,6 @@ function Field({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border, a legend and "disabled" cascading to every nested control; Field only groups a label with its control.
     <div
       role="group"
       data-slot="field"

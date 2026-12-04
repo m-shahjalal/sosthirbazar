@@ -15,7 +15,7 @@
   // Vars: BETTER_AUTH_URL is the public URL of this API (https in production, which turns on Secure cookies).
   //   Optional AUTH_COOKIE_DOMAIN (e.g. ".example.com") when admin and API are sibling subdomains.
   //   CORS_ORIGIN also feeds Better Auth trustedOrigins.
-  // Owner account: `pnpm --filter @sosthirbazar/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
+  // Owner account: `pnpm --filter @bagdad/api auth:create-owner -- --email you@x.com --name "You" [--role staff] [--remote]`
   "vars": {
     "ENVIRONMENT": "development",
     "CORS_ORIGIN": "http://localhost:3000,http://localhost:3001",
@@ -24,10 +24,9 @@
     "IMAGE_RESIZING": "off"
   },
   //   Storefront (006): CF_ZONE_IDS (comma separated zone ids) and secret CF_PURGE_TOKEN (Cache Purge permission) let an admin
-  //                      write purge the edge cache by tag; without them the response TTL applies. PREVIEW_SECRET (secret, 32+ chars)
-  //                      signs homepage preview links. IMAGE_RESIZING=on once Cloudflare Image Resizing is enabled on the zone.
-  //                      STOREFRONT_ORIGIN is the public storefront URL. Staging and production: `wrangler secret put CF_PURGE_TOKEN` /
-  //                      `PREVIEW_SECRET`, and set CF_ZONE_IDS as a var.
+  //                      write purge the edge cache by tag; without them the response TTL applies.
+  //                      IMAGE_RESIZING=on once Cloudflare Image Resizing is enabled on the zone.
+  //                      STOREFRONT_ORIGIN is the public storefront URL. Staging and production: `wrangler secret put CF_PURGE_TOKEN`, and set CF_ZONE_IDS as a var.
   //   ENVIRONMENT        development (default) | staging | production. The last two validate the secrets and origins on
   //                      the first request and answer 500 CONFIG_INVALID naming the variable (src/config/env.ts).
   //   CUSTOMER_LOGIN     off | (unset). Staging and production ship with "off" until an SMS provider is chosen: set SMS_PROVIDER=webhook

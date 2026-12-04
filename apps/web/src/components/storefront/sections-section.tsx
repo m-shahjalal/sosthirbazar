@@ -9,6 +9,7 @@ import { Textarea } from "@bagdad/ui/elements/textarea"
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
+import { changed, useConfirmClose } from "../unsaved-guard"
 import { api, mediaUrl } from "../../lib/api"
 import { ImageUpload, SectionCard, useSaver } from "./shared"
 
@@ -138,8 +139,9 @@ function UspDialog({ sections, onClose, onSaved, cancel }: { sections: HomeSecti
   const { busy, save } = useSectionSave(sections, onSaved, onClose)
   const update = (index: number, patch: Partial<HomeSections["usp"]["items"][number]>) => setItems((current) => current.map((item, at) => (at === index ? { ...item, ...patch } : item)))
   const incomplete = items.some((item) => item.title.bn.trim() === "")
+  const close = useConfirmClose(() => changed({ enabled, items }, { enabled: sections.usp.enabled, items: sections.usp.items }), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{u("dialogTitle")}</DialogTitle>
@@ -185,7 +187,7 @@ function UspDialog({ sections, onClose, onSaved, cancel }: { sections: HomeSecti
           ) : null}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {cancel}
           </Button>
           <Button type="button" disabled={busy || incomplete} onClick={() => void save({ usp: { enabled, items } })}>
@@ -233,8 +235,9 @@ function BannersDialog({ sections, onClose, onSaved, cancel }: { sections: HomeS
   const { busy, save } = useSectionSave(sections, onSaved, onClose)
   const update = (index: number, patch: Partial<HomeSections["banners"][number]>) => setItems((current) => current.map((item, at) => (at === index ? { ...item, ...patch } : item)))
   const linkBad = items.some((item) => !validLink(item.href.trim()))
+  const close = useConfirmClose(() => changed(items, sections.banners), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{b("dialogTitle")}</DialogTitle>
@@ -261,7 +264,7 @@ function BannersDialog({ sections, onClose, onSaved, cancel }: { sections: HomeS
           {items.length < BANNERS_MAX ? <ImageUpload label={b("add")} value="" aspect="h-20" onChange={(image) => setItems((current) => [...current, { image, alt: emptyBi, href: "" }])} /> : null}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {cancel}
           </Button>
           <Button type="button" disabled={busy || linkBad} onClick={() => void save({ banners: items.map((item) => ({ ...item, href: item.href.trim() })) })}>
@@ -309,8 +312,9 @@ function SlidesDialog({ sections, onClose, onSaved, cancel }: { sections: HomeSe
   const { busy, save } = useSectionSave(sections, onSaved, onClose)
   const update = (index: number, patch: Partial<HomeSections["slides"][number]>) => setItems((current) => current.map((item, at) => (at === index ? { ...item, ...patch } : item)))
   const linkBad = items.some((item) => !validLink(item.ctaHref.trim()))
+  const close = useConfirmClose(() => changed(items, sections.slides), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{h("dialogTitle")}</DialogTitle>
@@ -348,7 +352,7 @@ function SlidesDialog({ sections, onClose, onSaved, cancel }: { sections: HomeSe
           ) : null}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {cancel}
           </Button>
           <Button type="button" disabled={busy || linkBad} onClick={() => void save({ slides: items.map((item) => ({ ...item, ctaHref: item.ctaHref.trim() })) })}>

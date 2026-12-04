@@ -73,7 +73,7 @@ function CustomersPage() {
         cell: ({ row }) => (
           <Link to="/customers/$customerId" params={{ customerId: row.original.id }} aria-label={t("open", { name: row.original.name })} className="flex min-w-0 flex-col hover:underline">
             <span className="truncate font-medium">{row.original.name}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">{row.original.phone}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{format.phone(row.original.phone)}</span>
           </Link>
         ),
       },

@@ -94,7 +94,6 @@ export function DataTableToolbar<TRow extends RowData, S extends string, F exten
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: <search> is not known to every supported browser and test DOM yet.
     <div
       role="search"
       data-slot="data-table-toolbar"

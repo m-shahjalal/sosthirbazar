@@ -7,8 +7,8 @@ import { fill } from "@/lib/text-utils";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [settings, { s }] = await Promise.all([fetchStorefrontSettings(), getServerText()]);
-  return { title: fill(s.pages.aboutTitle, { name: settings.storeName }) };
+  const { s } = await getServerText();
+  return { title: s.pages.aboutUs };
 }
 
 /** The About page: the admin's story, mission and vision (Storefront > Store information). */
@@ -21,7 +21,7 @@ export default async function AboutPage() {
     { title: s.pages.vision, body: info.vision },
   ].filter((block) => block.body);
   return (
-    <main id="main" className="page-container max-w-3xl flex-1 py-10">
+    <div className="page-container max-w-3xl flex-1 py-10">
       <h1 className="text-h1 font-bold text-slate-900">{fill(s.pages.aboutTitle, { name: settings.storeName })}</h1>
       {blocks.length === 0 ? (
         <p className="mt-4 text-slate-600">{s.pages.aboutEmpty}</p>
@@ -38,6 +38,6 @@ export default async function AboutPage() {
       <Link href="/" className="mt-10 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-700 hover:underline">
         {s.pages.goHome}
       </Link>
-    </main>
+    </div>
   );
 }

@@ -25,12 +25,21 @@ Create environments `staging` and `production` (only `dev` exists). Add required
 
 `npx wrangler secret put <NAME> --env <dev|staging|production>` from `apps/api`:
 - `BETTER_AUTH_SECRET` (required, 32+ random chars)
-- `PREVIEW_SECRET` (32+ chars, homepage preview links)
 - `META_ACCESS_TOKEN` (Meta Conversions API)
 - `TIKTOK_ACCESS_TOKEN` (optional)
 - `GA4_API_SECRET` (optional)
 - `CF_PURGE_TOKEN` (optional, Cache Purge permission; also set var `CF_ZONE_IDS`)
 - `SMS_WEBHOOK_URL`, `SMS_WEBHOOK_TOKEN` (only when `CUSTOMER_LOGIN` is enabled with `SMS_PROVIDER=webhook`)
+
+### Meta Pixel and Conversions API
+
+- Pixel ID, "Meta Pixel on", Test event code and the per-event switches are saved in the admin (Settings > Tracking).
+- The access token is **only** the Worker secret `META_ACCESS_TOKEN` (never stored in the database, never returned by the API; the admin shows it masked, last 4 characters). To rotate: `wrangler secret put META_ACCESS_TOKEN --env <env>`.
+- Graph API version is the `META_GRAPH_VERSION` constant in `apps/api/src/modules/storefront/events/tracking/meta.ts` (v26.0). Bump it when Meta ships a newer one.
+- Every event carries one `event_id` shared by the browser pixel (`eventID`) and the server (CAPI). Purchase uses the order number and is sent by the order API itself (`waitUntil`, 3 attempts with back-off on network/429/5xx, no retry on 4xx; failures are logged with the request id).
+- Local development (`ENVIRONMENT` unset or `development`) without a token does not call Meta: the exact Graph request is logged as `[meta-capi:dev-mock]` in the API output and the admin test event answers "not sent". Put a real `META_ACCESS_TOKEN` in `apps/api/.dev.vars` (and a Test event code) to send to Events Manager Test events.
+- Consent: one switch, "Ask for consent first" (Settings > Tracking). Off means pixel and CAPI always run.
+- Staff and test orders: open the storefront once with `?notrack=1` to stop all tracking in that browser (`?notrack=0` turns it back on). Crawlers (user agent) are never tracked.
 
 Non-secret vars live in `apps/api/wrangler.jsonc`. `CUSTOMER_LOGIN=off` until an SMS provider is chosen.
 

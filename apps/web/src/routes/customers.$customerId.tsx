@@ -129,7 +129,7 @@ function CustomerPage() {
               <Badge variant={blocked ? "destructive" : "secondary"}>{t(customer.status)}</Badge>
             </span>
           }
-          description={customer.phone}
+          description={format.phone(customer.phone)}
           actions={
             canWrite ? (
               <>
@@ -155,7 +155,7 @@ function CustomerPage() {
               <dl className="grid gap-3 text-sm">
                 <Row label={t("phone")}>
                   <a href={`tel:${customer.phone}`} className="hover:underline">
-                    {customer.phone}
+                    {format.phone(customer.phone)}
                   </a>
                 </Row>
                 {customer.email ? <Row label={t("email")}>{customer.email}</Row> : null}
@@ -182,7 +182,7 @@ function CustomerPage() {
                         <span className="font-medium">{address.zoneName}</span>
                         {address.isDefault ? <Badge variant="outline">{t("defaultAddress")}</Badge> : null}
                       </div>
-                      <p className="text-muted-foreground">{[address.addressLine1, address.addressLine2, address.city].filter(Boolean).join(", ")}</p>
+                      <p className="text-muted-foreground">{[address.addressLine1, address.addressLine2, format.city(address.city)].filter(Boolean).join(", ")}</p>
                     </li>
                   ))}
                 </ul>

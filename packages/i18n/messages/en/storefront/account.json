@@ -39,5 +39,9 @@
     "delivered": "Delivered",
     "cancelled": "Cancelled",
     "refunded": "Refunded"
-  }
+  },
+  "reorder": "Order again",
+  "reorderBusy": "Adding to cart...",
+  "reorderNone": "None of this order's items are available right now.",
+  "reorderFailed": "Could not order again. Please try again."
 }

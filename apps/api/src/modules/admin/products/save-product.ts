@@ -262,6 +262,7 @@ export function storefrontUpdate(db: Db, productId: string, sf: z.infer<typeof s
       isFeatured: sf.isFeatured,
       seoTitle: sf.seoTitle,
       seoDescription: sf.seoDescription,
+      seoKeywords: sf.seoKeywords,
       ogTitle: sf.ogTitle,
       ogDescription: sf.ogDescription,
       ogImage: sf.ogImage,

@@ -6,11 +6,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { IconArrowLeft, IconDeviceMobile, IconLock } from "@tabler/icons-react";
 import { accountApi, AccountError, loginErrorText } from "@/lib/account-api";
 import { useAccount } from "@/lib/account-context";
+import { normalizeBdMobile, phoneProblem } from "@/lib/phone";
+import { identifyVisitor, track } from "@/lib/tracking";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
+import { localDigits } from "@/lib/text-utils";
 
 const bengaliDigits = "০১২৩৪৫৬৭৮৯";
 const toAscii = (value: string) => value.replace(/[০-৯]/g, (digit) => String(bengaliDigits.indexOf(digit)));
+const RESEND_SECONDS_FALLBACK = 60;
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-base focus-visible:border-emerald-600";
@@ -50,13 +54,26 @@ export function LoginClient() {
     if (step === "code") codeRef.current?.focus();
   }, [step]);
 
+  const phoneRef = React.useRef<HTMLInputElement>(null);
+  const checkPhone = () => {
+    const problem = phoneProblem(phone);
+    const message = problem === "required" ? t.errors.phoneRequired : problem === "invalid" ? t.errors.invalidPhone : null;
+    setError(message);
+    return message === null;
+  };
+
   const send = async (event?: React.FormEvent) => {
     event?.preventDefault();
     if (busy) return;
+    // A resend comes from the code step, where the phone was already accepted.
+    if (step === "phone" && !checkPhone()) {
+      phoneRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const result = await accountApi.sendCode(phone, lang);
+      const result = await accountApi.sendCode(normalizeBdMobile(phone) ?? phone, lang);
       setStep("code");
       setCode("");
       setWait(result.resendInSeconds);
@@ -65,7 +82,7 @@ export function LoginClient() {
       // A code is already on its way (cooldown): go on to the code step.
       if (e instanceof AccountError && e.code === "OTP_COOLDOWN") {
         setStep("code");
-        setWait(e.retryAfter ?? 60);
+        setWait(e.retryAfter ?? RESEND_SECONDS_FALLBACK);
       }
     } finally {
       setBusy(false);
@@ -85,6 +102,17 @@ export function LoginClient() {
     try {
       const me = await accountApi.verify(phone, digits);
       setCustomer(me);
+      identifyVisitor({ phone: me.phone, ...(me.email ? { email: me.email } : {}), name: me.name });
+      // A registration is the first sign-in of this customer in this browser, not every later one.
+      const registeredKey = `bg_registered_${me.id}`;
+      try {
+        if (!window.localStorage.getItem(registeredKey)) {
+          window.localStorage.setItem(registeredKey, "1");
+          track("CompleteRegistration");
+        }
+      } catch {
+        // storage blocked: no registration event rather than one on every sign-in
+      }
       router.replace(next);
     } catch (e) {
       setError(loginErrorText(e, t, lang));
@@ -94,7 +122,7 @@ export function LoginClient() {
 
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      <main className="mx-auto max-w-md px-4 py-8 sm:py-14">
+      <div className="mx-auto max-w-md px-4 py-8 sm:py-14">
         <Link href="/" className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700">
           <IconArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
           {t.backToShop}
@@ -123,14 +151,26 @@ export function LoginClient() {
                   id="login-phone"
                   type="tel"
                   inputMode="tel"
-                  autoComplete="tel-national"
+                  autoComplete="tel"
+                  ref={phoneRef}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  onBlur={() => {
+                    if (phone.trim()) checkPhone();
+                  }}
                   placeholder={t.phonePlaceholder}
                   aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "login-error" : undefined}
+                  aria-describedby={error ? "login-error" : "login-phone-hint"}
                   className={inputClass}
                 />
+                {error ? null : (
+                  <p id="login-phone-hint" className="mt-1.5 text-xs text-slate-600">
+                    {s.checkout.phoneHint}
+                  </p>
+                )}
               </div>
               {error ? (
                 <p id="login-error" role="alert" className="rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-sm font-medium text-danger-700">
@@ -139,7 +179,7 @@ export function LoginClient() {
               ) : null}
               <button
                 type="submit"
-                disabled={busy || phone.trim().length < 5}
+                disabled={busy}
                 className="w-full rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? t.sending : t.sendCode}
@@ -154,7 +194,7 @@ export function LoginClient() {
                 </span>
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">{t.codeTitle}</h1>
-                  <p className="text-sm text-slate-500">{fill(t.codeSent, { phone })}</p>
+                  <p className="text-sm text-slate-600">{fill(t.codeSent, { phone: localDigits(normalizeBdMobile(phone) ?? toAscii(phone), lang) })}</p>
                 </div>
               </div>
               <div>
@@ -211,7 +251,7 @@ export function LoginClient() {
             </form>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

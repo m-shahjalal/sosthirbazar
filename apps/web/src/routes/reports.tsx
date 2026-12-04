@@ -259,7 +259,7 @@ function ProfitSection() {
               <StatCard label={t("profitRevenue")} value={format.money(data.totals.revenue)} icon={WalletIcon} />
               <StatCard label={t("cost")} value={format.money(data.totals.cost)} icon={ReceiptIcon} />
               <StatCard label={t("profit")} value={format.money(data.totals.profit)} icon={BarChart3Icon} />
-              <StatCard label={t("margin")} value={format.percent(data.totals.marginPercent)} note={t("orders") + ": " + format.number(data.totals.orders)} icon={ClipboardListIcon} />
+              <StatCard label={t("margin")} value={format.percent(data.totals.marginPercent)} note={`${t("orders")}: ${format.number(data.totals.orders)}`} icon={ClipboardListIcon} />
             </PageGrid>
             {data.totals.unknownCostOrders > 0 ? <p className="text-sm text-muted-foreground">{t("unknownCost", { count: data.totals.unknownCostOrders })}</p> : null}
             {data.rows.length === 0 ? (

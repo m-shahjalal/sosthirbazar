@@ -39,5 +39,7 @@
   "needZone": "Choose a delivery zone",
   "needAddress": "Enter the delivery address",
   "needMethodFields": "Enter the sender number and TrxID",
-  "invalidPhone": "Enter a valid mobile number, like 01712345678"
+  "invalidPhone": "Enter a valid mobile number, like 01712345678",
+  "zonePlaceholder": "Choose a zone",
+  "recentCustomers": "Recent customers"
 }

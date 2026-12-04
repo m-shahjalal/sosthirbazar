@@ -2,7 +2,7 @@ import { z } from "@hono/zod-openapi"
 import { eq, type SQL } from "drizzle-orm"
 
 import type { Db } from "../../../database/client"
-import { orderItems, orders } from "../../../database/schema"
+import { orderItems, orders, variants } from "../../../database/schema"
 import { sql } from "drizzle-orm"
 import { CURRENCY, fromPaisa } from "../../../lib/money"
 import { listPayments, orderMoney } from "../../admin/payments/ledger"
@@ -30,6 +30,8 @@ export const storefrontOrderSchema = z.object({
   items: z.array(
     z.object({
       id: z.string(),
+      variantId: z.string(),
+      productId: z.string(),
       productName: z.string(),
       variantTitle: z.string().nullable(),
       unitLabel: z.string(),
@@ -66,6 +68,8 @@ export async function readStorefrontOrder(db: Db, where: SQL | undefined): Promi
   const items = await db
     .select({
       id: orderItems.id,
+      variantId: orderItems.variantId,
+      productId: variants.productId,
       productName: orderItems.productName,
       variantTitle: orderItems.variantTitle,
       unitLabel: orderItems.unitLabel,
@@ -73,6 +77,7 @@ export async function readStorefrontOrder(db: Db, where: SQL | undefined): Promi
       unitPrice: orderItems.unitPrice,
     })
     .from(orderItems)
+    .innerJoin(variants, eq(variants.id, orderItems.variantId))
     .where(eq(orderItems.orderId, order.id))
 
   // The charge the order is paid with (paid, else pending, else the first): its name and number are the ones shown at order time.

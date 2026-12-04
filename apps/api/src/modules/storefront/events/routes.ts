@@ -19,6 +19,7 @@ export const eventsRoutes = router
         event: c.req.valid("json"),
         clientIp: realClientIp(headers),
         userAgent: headers.get("user-agent") ?? undefined,
+        requestId: c.get("requestId"),
       })
       if (forward) {
         try {

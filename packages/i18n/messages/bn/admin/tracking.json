@@ -23,7 +23,11 @@
     "trackViewContent": "পণ্যের পেজ খোলা হলে",
     "trackAddToCart": "কার্টে পণ্য যোগ হলে",
     "trackInitiateCheckout": "চেকআউট পেজ খোলা হলে",
-    "trackPurchase": "অর্ডার সম্পন্ন হলে"
+    "trackPurchase": "অর্ডার সম্পন্ন হলে",
+    "trackSearch": "কেউ পণ্য খোঁজে",
+    "trackAddPaymentInfo": "চেকআউটে পেমেন্ট পদ্ধতি নিশ্চিত হয়",
+    "trackAddToWishlist": "পণ্য উইশলিস্টে রাখা হয়",
+    "trackCompleteRegistration": "কোনো গ্রাহক প্রথমবার সাইন ইন করেন"
   },
   "gaTitle": "গুগল অ্যানালিটিক্স, ট্যাগ ম্যানেজার ও টিকটক",
   "thirdPartyDescription": "আইডি দিয়ে Google Analytics 4, Google Tag Manager অথবা TikTok Pixel সংযুক্ত করুন।",
@@ -60,5 +64,8 @@
   "providerNeedsId": "ID দিন",
   "providerNeedsSecret": "সিক্রেট সেট করা নেই",
   "providerServerNote": "সার্ভার ইভেন্টের জন্য API Worker-এ সিক্রেট সেট করতে হয়: {names}। আপনার ডেভেলপারকে সেট করতে বলুন।",
-  "providerGa4ServerNote": "GA4 সার্ভার থেকে অর্ডার পায়, তাই ব্রাউজার ব্লক থাকলেও গোনা হয়।"
+  "providerGa4ServerNote": "GA4 সার্ভার থেকে অর্ডার পায়, তাই ব্রাউজার ব্লক থাকলেও গোনা হয়।",
+  "devMockNote": "ডেভেলপমেন্ট: কোনো টোকেন সেট নেই, তাই API Meta-কে পাঠানোর বদলে কনসোলে লগ করে।",
+  "testGraph": "Graph API {version}: {received}টি ইভেন্ট গৃহীত হয়েছে।",
+  "testGraphMocked": "Meta-তে পাঠানো হয়নি (টোকেন ছাড়া ডেভেলপমেন্ট)। Graph API {version} কলটি API লগ করেছে।"
 }

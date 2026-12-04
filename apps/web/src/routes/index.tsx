@@ -18,7 +18,7 @@ import {
   PercentIcon,
   TruckIcon,
 } from "lucide-react"
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import { CategoryStockChart } from "../components/category-stock-chart"
 import { LoadError, OrderStatusBadge, RefreshButton, StatCard } from "../components/shared"
@@ -139,13 +139,6 @@ function Dashboard() {
       stats={
         <>
           <StatCard
-            label={t("revenue")}
-            value={format.money(kpis.totalRevenue)}
-            note={t("revenueToday", { amount: format.money(kpis.todayRevenue) })}
-            icon={BarChart3Icon}
-            href="/reports"
-          />
-          <StatCard
             label={t("orders")}
             value={format.number(kpis.totalOrders)}
             note={t("ordersPending", { count: kpis.pendingOrders })}
@@ -161,6 +154,13 @@ function Dashboard() {
             href="/products"
           />
           <StatCard
+            label={t("revenue")}
+            value={format.money(kpis.totalRevenue)}
+            note={t("revenueToday", { amount: format.money(kpis.todayRevenue) })}
+            icon={BarChart3Icon}
+            href="/reports"
+          />
+          <StatCard
             label={t("discounts")}
             value={format.number(kpis.activeDiscounts)}
             note={t("published", { count: kpis.publishedStorefrontCount })}
@@ -168,6 +168,66 @@ function Dashboard() {
             href="/discounts"
           />
         </>
+      }
+      actions={
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("awaitingTitle")}</CardTitle>
+            <CardDescription>
+              {t("awaitingDescription")}
+              {awaiting.total > 0 ? ` ${t("awaitingCount", { count: awaiting.total })}` : ""}
+            </CardDescription>
+            {awaiting.total > 0 ? (
+              <CardAction>
+                <Link to="/orders" search={{ filters: { awaitingPayment: ["1"] } }} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                  {t("awaitingViewAll")}
+                  <ArrowRightIcon aria-hidden="true" className="cn-rtl-flip" />
+                </Link>
+              </CardAction>
+            ) : null}
+          </CardHeader>
+          <CardContent>
+            {awaiting.orders.length > 0 ? (
+              <ul className="grid gap-2">
+                {awaiting.orders.map((order) => {
+                  const payment = order.awaitingPayment
+                  return (
+                    <li key={order.id}>
+                      <Link
+                        to="/orders/$orderId"
+                        params={{ orderId: order.id }}
+                        aria-label={t("awaitingOpen", { number: order.orderNumber })}
+                        className="grid items-center gap-x-4 gap-y-1 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-muted sm:grid-cols-[11rem_1fr_auto_auto]"
+                      >
+                        <span className="font-medium tabular-nums">{order.orderNumber}</span>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate">{order.customerName}</span>
+                          {payment ? (
+                            <span className="truncate text-xs text-muted-foreground">
+                              {(lang === "bn" ? payment.methodNameBn : payment.methodNameEn) ?? ""} · <span className="font-mono">{payment.transactionId}</span>
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="font-medium tabular-nums">{format.money(payment?.amount ?? order.totalAmount)}</span>
+                        <span className="text-xs text-muted-foreground tabular-nums">{payment ? age(payment.createdAt) : ""}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <HourglassIcon aria-hidden="true" />
+                  </EmptyMedia>
+                  <EmptyTitle>{t("awaitingEmpty")}</EmptyTitle>
+                  <EmptyDescription>{t("awaitingEmptyDescription")}</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            )}
+          </CardContent>
+        </Card>
       }
       chart={
         <Card className="h-full">
@@ -248,64 +308,6 @@ function Dashboard() {
       }
       recent={
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>{t("awaitingTitle")}</CardTitle>
-              <CardDescription>
-                {t("awaitingDescription")}
-                {awaiting.total > 0 ? ` ${t("awaitingCount", { count: awaiting.total })}` : ""}
-              </CardDescription>
-              {awaiting.total > 0 ? (
-                <CardAction>
-                  <Link to="/orders" search={{ filters: { awaitingPayment: ["1"] } }} className={buttonVariants({ variant: "ghost", size: "sm" })}>
-                    {t("awaitingViewAll")}
-                    <ArrowRightIcon aria-hidden="true" className="cn-rtl-flip" />
-                  </Link>
-                </CardAction>
-              ) : null}
-            </CardHeader>
-            <CardContent>
-              {awaiting.orders.length > 0 ? (
-                <ul className="grid gap-2">
-                  {awaiting.orders.map((order) => {
-                    const payment = order.awaitingPayment
-                    return (
-                      <li key={order.id}>
-                        <Link
-                          to="/orders/$orderId"
-                          params={{ orderId: order.id }}
-                          aria-label={t("awaitingOpen", { number: order.orderNumber })}
-                          className="grid items-center gap-x-4 gap-y-1 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-muted sm:grid-cols-[11rem_1fr_auto_auto]"
-                        >
-                          <span className="font-medium tabular-nums">{order.orderNumber}</span>
-                          <span className="flex min-w-0 flex-col">
-                            <span className="truncate">{order.customerName}</span>
-                            {payment ? (
-                              <span className="truncate text-xs text-muted-foreground">
-                                {(lang === "bn" ? payment.methodNameBn : payment.methodNameEn) ?? ""} · <span className="font-mono">{payment.transactionId}</span>
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="font-medium tabular-nums">{format.money(payment?.amount ?? order.totalAmount)}</span>
-                          <span className="text-xs text-muted-foreground tabular-nums">{payment ? age(payment.createdAt) : ""}</span>
-                        </Link>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <Empty className="border">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <HourglassIcon aria-hidden="true" />
-                    </EmptyMedia>
-                    <EmptyTitle>{t("awaitingEmpty")}</EmptyTitle>
-                    <EmptyDescription>{t("awaitingEmptyDescription")}</EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              )}
-            </CardContent>
-          </Card>
           <Card>
             <CardHeader>
               <CardTitle>{t("statusTitle")}</CardTitle>
@@ -365,5 +367,10 @@ function Dashboard() {
 }
 
 function ChartEmpty({ text }: { text: string }) {
-  return <p className="flex h-64 items-center justify-center text-sm text-muted-foreground">{text}</p>
+  return (
+    <div className="flex h-32 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+      <BarChart3Icon className="size-6" aria-hidden="true" />
+      <p>{text}</p>
+    </div>
+  )
 }

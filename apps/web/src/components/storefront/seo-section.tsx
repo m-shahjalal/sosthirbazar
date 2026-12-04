@@ -6,6 +6,7 @@ import { Label } from "@bagdad/ui/elements/label"
 import { Textarea } from "@bagdad/ui/elements/textarea"
 import { useState } from "react"
 
+import { changed, useConfirmClose } from "../unsaved-guard"
 import { api, mediaUrl } from "../../lib/api"
 import { useFormat } from "../../lib/format"
 import { ImageUpload, SectionCard, useSaver } from "./shared"
@@ -74,8 +75,9 @@ function SeoDialog({ seo, storeName, onClose, onSaved }: { seo: Seo; storeName: 
       onClose()
     }
   }
+  const close = useConfirmClose(() => changed(form, seo), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{s("dialogTitle")}</DialogTitle>
@@ -117,7 +119,7 @@ function SeoDialog({ seo, storeName, onClose, onSaved }: { seo: Seo; storeName: 
           </div>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {t("cancel")}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void save()}>

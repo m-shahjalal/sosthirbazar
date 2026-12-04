@@ -20,6 +20,7 @@ import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { type ComponentType, useState } from "react"
 import { z } from "zod"
 
+import { useGuardedClose } from "./unsaved-guard"
 import { api } from "../lib/api"
 import { useApiErrorText } from "../lib/api-error"
 import { useLang } from "../lib/format"
@@ -274,8 +275,9 @@ function EntryDialog({ path, entry, texts, onClose }: { path: "options" | "attri
       }
     },
   })
+  const close = useGuardedClose(form, onClose)
   return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open onOpenChange={(open) => (open ? null : void close())}>
       <DialogContent className="sm:max-w-lg">
         <form.AppForm>
           <form.Root>
@@ -293,7 +295,7 @@ function EntryDialog({ path, entry, texts, onClose }: { path: "options" | "attri
               </form.AppField>
             ) : null}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => void close()}>
                 {common("cancel")}
               </Button>
               <form.SubmitButton>{entry ? common("save") : common("create")}</form.SubmitButton>
@@ -330,8 +332,9 @@ function ValueDialog({ path, entry, value, onClose }: { path: "options" | "attri
       }
     },
   })
+  const close = useGuardedClose(form, onClose)
   return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open onOpenChange={(open) => (open ? null : void close())}>
       <DialogContent className="sm:max-w-md">
         <form.AppForm>
           <form.Root>
@@ -344,7 +347,7 @@ function ValueDialog({ path, entry, value, onClose }: { path: "options" | "attri
               <form.AppField name="labelEn">{(field) => <field.TextField label={t("valueEn")} />}</form.AppField>
             </FieldRow>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => void close()}>
                 {common("cancel")}
               </Button>
               <form.SubmitButton>{value ? common("save") : common("add")}</form.SubmitButton>

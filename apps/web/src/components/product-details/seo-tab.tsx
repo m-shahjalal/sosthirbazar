@@ -39,7 +39,7 @@ export function SeoTab({ product, canEdit }: { product: ProductDetail; canEdit: 
           </dl>
           {canEdit ? (
             <div>
-              <Link to="/products/$productId/edit" params={{ productId: product.id }} className={buttonVariants({ variant: "outline" })}>
+              <Link to="/products/$productId/edit" params={{ productId: product.id }} hash="seo" className={buttonVariants({ variant: "outline" })}>
                 <PencilIcon aria-hidden="true" />
                 {t("editSeo")}
               </Link>

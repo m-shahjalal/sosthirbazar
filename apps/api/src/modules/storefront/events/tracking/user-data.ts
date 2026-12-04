@@ -23,12 +23,14 @@ export function nameParts(name: string | undefined | null): { first: string | nu
 export interface RawIdentity {
   phone?: string | undefined
   name?: string | undefined
+  email?: string | undefined
   /** A stable id of the person: the customer id, or the phone number when there is none. */
   externalId?: string | undefined
 }
 
 export interface HashedIdentity {
   phone?: string
+  email?: string
   firstName?: string
   lastName?: string
   externalId?: string
@@ -38,6 +40,8 @@ export async function hashIdentity(raw: RawIdentity): Promise<HashedIdentity> {
   const out: HashedIdentity = {}
   const phone = phoneForHashing(raw.phone)
   if (phone) out.phone = await sha256Hex(phone)
+  const email = raw.email?.trim().toLowerCase()
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) out.email = await sha256Hex(email)
   const { first, last } = nameParts(raw.name)
   if (first) out.firstName = await sha256Hex(first)
   if (last) out.lastName = await sha256Hex(last)

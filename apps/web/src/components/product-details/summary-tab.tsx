@@ -39,7 +39,7 @@ export function SummaryTab({ product, summary, libraries }: { product: ProductDe
     <div className="flex flex-col gap-6">
       {summary ? (
         <>
-          <section aria-label={t("kpiLabel", { days: summary.days })} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <section aria-label={t("kpiLabel", { days: format.number(summary.days) })} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <StatCard label={t("unitsSold")} value={format.number(summary.sold.units)} note={t("lastDays", { days: format.number(summary.days) })} icon={ShoppingBagIcon} />
             <StatCard label={t("revenue")} value={format.money(summary.sold.revenue)} note={t("lastDays", { days: format.number(summary.days) })} icon={BanknoteIcon} />
             <StatCard label={t("orders")} value={format.number(summary.sold.orders)} note={t("lastDays", { days: format.number(summary.days) })} icon={ReceiptIcon} />
@@ -60,13 +60,13 @@ export function SummaryTab({ product, summary, libraries }: { product: ProductDe
           <Card>
             <CardHeader>
               <CardTitle>{t("trendTitle")}</CardTitle>
-              <CardDescription>{t("trendDescription", { days: summary.days })}</CardDescription>
+              <CardDescription>{t("trendDescription", { days: format.number(summary.days) })}</CardDescription>
             </CardHeader>
             <CardContent>
               {summary.sold.units === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">{t("noSales", { days: summary.days })}</p>
+                <p className="py-6 text-center text-sm text-muted-foreground">{t("noSales", { days: format.number(summary.days) })}</p>
               ) : (
-                <Sparkline values={summary.daily.map((day) => day.revenue)} label={t("trendLabel", { days: summary.days })} className="h-24 w-full" />
+                <Sparkline values={summary.daily.map((day) => day.revenue)} label={t("trendLabel", { days: format.number(summary.days) })} className="h-24 w-full" />
               )}
               <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
                 <span>{format.date(summary.daily[0]?.date ?? "")}</span>

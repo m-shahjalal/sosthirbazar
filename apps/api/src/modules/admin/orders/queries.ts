@@ -25,7 +25,7 @@ export async function readOrderPage(db: Db, query: ListOrdersQuery) {
   const itemCount = sql<number>`(select count(*) from order_items oi where oi.order_id = orders.id)`
 
   // The oldest pending manual charge of the order, as one JSON object (null when there is none).
-  const pendingManual = sql<string | null>`(select json_object('methodNameBn', p.method_name_bn, 'methodNameEn', p.method_name_en, 'transactionId', p.transaction_id, 'amount', p.amount, 'createdAt', p.created_at)
+  const pendingManual = sql<string | null>`(select json_object('paymentId', p.id, 'senderNumber', p.sender_number, 'methodNameBn', p.method_name_bn, 'methodNameEn', p.method_name_en, 'transactionId', p.transaction_id, 'amount', p.amount, 'createdAt', p.created_at)
     from payments p where p.order_id = orders.id and p.kind = 'charge' and p.status = 'pending' and p.provider in (select pm.code from payment_methods pm where pm.kind = 'manual')
     order by p.created_at, p.id limit 1)`
 

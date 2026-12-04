@@ -1,7 +1,7 @@
 {
   "back": "Back to the store",
   "delivery": {
-    "metaTitle": "Delivery policy | {name}",
+    "metaTitle": "Delivery policy",
     "metaDescription": "Delivery rules, charges, areas and times at {name}.",
     "title": "Delivery policy",
     "sections": [
@@ -52,7 +52,7 @@
     ]
   },
   "returns": {
-    "metaTitle": "Return policy | {name}",
+    "metaTitle": "Return policy",
     "metaDescription": "How returns and refunds work at {name}.",
     "title": "Return policy",
     "contactLink": "Go to the contact page",
@@ -100,6 +100,153 @@
         "heading": "Contact",
         "paragraphs": [
           "For any problem, visit our contact page or call us directly."
+        ],
+        "items": [],
+        "ordered": false
+      }
+    ]
+  },
+  "privacy": {
+    "metaTitle": "Privacy policy",
+    "metaDescription": "Learn what data {name} collects, how it is used and how it is protected.",
+    "title": "Privacy policy",
+    "contactLink": "Go to the contact page",
+    "sections": [
+      {
+        "heading": "What we collect",
+        "paragraphs": [
+          "{name} collects the following to take and deliver your orders."
+        ],
+        "items": [
+          "Your name and mobile number.",
+          "Your delivery address and area.",
+          "Order details: items, prices, payment method and delivery time.",
+          "With your consent, general browser and device data (through cookies)."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "How we use it",
+        "paragraphs": [],
+        "items": [
+          "To confirm, pack and deliver your order.",
+          "To contact you about an order by phone or SMS.",
+          "To keep payment and order records.",
+          "To improve our service and website."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Cookies and tracking",
+        "paragraphs": [
+          "We use a few essential cookies to run the site, such as the cart and your language choice. Advertising and analytics cookies do not run without your consent. You can change your choice any time from the footer."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Who we share it with",
+        "paragraphs": [
+          "We never sell your data. Only what is needed is shared in these cases."
+        ],
+        "items": [
+          "Our delivery staff or partners, to complete the delivery.",
+          "The payment provider, to verify a payment.",
+          "When the law or a government order requires it."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Security and retention",
+        "paragraphs": [
+          "Your data is kept on secure servers and only authorized staff can see it. It is kept as long as needed for orders and accounting."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Your rights",
+        "paragraphs": [
+          "You can ask to see, correct or delete your data. Data needed for an open order or by law is the exception."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Contact",
+        "paragraphs": [
+          "For any privacy question, visit our contact page or call the hotline."
+        ],
+        "items": [],
+        "ordered": false
+      }
+    ]
+  },
+  "terms": {
+    "metaTitle": "Terms and conditions",
+    "metaDescription": "Read the terms for orders, payment, cancellation and delivery at {name}.",
+    "title": "Terms and conditions",
+    "contactLink": "Go to the contact page",
+    "sections": [
+      {
+        "heading": "General",
+        "paragraphs": [
+          "By placing an order on the {name} website you accept these terms. Changes will be posted on this page."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Orders and products",
+        "paragraphs": [],
+        "items": [
+          "An order is confirmed after our call or message.",
+          "Prices and stock can change at any time. The price at the time of the order applies.",
+          "Some products are sold by approximate weight. This is shown next to the product.",
+          "If an item is out of stock we will tell you and offer a substitute, or drop that part of the order."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Payment",
+        "paragraphs": [],
+        "items": [
+          "Cash on delivery (COD): pay when you receive the goods.",
+          "Mobile banking: send the money to the number shown at checkout and enter the transaction ID.",
+          "The delivery charge is shown at checkout before you confirm."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Cancellation",
+        "paragraphs": [],
+        "items": [
+          "You can cancel by calling the hotline before the order is sent out for delivery.",
+          "Once it is on the way, it may not be possible to cancel.",
+          "If orders are repeatedly refused at the door, we may ask for advance payment on the next one."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Delivery and returns",
+        "paragraphs": [
+          "Delivery rules and the return policy are on their own pages. Please read them before you order."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Limits of liability",
+        "paragraphs": [
+          "We do our best to deliver fresh, good quality goods. We are not liable for delays caused by weather, traffic or anything outside our control, but we will keep you informed."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Contact",
+        "paragraphs": [
+          "For questions about these terms, visit our contact page or call the hotline."
         ],
         "items": [],
         "ordered": false

@@ -7,7 +7,6 @@ import {
   IconArrowLeft,
   IconCheck,
   IconMinus,
-  IconPackage,
   IconPlus,
   IconShieldCheck,
   IconShoppingBagPlus,
@@ -26,8 +25,9 @@ import {
 } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
 import { ProductCard } from "./product-card";
-import { ProductTabs, ShareButtons } from "./product-extras";
+import { ProductTabs, ShareButton } from "./product-extras";
 import { RecentlyViewed } from "./saved-products";
+import { SafeImage } from "./safe-image";
 import { WishlistButton } from "./wishlist-button";
 import { recordViewed } from "@/lib/saved-store";
 import { lineFromCard } from "@/lib/cart-context";
@@ -82,6 +82,8 @@ export function ProductDetailClient({
   const inCartQty = variant ? getQuantity(variant.id) : 0;
   const discount = getDiscountPercent(price, compareAt);
   const unitLabel = variant ? pick(lang, variant.unitLabelBn, variant.unitLabelEn) : "";
+  // The full description lives in the tabs below; the top shows only a distinct short summary.
+  const summary = product.description && product.shortDescription && product.shortDescription !== product.description ? product.shortDescription : null;
   const resolvedActiveImage = resolveMediaUrl(activeImage);
   const outOfStock = !variant?.inStock;
   const maxQty = variant && !variant.continueSelling ? Math.max(1, variant.stockQuantity) : 99;
@@ -139,7 +141,7 @@ export function ProductDetailClient({
   return (
     <div className="min-h-screen bg-[#f8faf9]">
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         {/* Breadcrumb */}
         <nav className="mb-6 flex items-center gap-2 text-xs text-slate-500">
           <Link
@@ -165,20 +167,13 @@ export function ProductDetailClient({
                 </span>
               ) : null}
 
-              {resolvedActiveImage ? (
-                <img
-                  src={resolvedActiveImage}
-                  alt={product.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-slate-300">
-                  <IconPackage className="h-20 w-20 stroke-[1.3]" />
-                  <span className="text-xs font-medium text-slate-400">
-                    {product.categoryName}
-                  </span>
-                </div>
-              )}
+              <SafeImage
+                key={resolvedActiveImage ?? "none"}
+                src={resolvedActiveImage}
+                alt={product.name}
+                iconClassName="size-20"
+                className="h-full w-full object-cover"
+              />
             </div>
 
             {product.images.length > 1 ? (
@@ -191,17 +186,14 @@ export function ProductDetailClient({
                       key={img.id}
                       type="button"
                       onClick={() => setManualImage({ variantId: variant?.id ?? "", url: img.url })}
-                      className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 ${
+                      aria-label={img.altText ?? product.name}
+                      className={`size-16 shrink-0 overflow-hidden rounded-xl border-2 ${
                         activeImage === img.url
                           ? "border-emerald-600"
                           : "border-transparent"
                       }`}
                     >
-                      <img
-                        src={thumb}
-                        alt={img.altText ?? product.name}
-                        className="h-full w-full object-cover"
-                      />
+                      <SafeImage src={thumb} alt={img.altText ?? product.name} iconClassName="size-6" className="h-full w-full object-cover" />
                     </button>
                   );
                 })}
@@ -232,7 +224,7 @@ export function ProductDetailClient({
                 </span>
               </div>
 
-              <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              <h1 className="text-2xl font-bold leading-[1.35] text-slate-900 sm:text-3xl">
                 {product.name}
               </h1>
 
@@ -267,7 +259,7 @@ export function ProductDetailClient({
                 </fieldset>
               ))}
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-600">
                 {fill(s.variant.packSize, { unit: unitLabel })}
               </p>
 
@@ -288,9 +280,7 @@ export function ProductDetailClient({
                 <p className="text-xs font-semibold text-amber-700">{fill(s.variant.lowStock, { count: variant.stockQuantity.toLocaleString(locale) })}</p>
               ) : null}
 
-              <p className="text-sm leading-relaxed text-slate-600">
-                {product.description ?? product.shortDescription}
-              </p>
+              {summary ? <p className="text-sm leading-relaxed text-slate-600">{summary}</p> : null}
 
               <div className="grid gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 text-xs text-slate-600 sm:grid-cols-2">
                 <div className="flex items-center gap-2">
@@ -315,45 +305,39 @@ export function ProductDetailClient({
                   {s.variant.soldOutButton}
                 </button>
               ) : (
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedQty((q) => Math.max(1, q - 1))}
-                      aria-label={s.variant.decrease}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-white"
-                    >
-                      <IconMinus className="h-4 w-4" />
-                    </button>
-                    <span className="min-w-10 text-center text-sm font-bold text-slate-900">
-                      {selectedQty.toLocaleString(locale)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSelectedQty((q) =>
-                          Math.min(maxQty, q + 1)
-                        )
-                      }
-                      aria-label={s.variant.increase}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-white"
-                    >
-                      <IconPlus className="h-4 w-4" />
-                    </button>
+                <>
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex h-12 items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedQty((q) => Math.max(1, q - 1))}
+                        aria-label={s.variant.decrease}
+                        className="flex size-11 items-center justify-center rounded-lg text-slate-700 hover:bg-white"
+                      >
+                        <IconMinus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <span className="min-w-10 text-center text-sm font-bold text-slate-900">{selectedQty.toLocaleString(locale)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedQty((q) => Math.min(maxQty, q + 1))}
+                        aria-label={s.variant.increase}
+                        className="flex size-11 items-center justify-center rounded-lg text-slate-700 hover:bg-white"
+                      >
+                        <IconPlus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <WishlistButton slug={product.slug} name={product.name} productId={product.productId} price={product.priceFrom} />
                   </div>
 
                   <button
                     type="button"
                     onClick={addToCart}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                    className="flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
                   >
-                    <IconShoppingBagPlus className="h-5 w-5" />
-                    <span>
-                      {fill(s.variant.addToCart, { price: formatBdt(price * selectedQty, lang) })}
-                    </span>
+                    <IconShoppingBagPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>{fill(s.variant.addToCart, { price: formatBdt(price * selectedQty, lang) })}</span>
                   </button>
-                  <WishlistButton slug={product.slug} name={product.name} />
-                </div>
+                </>
               )}
               {outOfStock ? null : (
                 <button
@@ -374,7 +358,7 @@ export function ProductDetailClient({
                 </p>
               ) : null}
 
-              <ShareButtons name={product.name} />
+              <ShareButton name={product.name} />
             </div>
           </div>
         </div>
@@ -402,7 +386,7 @@ export function ProductDetailClient({
         ) : null}
 
         <RecentlyViewed exclude={product.slug} className="mt-12" />
-      </main>
+      </div>
     </div>
   );
 }

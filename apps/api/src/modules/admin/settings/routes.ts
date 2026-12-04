@@ -3,7 +3,7 @@ import { OpenAPIHono } from "@hono/zod-openapi"
 
 import { createDb } from "../../../database/client"
 import { readHomepage, readStoreProfile, readTracking, saveHomepage, saveStoreProfile, saveTracking } from "./store"
-import { sendMetaTestEvent } from "../../storefront/events/tracking/meta"
+import { META_GRAPH_VERSION, isDevelopment, sendMetaTestEvent } from "../../storefront/events/tracking/meta"
 import type { AppEnv } from "../../../lib/types"
 import { realClientIp } from "../../../middleware/rate-limit"
 import { getSettingsHomepageRoute, getSettingsStoreRoute, getSettingsTrackingRoute, postSettingsTrackingTestEventRoute, putSettingsHomepageRoute, putSettingsStoreRoute, putSettingsTrackingRoute } from "./schema"
@@ -31,13 +31,14 @@ export const settingsRoutes = new OpenAPIHono<AppEnv>()
       const result = await sendMetaTestEvent({
         pixelId,
         accessToken: c.env.META_ACCESS_TOKEN,
+        mock: isDevelopment(c.env) && !c.env.META_ACCESS_TOKEN?.trim(),
         eventName: body.eventName,
         testEventCode,
         eventSourceUrl: c.env.STOREFRONT_ORIGIN,
         clientIp: realClientIp(c.req.raw.headers),
         userAgent: c.req.raw.headers.get("user-agent") ?? undefined,
       })
-      return c.json(result, 200)
+      return c.json({ ...result, graphVersion: META_GRAPH_VERSION }, 200)
     },)
   .openapi(getSettingsHomepageRoute, async (c) => c.json(await readHomepage(createDb(c.env.DB)), 200),)
   .openapi(putSettingsHomepageRoute, async (c) => {

@@ -20,6 +20,7 @@ import { hasThirdPartyTrackers, trackingConfigFrom } from "@/lib/tracking/config
 import { openConsentPrompt } from "@/lib/tracking";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
+import { localDigits, telHref } from "@/lib/text-utils";
 
 const YEAR = new Date().getFullYear();
 
@@ -40,7 +41,7 @@ const whatsappLink = (value: string) => {
 
 /**
  * Dark band that ends the page (same structure as the Belmonte shop: brand and social, link columns, bottom bar), filled
- * from the admin: about text, social links, contacts, categories and the footer menu. Room is kept for the phone bottom nav.
+ * from the admin: about text, social links, contacts, categories and the footer menu.
  */
 export function Footer() {
   const nav = useNav();
@@ -50,8 +51,8 @@ export function Footer() {
   const trackingConfig = trackingConfigFrom(settings);
   const askConsent = trackingConfig.requireConsent && hasThirdPartyTrackers(trackingConfig);
   const locale = lang === "bn" ? "bn-BD" : "en-US";
-  const link = "inline-flex min-h-11 items-center text-sm text-white/75 transition-colors hover:text-white hover:underline sm:min-h-9";
-  const heading = "text-xs font-bold uppercase text-emerald-300";
+  const link = "inline-flex min-h-10 items-center text-sm leading-relaxed text-white/80 transition-colors hover:text-white hover:underline sm:min-h-9";
+  const heading = "text-sm font-bold leading-[1.35] text-emerald-300";
   const phone = info.hotline || settings.hotline;
   const about = info.about || s.shell.footerAbout;
   const social = info.social.filter((item) => item.platform in SOCIAL);
@@ -78,16 +79,18 @@ export function Footer() {
       links: [
         { label: s.pages.aboutUs, href: "/about" },
         { label: s.pages.returnPolicy, href: "/policies/return" },
+        { label: s.pages.privacyPolicy, href: "/policies/privacy" },
+        { label: s.pages.termsPolicy, href: "/policies/terms" },
         ...nav.footer.map((item) => ({ label: localText(item.label, lang), href: item.href })),
       ],
     },
   ];
   return (
-    <footer aria-label={s.nav.footerLabel} className="mt-12 bg-emerald-950 pb-20 text-white/75 lg:pb-0">
-      <div className="page-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <footer aria-label={s.nav.footerLabel} className="mt-10 bg-emerald-950 text-white/80">
+      <div className="page-container grid gap-7 py-8 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-4">
         <div className="lg:pe-6">
           <img src="/logo.png" alt={settings.storeName} width={815} height={356} className="h-14 w-auto brightness-0 invert" />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed">{about}</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed">{about}</p>
           {social.length > 0 || info.whatsapp ? (
             <ul className="mt-5 flex flex-wrap items-center gap-2.5">
               {social.map((item) => {
@@ -124,9 +127,9 @@ export function Footer() {
           <ul className="mt-5 space-y-2.5 text-sm">
             {phone ? (
               <li>
-                <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-white">
+                <a href={telHref(phone)} className="flex items-center gap-2 hover:text-white">
                   <IconPhoneCall className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                  <span>{fill(s.shell.hotline, { number: phone })}</span>
+                  <span>{fill(s.shell.hotline, { number: localDigits(phone, lang) })}</span>
                 </a>
               </li>
             ) : null}
@@ -149,7 +152,7 @@ export function Footer() {
         {columns.map((column) => (
           <div key={column.heading}>
             <h2 className={heading}>{column.heading}</h2>
-            <ul className="mt-3">
+            <ul className="mt-1.5 sm:mt-3">
               {column.links.map((item) => (
                 <li key={`${item.href}-${item.label}`}>
                   <NavLink href={item.href} className={link}>
@@ -162,9 +165,9 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="page-container flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-white/60">
+        <div className="page-container flex flex-wrap items-center justify-between gap-3 py-4 text-xs leading-relaxed text-white/70 sm:py-5">
           <span>{fill(s.nav.copyright, { year: YEAR.toLocaleString(locale, { useGrouping: false }), name: settings.storeName })}</span>
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/50">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/70">
             {askConsent ? (
               <button type="button" onClick={openConsentPrompt} className="underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                 {s.consent.manage}

@@ -265,7 +265,7 @@ function OrderPage() {
               {next ? (
                 <Button disabled={advancing} onClick={() => void advance()}>
                   {advancing ? <Spinner /> : <CheckIcon aria-hidden="true" />}
-                  {orders("markAs", { status: statusLabel(next) })}
+                  {orders(`action.${next}`)}
                 </Button>
               ) : null}
             </>
@@ -290,13 +290,13 @@ function OrderPage() {
                   )}
                 </Row>
                 <Row label={t("phone")}>
-                  <a href={`tel:${order.customerPhone}`} className="tabular-nums hover:underline">
-                    {order.customerPhone}
+                  <a href={`tel:${format.phone(order.customerPhone)}`} className="tabular-nums hover:underline">
+                    {format.phone(order.customerPhone)}
                   </a>
                 </Row>
                 {order.customerEmail ? <Row label={t("email")}>{order.customerEmail}</Row> : null}
                 {order.shippingAddress ? (
-                  <p className="rounded-md bg-muted px-3 py-2 text-sm">{order.shippingAddress}</p>
+                  <p className="rounded-md bg-muted px-3 py-2 text-sm">{format.address(order.shippingAddress)}</p>
                 ) : null}
                 {order.estimatedMinutes !== null ? <Row label={t("eta")}>{t("etaMinutes", { minutes: order.estimatedMinutes })}</Row> : null}
               </dl>

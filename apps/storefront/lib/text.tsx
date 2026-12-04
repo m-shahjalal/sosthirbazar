@@ -2,6 +2,7 @@
 
 import { type Locale, messages } from "@bagdad/i18n";
 import * as React from "react";
+import { resolveLang } from "./locale";
 
 export { fill, pick } from "./text-utils";
 
@@ -9,7 +10,7 @@ export { fill, pick } from "./text-utils";
 function readLang(): Locale {
   if (typeof document === "undefined") return "bn";
   const match = document.cookie.match(/(?:^|; )locale=([^;]*)/);
-  return match?.[1] === "en" ? "en" : "bn";
+  return resolveLang(match?.[1]);
 }
 
 const listeners = new Set<() => void>();

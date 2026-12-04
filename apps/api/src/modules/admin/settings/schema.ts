@@ -7,6 +7,11 @@ import { homepageSchema, storeProfileSchema, trackingSchema, trackingUpdateSchem
 /** Which server-side tracking secrets are set. The values never leave the Worker. */
 const trackingStatusSchema = trackingSchema.extend({
   metaAccessTokenConfigured: z.boolean(),
+  /** The token masked, for example "••••a1b2": enough to tell which secret is set, never the secret. */
+  metaAccessTokenMasked: z.string().nullable(),
+  /** The server logs the Meta call instead of sending it: development without a token. */
+  metaDevMock: z.boolean(),
+  graphVersion: z.string(),
   tiktokAccessTokenConfigured: z.boolean(),
   ga4ApiSecretConfigured: z.boolean(),
 })
@@ -81,6 +86,8 @@ export const postSettingsTrackingTestEventRoute = createRoute({
             eventsReceived: z.number(),
             fbtraceId: z.string().nullable(),
             error: z.string().nullable(),
+            mocked: z.boolean(),
+            graphVersion: z.string(),
           }),
         },
       },

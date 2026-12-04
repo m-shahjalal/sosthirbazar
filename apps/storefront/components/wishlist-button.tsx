@@ -2,10 +2,11 @@
 
 import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
 import { useWishlist } from "@/lib/saved-store";
+import { track } from "@/lib/tracking";
 import { fill, useStoreText } from "@/lib/text";
 
 /** Heart toggle for the wishlist. `overlay` is the round button on a product card image. */
-export function WishlistButton({ slug, name, overlay = false }: { slug: string; name: string; overlay?: boolean }) {
+export function WishlistButton({ slug, name, productId, price, overlay = false }: { slug: string; name: string; productId: string; price: number; overlay?: boolean }) {
   const { s } = useStoreText();
   const { has, toggle } = useWishlist();
   const saved = has(slug);
@@ -19,6 +20,7 @@ export function WishlistButton({ slug, name, overlay = false }: { slug: string; 
         // Inside a card link: toggling must not open the product.
         event.preventDefault();
         event.stopPropagation();
+        if (!saved) track("AddToWishlist", { items: [{ id: productId, name, price, quantity: 1 }] });
         toggle(slug);
       }}
       className={

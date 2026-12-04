@@ -1,4 +1,4 @@
-export type TrackEventName = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase";
+export type TrackEventName = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase" | "Search" | "AddPaymentInfo" | "AddToWishlist" | "CompleteRegistration";
 
 /** One product line of an event. `id` is the product id, the same id the catalog feed and the server use. */
 export interface TrackItem {

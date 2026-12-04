@@ -164,7 +164,6 @@ function CodeBlockContent({
           ? children
               .replace(/\n$/, "")
               .split("\n")
-              // biome-ignore lint/suspicious/noArrayIndexKey: lines are plain text with no identity other than their position.
               .map((line, index) => <CodeBlockLine key={index}>{line}</CodeBlockLine>)
           : children}
       </code>

@@ -12,7 +12,7 @@ const DRAG_THRESHOLD_PX = 6;
  * - Touch: the browser's own scrolling, with native momentum and CSS scroll-snap.
  * - Mouse: press and drag. Snapping is switched off while dragging (it would fight the pointer) and back on at release, so the row
  *   settles on the nearest card. A drag never counts as a click on the card underneath.
- * - Desktop arrows page by most of a viewport and disable at the ends; they are real buttons.
+ * - Desktop arrows page by most of a viewport and disable at the ends; they are real buttons. Edge fades show which side has more.
  * - Keyboard: Tab walks the cards (the browser scrolls the focused one into view), and Left/Right/Home/End scroll while the row
  *   itself has focus.
  * Card widths are fixed by the caller, arrows are overlaid and the scrollbar is hidden, so nothing shifts layout.
@@ -132,6 +132,9 @@ export function ProductCarousel({ label, children }: { label: string; children: 
       >
         {children}
       </div>
+      {/* Edge fades say there is more to scroll to; they are decoration and never take a click. */}
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 start-0 hidden w-14 bg-gradient-to-r from-surface to-transparent transition-opacity lg:block ${edges.start ? "opacity-0" : "opacity-100"}`} />
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 end-0 hidden w-14 bg-gradient-to-l from-surface to-transparent transition-opacity lg:block ${edges.end ? "opacity-0" : "opacity-100"}`} />
       <button type="button" aria-label={s.shell.carouselPrev} disabled={edges.start} onClick={() => page(-1)} className={`${arrow} start-0 -translate-x-1/2 rtl:translate-x-1/2`}>
         <IconChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
       </button>

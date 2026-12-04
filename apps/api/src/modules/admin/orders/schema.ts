@@ -44,7 +44,7 @@ export const listAdminOrdersRoute = createRoute({
                 itemCount: z.number(),
                 /** The pending manual payment, when there is one (oldest first on the dashboard card). */
                 awaitingPayment: z
-                  .object({ methodNameBn: z.string().nullable(), methodNameEn: z.string().nullable(), transactionId: z.string().nullable(), amount: z.number(), createdAt: z.string() })
+                  .object({ paymentId: z.string(), senderNumber: z.string().nullable(), methodNameBn: z.string().nullable(), methodNameEn: z.string().nullable(), transactionId: z.string().nullable(), amount: z.number(), createdAt: z.string() })
                   .nullable(),
                 allowedTransitions: z.array(z.string()),
               })

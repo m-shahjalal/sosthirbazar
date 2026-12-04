@@ -18,6 +18,8 @@ export interface ProviderEvent {
   currency: string;
   /** The order number of a purchase. */
   orderId?: string;
+  /** Search only: what the visitor typed. */
+  searchString?: string;
   /** A client-side navigation; the first page load is covered by the provider's own start-up. */
   spa: boolean;
 }
@@ -27,7 +29,7 @@ export function sendToProviders(config: TrackingConfig, e: ProviderEvent): void 
   const w = window as TrackWindow;
   try {
     if (config.metaPixelId) {
-      w.fbq?.("track", e.event, e.event === "PageView" ? {} : metaParams(e.event, e.items, e.value, e.currency, e.orderId), { eventID: e.eventId });
+      w.fbq?.("track", e.event, e.event === "PageView" ? {} : metaParams(e.event, e.items, e.value, e.currency, e.orderId, e.searchString), { eventID: e.eventId });
     }
     if (e.event === "PageView") {
       const page = { page_location: window.location.href, page_path: window.location.pathname, page_title: document.title };
@@ -36,7 +38,7 @@ export function sendToProviders(config: TrackingConfig, e: ProviderEvent): void 
       if (config.tiktokPixelId) w.ttq?.page();
       return;
     }
-    const params = ga4Params(e.event, e.items, e.value, e.currency, e.orderId);
+    const params = ga4Params(e.event, e.items, e.value, e.currency, e.orderId, e.searchString);
     if (config.googleAnalyticsId) {
       w.gtag?.("event", GA4_EVENT[e.event], params);
     } else if (config.gtmContainerId) {
@@ -44,7 +46,7 @@ export function sendToProviders(config: TrackingConfig, e: ProviderEvent): void 
       w.dataLayer?.push({ ecommerce: null });
       w.dataLayer?.push({ event: GA4_EVENT[e.event], ecommerce: params });
     }
-    if (config.tiktokPixelId) w.ttq?.track(TIKTOK_EVENT[e.event], tiktokParams(e.items, e.value, e.currency), { event_id: e.eventId });
+    if (config.tiktokPixelId) w.ttq?.track(TIKTOK_EVENT[e.event], { ...tiktokParams(e.items, e.value, e.currency), ...(e.searchString ? { query: e.searchString } : {}) }, { event_id: e.eventId });
   } catch {
     // tracking must never break the shop
   }
@@ -60,6 +62,34 @@ export function applyConsentToProviders(config: TrackingConfig, granted: boolean
       if (granted) w.ttq?.grantConsent();
       else w.ttq?.revokeConsent();
     }
+  } catch {
+    // tracking must never break the shop
+  }
+}
+
+export interface MatchingData {
+  phone?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  externalId?: string;
+}
+
+/**
+ * Meta advanced matching after the pixel started: `fbq('init')` again with the same id adds the visitor's details to
+ * every following event. The pixel normalises and SHA-256 hashes them itself, so only the raw values go in here.
+ */
+export function setAdvancedMatching(pixelId: string, data: MatchingData): void {
+  const w = window as TrackWindow;
+  try {
+    w.fbq?.("init", pixelId, {
+      ...(data.phone ? { ph: data.phone } : {}),
+      ...(data.email ? { em: data.email } : {}),
+      ...(data.firstName ? { fn: data.firstName } : {}),
+      ...(data.lastName ? { ln: data.lastName } : {}),
+      ...(data.externalId ? { external_id: data.externalId } : {}),
+      country: "bd",
+    });
   } catch {
     // tracking must never break the shop
   }

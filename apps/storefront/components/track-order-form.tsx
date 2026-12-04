@@ -4,15 +4,23 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useAccount } from "@/lib/account-context";
 import { normalizeDigits } from "@/lib/list-params";
-import { lookupOrder } from "@/lib/storefront-api";
+import { lookupOrderDetail, type OrderLookup } from "@/lib/order-lookup";
+import { saveOrderAccess } from "@/lib/order-access";
+import { normalizeBdMobile } from "@/lib/phone";
+import type { OrderDetailResponse } from "@/lib/storefront-api";
 import { useStoreText } from "@/lib/text";
 
-const ORDER_NUMBER = /^BG-\d{6}-[A-Z0-9]{6}$/;
-/** 01XXXXXXXXX, optionally written with +880 or 880. */
-const PHONE = /^(?:\+?880|0)1[3-9]\d{8}$/;
+/** New orders are SB-, orders before the rename keep their BG- number. */
+const ORDER_NUMBER = /^(?:SB|BG)-\d{6}-[A-Z0-9]{6}$/;
+
+interface TrackOrderFormProps {
+  /** The order is already known (a shared link): only the phone is asked, and the order is handed to `onFound`. */
+  orderNumber?: string;
+  onFound?: (order: OrderDetailResponse) => void;
+}
 
 /** Guest order tracking: one generic answer for every failure but a rate limit, so it cannot be used to probe orders. */
-export function TrackOrderForm() {
+export function TrackOrderForm({ orderNumber: knownNumber, onFound }: TrackOrderFormProps = {}) {
   const { s } = useStoreText();
   const router = useRouter();
   const { customer } = useAccount();
@@ -23,37 +31,53 @@ export function TrackOrderForm() {
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
-    if (customer) router.replace("/account");
-  }, [customer, router]);
+    if (customer && !knownNumber) router.replace("/account");
+  }, [customer, knownNumber, router]);
+
+  function focusFirstInvalid(problems: { number?: string; phone?: string }) {
+    const id = problems.number ? "track-number" : problems.phone ? "track-phone" : null;
+    const element = id ? document.getElementById(id) : null;
+    element?.scrollIntoView({ block: "center", behavior: "smooth" });
+    element?.focus({ preventScroll: true });
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const orderNumber = normalizeDigits(number.trim()).toUpperCase().replace(/\s+/g, "");
-    const digits = normalizeDigits(phone.trim()).replace(/[\s-]/g, "");
+    const orderNumber = knownNumber ?? normalizeDigits(number.trim()).toUpperCase().replace(/\s+/g, "");
+    const digits = normalizeBdMobile(phone);
     const next = {
       number: ORDER_NUMBER.test(orderNumber) ? undefined : s.track.invalidNumber,
-      phone: PHONE.test(digits) ? undefined : s.track.invalidPhone,
+      phone: digits ? undefined : phone.trim() ? s.track.invalidPhone : s.track.phoneRequired,
     };
     setErrors(next);
     setMessage("");
-    if (next.number || next.phone) return;
+    if (next.number || next.phone || !digits) {
+      focusFirstInvalid(next);
+      return;
+    }
     setBusy(true);
-    const result = await lookupOrder(orderNumber, digits);
+    const result: OrderLookup = await lookupOrderDetail(orderNumber, digits);
     if (result.kind === "found") {
-      router.push(`/orders/${encodeURIComponent(result.orderNumber)}?phone=${encodeURIComponent(digits)}`);
+      saveOrderAccess(result.order.orderNumber, { phone: digits });
+      if (onFound) {
+        onFound(result.order);
+        return;
+      }
+      router.push(`/orders/${encodeURIComponent(result.order.orderNumber)}`);
       return;
     }
     setBusy(false);
     setMessage(result.kind === "rate-limited" ? s.track.rateLimited : result.kind === "network" ? s.track.networkError : s.track.notFound);
   }
 
-  if (customer) return <p role="status" className="text-sm text-slate-700">{s.track.signedInHint}</p>;
+  if (customer && !knownNumber) return <p role="status" className="text-sm text-slate-700">{s.track.signedInHint}</p>;
 
   const input = (invalid: boolean) =>
     `mt-1.5 h-12 w-full rounded-xl border bg-white px-3.5 text-base text-slate-900 placeholder:text-slate-500 ${invalid ? "border-danger-600" : "border-slate-300"} focus:border-emerald-600`;
   return (
     <form onSubmit={submit} noValidate className="space-y-5" aria-busy={busy}>
+      {knownNumber ? null : (
       <div>
         <label htmlFor="track-number" className="text-sm font-semibold text-slate-900">{s.track.orderNumber}</label>
         <input
@@ -65,7 +89,7 @@ export function TrackOrderForm() {
           spellCheck={false}
           aria-invalid={Boolean(errors.number)}
           aria-describedby={errors.number ? "track-number-error" : "track-number-hint"}
-          placeholder="BG-261203-AB12CD"
+          placeholder="SB-261203-AB12CD"
           className={input(Boolean(errors.number))}
         />
         {errors.number ? (
@@ -74,6 +98,7 @@ export function TrackOrderForm() {
           <p id="track-number-hint" className="mt-1.5 text-sm text-slate-600">{s.track.orderNumberHint}</p>
         )}
       </div>
+      )}
       <div>
         <label htmlFor="track-phone" className="text-sm font-semibold text-slate-900">{s.track.phone}</label>
         <input
@@ -85,6 +110,7 @@ export function TrackOrderForm() {
           onChange={(event) => setPhone(event.target.value)}
           aria-invalid={Boolean(errors.phone)}
           aria-describedby={errors.phone ? "track-phone-error" : "track-phone-hint"}
+          placeholder={s.checkout.phonePlaceholder}
           className={input(Boolean(errors.phone))}
         />
         {errors.phone ? (

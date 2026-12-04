@@ -2,7 +2,7 @@
   "title": "Track your order",
   "intro": "Enter the order number from your confirmation and the phone number you ordered with.",
   "orderNumber": "Order number",
-  "orderNumberHint": "For example BG-261203-AB12CD",
+  "orderNumberHint": "e.g. SB-261203-AB12CD",
   "phone": "Phone number",
   "phoneHint": "The number you gave when ordering, for example 01712345678",
   "submit": "Track order",
@@ -16,6 +16,7 @@
   "copyNumber": "Copy order number",
   "copied": "Copied",
   "copyFailed": "Could not copy. Select the number and copy it.",
-  "trackingNote": "Track any time at /track with this number and your phone.",
-  "trackLink": "Track another order"
+  "trackingNote": "Check your order status any time with your order number and phone number.",
+  "trackLink": "Track an order",
+  "phoneRequired": "Enter your phone number."
 }

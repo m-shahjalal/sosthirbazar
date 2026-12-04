@@ -11,8 +11,6 @@ BETTER_AUTH_URL=http://localhost:4000
 # Edge cache purge by tag after an admin write (staging and production): zone ids (comma separated) and a token with Cache Purge.
 # CF_ZONE_IDS=
 # CF_PURGE_TOKEN=
-# Signs homepage preview links (32+ random characters). Generate: openssl rand -base64 32
-# PREVIEW_SECRET=
 # on when Cloudflare Image Resizing is enabled on the zone; srcset then uses /cdn-cgi/image. Default off.
 # IMAGE_RESIZING=off
 # Public storefront origin, for preview links.

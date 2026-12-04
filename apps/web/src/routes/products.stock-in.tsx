@@ -35,7 +35,6 @@ const storage = () => (typeof window === "undefined" ? undefined : window.localS
 
 function StockInPage() {
   const t = useTranslations("admin.inventory")
-  const products = useTranslations("admin.products")
   const common = useTranslations("admin.common")
   const errorText = useApiErrorText()
   const format = useFormat()

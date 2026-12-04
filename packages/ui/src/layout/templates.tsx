@@ -52,12 +52,14 @@ function Slot({
 export type DashboardPageProps = {
   header?: ReactNode;
   stats?: ReactNode;
+  /** Things that need action today (for example unverified payments): shown right under the stats, above the charts. */
+  actions?: ReactNode;
   chart?: ReactNode;
   side?: ReactNode;
   recent?: ReactNode;
 };
 
-export function DashboardPage({ header, stats, chart, side, recent }: DashboardPageProps) {
+export function DashboardPage({ header, stats, actions, chart, side, recent }: DashboardPageProps) {
   return (
     <PageContainer>
       {header}
@@ -67,6 +69,11 @@ export function DashboardPage({ header, stats, chart, side, recent }: DashboardP
           className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
           {stats}
+        </Slot>
+      ) : null}
+      {actions ? (
+        <Slot name="dashboard-actions" className="min-w-0">
+          {actions}
         </Slot>
       ) : null}
       {chart || side ? (
@@ -192,6 +199,8 @@ export type FormPageProps = {
   /** When given, the sections and action bar are wrapped in a `<form>` with these props. */
   formProps?: Omit<React.ComponentProps<"form">, "children">;
   asideLabel?: string;
+  /** Extra classes for the aside, for example to make it sticky. */
+  asideClassName?: string;
   actionsLabel?: string;
 };
 
@@ -213,6 +222,7 @@ export function FormLayout({
   actions,
   formProps,
   asideLabel,
+  asideClassName,
   actionsLabel,
 }: FormPageProps) {
   const body = (
@@ -229,7 +239,7 @@ export function FormLayout({
             name="form-aside"
             as="aside"
             label={asideLabel}
-            className="flex min-w-0 flex-col gap-6"
+            className={cn("flex min-w-0 flex-col gap-6", asideClassName)}
           >
             {aside}
           </Slot>

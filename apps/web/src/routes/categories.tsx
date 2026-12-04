@@ -20,8 +20,10 @@ import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, TagIcon } from "lucid
 import { useState } from "react"
 import { z } from "zod"
 
+import { useGuardedClose } from "../components/unsaved-guard"
 import { LoadError, Thumb } from "../components/shared"
 import { ApiError, api, mediaUrl } from "../lib/api"
+import { categoryTree, moveWithinSiblings } from "../lib/category-tree"
 import { slugify } from "../lib/slug"
 
 interface Category {
@@ -39,7 +41,7 @@ export const Route = createFileRoute("/categories")({
   staticData: { crumbs: [{ section: "catalog", label: "admin.nav.categories" }] },
   loader: async () => {
     const { categories } = await api.get<{ categories: Category[] }>("/admin/categories")
-    return [...categories].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+    return categoryTree(categories)
   },
   pendingComponent: ListPageSkeleton,
   errorComponent: () => (
@@ -74,25 +76,18 @@ function CategoriesPage() {
     }
   }
 
-  /** Swaps positions with the neighbour and renumbers, so two categories never share a position. */
-  function move(index: number, offset: -1 | 1) {
-    const target = index + offset
-    const current = categories[index]
-    const other = categories[target]
-    if (!current || !other) return
-    const order = categories.map((category) => category.id)
-    order[index] = other.id
-    order[target] = current.id
-    const changes = order.flatMap((id, position) => {
-      const category = categories.find((c) => c.id === id)
-      return category && category.sortOrder !== position ? [{ id, sortOrder: position }] : []
-    })
+  /** Swaps positions with the neighbouring sibling (same parent) and renumbers the siblings, so no two share a position. */
+  function move(category: Category, offset: -1 | 1) {
+    const changes = moveWithinSiblings(categories, category.id, offset)
+    if (changes.length === 0) return
     void run(
-      current.id,
+      category.id,
       () => Promise.all(changes.map((change) => api.patch(`/admin/categories/${change.id}`, { sortOrder: change.sortOrder }))),
-      t("saved", { name: current.name }),
+      t("saved", { name: category.name }),
     )
   }
+
+  const canMove = (category: Category, offset: -1 | 1) => moveWithinSiblings(categories, category.id, offset).length > 0
 
   const addButton = (
     <Button onClick={() => setEditing({ mode: "create" })}>
@@ -132,7 +127,7 @@ function CategoriesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {categories.map((category, index) => {
+                  {categories.map((category) => {
                     const busy = busyId === category.id
                     const cover = mediaUrl(category.coverImage)
                     return (
@@ -143,8 +138,8 @@ function CategoriesPage() {
                               variant="ghost"
                               size="icon-sm"
                               aria-label={t("moveUp", { name: category.name })}
-                              disabled={busy || index === 0}
-                              onClick={() => move(index, -1)}
+                              disabled={busy || !canMove(category, -1)}
+                              onClick={() => move(category, -1)}
                             >
                               <ArrowUpIcon aria-hidden="true" />
                             </Button>
@@ -152,8 +147,8 @@ function CategoriesPage() {
                               variant="ghost"
                               size="icon-sm"
                               aria-label={t("moveDown", { name: category.name })}
-                              disabled={busy || index === categories.length - 1}
-                              onClick={() => move(index, 1)}
+                              disabled={busy || !canMove(category, 1)}
+                              onClick={() => move(category, 1)}
                             >
                               <ArrowDownIcon aria-hidden="true" />
                             </Button>
@@ -163,7 +158,10 @@ function CategoriesPage() {
                           <div className="flex min-w-0 items-center gap-3">
                             <Thumb src={cover} icon={TagIcon} />
                             <div className="flex min-w-0 flex-col">
-                              <span className="truncate font-medium">{category.name}</span>
+                              <span className="truncate font-medium" style={{ paddingInlineStart: `${category.depth * 1.25}rem` }}>
+                                {category.depth > 0 ? <span aria-hidden="true" className="me-1 text-muted-foreground">-</span> : null}
+                                {category.name}
+                              </span>
                               <span className="truncate text-xs text-muted-foreground">/{category.slug}</span>
                             </div>
                           </div>
@@ -262,8 +260,9 @@ function CategoryDialog({
   })
   // A category cannot be its own parent.
   const parents = categories.filter((category) => category.id !== current?.id)
+  const close = useGuardedClose(form, onClose)
   return (
-    <Dialog open={editing !== null} onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open={editing !== null} onOpenChange={(open) => (open ? null : void close())}>
       <DialogContent className="sm:max-w-lg">
         <form.AppForm>
           <form.Root>
@@ -294,7 +293,7 @@ function CategoryDialog({
               {(field) => <field.TextareaField label={t("descriptionLabel")} rows={3} optional />}
             </form.AppField>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => void close()}>
                 {common("cancel")}
               </Button>
               <form.SubmitButton>{current ? common("save") : common("create")}</form.SubmitButton>

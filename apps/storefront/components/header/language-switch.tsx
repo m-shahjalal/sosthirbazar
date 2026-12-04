@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { IconLanguage } from "@tabler/icons-react";
+import { LANGUAGE_SWITCH_ENABLED } from "@/lib/locale";
 import { setLang, useStoreText } from "@/lib/text";
 
-/** Icon-only, like the other header controls. One click switches to the other language (the label names it) and re-renders the server parts. */
+/** Renders nothing while the English shop is off (lib/locale.ts). Icon-only, like the other header controls. One click switches to the other language (the label names it) and re-renders the server parts. */
 export function LanguageSwitch({ className = "", tone = "dark", showLabel = false }: { className?: string; tone?: "dark" | "light"; showLabel?: boolean }) {
   const router = useRouter();
   const { lang, s } = useStoreText();
+  if (!LANGUAGE_SWITCH_ENABLED) return null;
   const next = lang === "bn" ? "en" : "bn";
   const target = next === "en" ? s.nav.switchToEn : s.nav.switchToBn;
   return (

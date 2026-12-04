@@ -18,5 +18,20 @@
   "verification": "Verification",
   "create": "Create order",
   "awaiting": "Awaiting verification",
-  "notAwaiting": "Nothing to verify"
+  "notAwaiting": "Nothing to verify",
+  "action": {
+    "pending": "Mark as new",
+    "confirmed": "Confirm",
+    "processing": "Start packing",
+    "out_for_delivery": "Send out for delivery",
+    "delivered": "Mark delivered",
+    "cancelled": "Cancel",
+    "refunded": "Refund"
+  },
+  "verifyPaid": "Mark paid",
+  "verifiedPaid": "Payment of order {number} verified",
+  "trxLine": "TrxID {trx} · sender {sender}",
+  "viewNeedsAction": "New orders",
+  "viewAll": "All orders",
+  "viewsLabel": "Order view"
 }

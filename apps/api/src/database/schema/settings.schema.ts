@@ -9,7 +9,7 @@ import { oneOf, updatedAt } from "./shared"
  * Secrets never live here: the Meta Conversions API token is the Worker secret META_ACCESS_TOKEN.
  */
 
-export const trackingEvents = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase"] as const
+export const trackingEvents = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase", "Search", "AddPaymentInfo", "AddToWishlist", "CompleteRegistration"] as const
 export type TrackingEvent = (typeof trackingEvents)[number]
 
 export const storeProfile = sqliteTable(
@@ -48,7 +48,7 @@ export const trackingSettings = sqliteTable(
     gtmContainerId: text("gtm_container_id").notNull().default(""),
     tiktokPixelId: text("tiktok_pixel_id").notNull().default(""),
     /** When on (the default) the storefront asks before loading third-party trackers or sending server-side events. */
-    requireConsent: integer("require_consent", { mode: "boolean" }).notNull().default(true),
+    requireConsent: integer("require_consent", { mode: "boolean" }).notNull().default(false),
     updatedAt: updatedAt(),
   },
   (table) => [check("tracking_settings_single_row", sql`${table.id} = 1`)],

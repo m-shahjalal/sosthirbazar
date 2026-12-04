@@ -22,6 +22,10 @@ export function trackingConfigFrom(settings: StoreSettings): TrackingConfig {
       AddToCart: settings.trackAddToCart,
       InitiateCheckout: settings.trackInitiateCheckout,
       Purchase: settings.trackPurchase,
+      Search: settings.trackSearch,
+      AddPaymentInfo: settings.trackAddPaymentInfo,
+      AddToWishlist: settings.trackAddToWishlist,
+      CompleteRegistration: settings.trackCompleteRegistration,
     },
   };
 }

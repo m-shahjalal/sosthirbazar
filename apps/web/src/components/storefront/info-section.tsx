@@ -7,6 +7,7 @@ import { Textarea } from "@bagdad/ui/elements/textarea"
 import { MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from "lucide-react"
 import { useState } from "react"
 
+import { changed, useConfirmClose } from "../unsaved-guard"
 import { api } from "../../lib/api"
 import { SectionCard, useSaver } from "./shared"
 
@@ -30,10 +31,10 @@ export function InfoSection({ info, canEdit, onSaved }: { info: Info; canEdit: b
   const [open, setOpen] = useState(false)
   const links = info.social.filter((item) => item.url)
   const rows = [
-    { icon: PhoneIcon, value: info.hotline },
-    { icon: MessageCircleIcon, value: info.whatsapp },
-    { icon: MailIcon, value: info.email },
-    { icon: MapPinIcon, value: info.address },
+    { key: "hotline", icon: PhoneIcon, value: info.hotline },
+    { key: "whatsapp", icon: MessageCircleIcon, value: info.whatsapp },
+    { key: "email", icon: MailIcon, value: info.email },
+    { key: "address", icon: MapPinIcon, value: info.address },
   ].filter((row) => row.value)
   const stories = [info.about, info.mission, info.vision].filter(Boolean)
   return (
@@ -42,8 +43,8 @@ export function InfoSection({ info, canEdit, onSaved }: { info: Info; canEdit: b
         {rows.length === 0 && links.length === 0 && stories.length === 0 ? <p className="text-sm text-muted-foreground">{t("info.empty")}</p> : null}
         {rows.length > 0 ? (
           <ul className="grid gap-1.5 text-sm">
-            {rows.map(({ icon: Icon, value }) => (
-              <li key={value} className="flex items-start gap-2">
+            {rows.map(({ key, icon: Icon, value }) => (
+              <li key={key} className="flex items-start gap-2">
                 <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="min-w-0 break-words">{value}</span>
               </li>
@@ -85,8 +86,9 @@ function InfoDialog({ info, onClose, onSaved }: { info: Info; onClose: () => voi
       onClose()
     }
   }
+  const close = useConfirmClose(() => changed(form, info), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{i("dialogTitle")}</DialogTitle>
@@ -135,7 +137,7 @@ function InfoDialog({ info, onClose, onSaved }: { info: Info; onClose: () => voi
           </fieldset>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {t("cancel")}
           </Button>
           <Button type="button" disabled={busy || anyBad} onClick={() => void save()}>

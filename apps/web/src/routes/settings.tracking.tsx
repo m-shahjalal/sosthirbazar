@@ -13,6 +13,7 @@ import { AlertCircleIcon, CheckCircle2Icon, ExternalLinkIcon, SendIcon } from "l
 import { useMemo, useState } from "react"
 import { z } from "zod"
 
+import { UnsavedGuard } from "../components/unsaved-guard"
 import { LoadError, SettingsSectionPending } from "../components/shared"
 import { ApiError, api } from "../lib/api"
 
@@ -25,6 +26,10 @@ interface TrackingSettings {
   trackAddToCart: boolean
   trackInitiateCheckout: boolean
   trackPurchase: boolean
+  trackSearch: boolean
+  trackAddPaymentInfo: boolean
+  trackAddToWishlist: boolean
+  trackCompleteRegistration: boolean
   googleAnalyticsId: string
   gtmContainerId: string
   tiktokPixelId: string
@@ -35,12 +40,16 @@ interface ServerSecrets {
   meta: boolean
   tiktok: boolean
   ga4: boolean
+  /** The token masked ("••••a1b2"), or null when it is not set. */
+  metaMasked: string | null
+  /** Development without a token: the API logs the Meta call instead of sending it. */
+  metaDevMock: boolean
 }
 
-const trackingEventNames = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase"] as const
+const trackingEventNames = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase", "Search", "AddPaymentInfo", "AddToWishlist", "CompleteRegistration"] as const
 type TrackingEventName = (typeof trackingEventNames)[number]
 
-const eventKeys = ["trackPageView", "trackViewContent", "trackAddToCart", "trackInitiateCheckout", "trackPurchase"] as const
+const eventKeys = ["trackPageView", "trackViewContent", "trackAddToCart", "trackInitiateCheckout", "trackPurchase", "trackSearch", "trackAddPaymentInfo", "trackAddToWishlist", "trackCompleteRegistration"] as const
 const storefrontUrl = (import.meta.env.VITE_STOREFRONT_URL as string | undefined) ?? "http://localhost:3001"
 
 interface TestEventResult {
@@ -51,12 +60,14 @@ interface TestEventResult {
   eventsReceived: number
   fbtraceId: string | null
   error: string | null
+  mocked: boolean
+  graphVersion: string
 }
 
 export const Route = createFileRoute("/settings/tracking")({
   staticData: { crumbs: [{ label: "admin.settings.trackingNav" }] },
   loader: async () => {
-    const { metaAccessTokenConfigured, tiktokAccessTokenConfigured, ga4ApiSecretConfigured, events, ...rest } = await api.get<{
+    const { metaAccessTokenConfigured, metaAccessTokenMasked, metaDevMock, graphVersion: _graphVersion, tiktokAccessTokenConfigured, ga4ApiSecretConfigured, events, ...rest } = await api.get<{
       metaPixelId: string
       metaTestEventCode: string
       metaEnabled: boolean
@@ -68,6 +79,9 @@ export const Route = createFileRoute("/settings/tracking")({
       metaAccessTokenConfigured: boolean
       tiktokAccessTokenConfigured: boolean
       ga4ApiSecretConfigured: boolean
+      metaAccessTokenMasked: string | null
+      metaDevMock: boolean
+      graphVersion: string
     }>("/admin/settings/tracking")
     // The tokens are server secrets: only their status is read, and they are never part of the form.
     const flag = (event: string) => events[event] ?? true
@@ -78,8 +92,12 @@ export const Route = createFileRoute("/settings/tracking")({
       trackAddToCart: flag("AddToCart"),
       trackInitiateCheckout: flag("InitiateCheckout"),
       trackPurchase: flag("Purchase"),
+      trackSearch: flag("Search"),
+      trackAddPaymentInfo: flag("AddPaymentInfo"),
+      trackAddToWishlist: flag("AddToWishlist"),
+      trackCompleteRegistration: flag("CompleteRegistration"),
     }
-    const secrets: ServerSecrets = { meta: metaAccessTokenConfigured, tiktok: tiktokAccessTokenConfigured, ga4: ga4ApiSecretConfigured }
+    const secrets: ServerSecrets = { meta: metaAccessTokenConfigured, tiktok: tiktokAccessTokenConfigured, ga4: ga4ApiSecretConfigured, metaMasked: metaAccessTokenMasked, metaDevMock }
     return { settings, secrets }
   },
   pendingComponent: SettingsSectionPending,
@@ -110,6 +128,10 @@ function TrackingPage() {
           trackAddToCart: z.boolean(),
           trackInitiateCheckout: z.boolean(),
           trackPurchase: z.boolean(),
+          trackSearch: z.boolean(),
+          trackAddPaymentInfo: z.boolean(),
+          trackAddToWishlist: z.boolean(),
+          trackCompleteRegistration: z.boolean(),
           googleAnalyticsId: z.string(),
           gtmContainerId: z.string(),
           tiktokPixelId: z.string(),
@@ -166,6 +188,10 @@ function TrackingPage() {
             AddToCart: trimmed.trackAddToCart,
             InitiateCheckout: trimmed.trackInitiateCheckout,
             Purchase: trimmed.trackPurchase,
+            Search: trimmed.trackSearch,
+            AddPaymentInfo: trimmed.trackAddPaymentInfo,
+            AddToWishlist: trimmed.trackAddToWishlist,
+            CompleteRegistration: trimmed.trackCompleteRegistration,
           },
         })
         toast.success(common("saved"))
@@ -203,6 +229,8 @@ function TrackingPage() {
         eventsReceived: 0,
         fbtraceId: null,
         error: message,
+        mocked: false,
+        graphVersion: "",
       })
       toast.error(t("testFailed", { error: message }))
     } finally {
@@ -214,8 +242,9 @@ function TrackingPage() {
 
   return (
     <form.AppForm>
+      <UnsavedGuard form={form} />
       <form.Root className="contents" summary={false}>
-        <>
+        
           <ProvidersCard settings={settings} secrets={secrets} />
 
           <Card>
@@ -272,6 +301,8 @@ function TrackingPage() {
                     {tokenConfigured ? t("tokenConfigured") : t("tokenNotConfigured")}
                   </Badge>
                 </div>
+                {secrets.metaMasked ? <p className="font-mono text-sm">{secrets.metaMasked}</p> : null}
+                {secrets.metaDevMock ? <p className="text-sm text-muted-foreground">{t("devMockNote")}</p> : null}
                 <p className="text-sm text-muted-foreground">{t("tokenNote")}</p>
               </div>
                     </>
@@ -421,14 +452,15 @@ function TrackingPage() {
                         })
                       : t("testFailed", { error: testResult.error ?? "" })}
                   </AlertTitle>
-                  {testResult.fbtraceId ? (
-                    <AlertDescription>{t("testTrace", { trace: testResult.fbtraceId })}</AlertDescription>
-                  ) : null}
+                  <AlertDescription>
+                    {testResult.fbtraceId ? <p>{t("testTrace", { trace: testResult.fbtraceId })}</p> : null}
+                    <p>{t(testResult.mocked ? "testGraphMocked" : "testGraph", { version: testResult.graphVersion, received: testResult.eventsReceived })}</p>
+                  </AlertDescription>
                 </Alert>
               ) : null}
             </CardContent>
           </Card>
-        </>
+        
       </form.Root>
     </form.AppForm>
   )

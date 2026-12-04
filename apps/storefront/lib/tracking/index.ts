@@ -3,7 +3,8 @@ import { type AdContext, readAdContext, readCookie } from "./ad-context";
 import { consentCookie, consentGiven, readConsentCookie } from "./consent";
 import { classifySource, getSessionId, getVisitorId, newEventId } from "./ids";
 import { itemsValue } from "./items";
-import { applyConsentToProviders, sendToProviders } from "./providers";
+import { applyConsentToProviders, setAdvancedMatching, sendToProviders, type MatchingData } from "./providers";
+import { firstPurchaseReport, isBotUserAgent, noTrackFlag } from "./suppress";
 import type { ConsentChoice, TrackEventName, TrackItem, TrackingConfig } from "./types";
 
 export type { ConsentChoice, TrackEventName, TrackItem, TrackingConfig } from "./types";
@@ -16,7 +17,12 @@ export interface TrackPayload {
   eventId?: string;
   /** A client-side navigation (page views only). */
   spa?: boolean;
+  /** Search only: what the visitor typed. */
+  searchString?: string;
 }
+
+/** What the visitor told us about themselves. Hashed by the pixel in the browser and by the API on the server. */
+export type TrackUser = { phone?: string; email?: string; name?: string };
 
 const CURRENCY = "BDT";
 const FBP_WAIT_MS = 1500;
@@ -25,6 +31,8 @@ let config: TrackingConfig | null = null;
 let choice: ConsentChoice | null = null;
 /** The page view of the page on screen, so that agreeing to cookies sends that same view (same id) to the pixels that were waiting. */
 let lastPageViewId: string | null = null;
+/** Set once the visitor gave a phone or email, and sent with every later event. */
+let knownUser: TrackUser | null = null;
 const listeners = new Set<() => void>();
 /** The visitor asked to change their choice (the footer link): the notice shows again. */
 let promptOpen = false;
@@ -81,13 +89,44 @@ export function getAdContext(): AdContext {
 }
 
 /** The pixel sets `_fbp` a moment after it loads; the first events wait for it so Meta can match them to the browser. */
+let waitedForPixelCookie = false;
 async function waitForPixelCookie(): Promise<void> {
-  if (!config?.metaPixelId || !consentOn() || readCookie(document.cookie, "_fbp")) return;
+  if (waitedForPixelCookie || !config?.metaPixelId || !consentOn() || readCookie(document.cookie, "_fbp")) return;
+  // Once per page load: a blocked pixel or a host that cannot hold cookies (localhost) must not slow every event.
+  waitedForPixelCookie = true;
   const until = Date.now() + FBP_WAIT_MS;
   while (Date.now() < until && !readCookie(document.cookie, "_fbp")) await new Promise((resolve) => setTimeout(resolve, 100));
 }
 
-async function postEvent(event: TrackEventName, eventId: string, items: TrackItem[], value: number, orderId: string | undefined): Promise<void> {
+/** Staff browsing with `?notrack=1`, crawlers: nothing is reported at all. */
+function suppressed(): boolean {
+  if (isBotUserAgent(navigator.userAgent)) return true;
+  try {
+    return noTrackFlag(window.location.search, window.localStorage);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The visitor gave a phone number or email (checkout, sign-in). The browser pixel gets it as advanced matching
+ * (the pixel hashes it) and every later event carries it to the API, which hashes it for Conversions API.
+ */
+export function identifyVisitor(user: TrackUser): void {
+  if (typeof window === "undefined" || !config || suppressed()) return;
+  knownUser = { ...knownUser, ...user };
+  if (!consentOn() || !config.metaPixelId) return;
+  const matching: MatchingData = { externalId: getVisitorId() };
+  const digits = knownUser.phone?.replace(/\D/g, "");
+  if (digits) matching.phone = digits.startsWith("880") ? digits : digits.startsWith("0") ? `88${digits}` : digits;
+  if (knownUser.email) matching.email = knownUser.email.trim().toLowerCase();
+  const words = (knownUser.name ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words[0]) matching.firstName = words[0];
+  if (words.length > 1) matching.lastName = words[words.length - 1] as string;
+  setAdvancedMatching(config.metaPixelId, matching);
+}
+
+async function postEvent(event: TrackEventName, eventId: string, items: TrackItem[], value: number, orderId: string | undefined, searchString: string | undefined): Promise<void> {
   await waitForPixelCookie();
   const context = getAdContext();
   const body = {
@@ -101,6 +140,8 @@ async function postEvent(event: TrackEventName, eventId: string, items: TrackIte
     value,
     currency: CURRENCY,
     ...(orderId ? { orderId } : {}),
+    ...(searchString ? { searchString } : {}),
+    ...(knownUser ? { user: knownUser } : {}),
     context,
   };
   await fetch(`${getApiBaseUrl()}/storefront/events`, {
@@ -120,15 +161,18 @@ async function postEvent(event: TrackEventName, eventId: string, items: TrackIte
 export function track(event: TrackEventName, payload: TrackPayload = {}): void {
   if (typeof window === "undefined" || !config) return;
   try {
+    if (suppressed()) return;
+    // A purchase is reported once per order in this browser, however often the page is reloaded or the handler runs.
+    if (event === "Purchase" && payload.eventId && !firstPurchaseReport(payload.eventId, window.sessionStorage)) return;
     const items = payload.items ?? [];
     const value = payload.value ?? itemsValue(items);
     const eventId = payload.eventId ?? newEventId();
     const orderId = event === "Purchase" ? eventId : undefined;
     if (event === "PageView") lastPageViewId = eventId;
     if (consentOn() && config.events[event]) {
-      sendToProviders(config, { event, eventId, items, value, currency: CURRENCY, ...(orderId ? { orderId } : {}), spa: payload.spa ?? false });
+      sendToProviders(config, { event, eventId, items, value, currency: CURRENCY, ...(orderId ? { orderId } : {}), spa: payload.spa ?? false, ...(payload.searchString ? { searchString: payload.searchString } : {}) });
     }
-    void postEvent(event, eventId, items, value, orderId).catch(() => {});
+    void postEvent(event, eventId, items, value, orderId, payload.searchString).catch(() => {});
   } catch {
     // tracking must never break the shop
   }

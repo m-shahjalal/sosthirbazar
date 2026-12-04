@@ -12,6 +12,7 @@ import { resolveMediaUrl } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
 import { HeroSlider } from "./home-sections";
+import { SafeImage } from "./safe-image";
 
 interface HeroBannerProps {
   onShowDeals: () => void;
@@ -20,13 +21,21 @@ interface HeroBannerProps {
 export function HeroBanner({ onShowDeals }: HeroBannerProps) {
   const settings = useStoreSettings();
   // Slides from the admin builder replace the classic hero; with none set the classic hero is unchanged.
-  if (settings.home.sections.slides.length > 0) return <HeroSlider />;
+  if (settings.home.sections.slides.length > 0) {
+    // The slides carry h2 headings (or none), so the page's one h1 is the brand line, read by screen readers and search engines.
+    return (
+      <>
+        <h1 className="sr-only">{settings.heroTitle || settings.storeName}</h1>
+        <HeroSlider />
+      </>
+    );
+  }
   return <ClassicHero onShowDeals={onShowDeals} />;
 }
 
 function ClassicHero({ onShowDeals }: HeroBannerProps) {
   const settings = useStoreSettings();
-  const { s } = useStoreText();
+  const { lang, s } = useStoreText();
   const images = settings.home.hero.images;
   const [active, setActive] = React.useState(0);
   return (
@@ -40,7 +49,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
               <span>{settings.heroBadge}</span>
             </div>
 
-            <h1 className="text-3xl font-bold leading-snug text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
+            <h1 className="text-3xl font-bold leading-[1.35] text-slate-900 sm:text-4xl lg:text-[42px]">
               {settings.heroTitle ? (
                 settings.heroTitle
               ) : (
@@ -50,7 +59,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
               )}
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">
               {settings.heroSubtitle}
             </p>
 
@@ -79,15 +88,17 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
             <div className="lg:col-span-5">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-xs">
                 {images.map((image, index) => (
-                  <img
-                    key={image.url}
-                    src={resolveMediaUrl(image.url) ?? image.url}
-                    alt={image.alt}
-                    width={800}
-                    height={600}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${index === active ? "opacity-100" : "opacity-0"}`}
-                  />
+                  <div key={image.url} className={`absolute inset-0 transition-opacity duration-500 ${index === active ? "opacity-100" : "opacity-0"}`}>
+                    <SafeImage
+                      src={resolveMediaUrl(image.url) ?? image.url}
+                      alt={image.alt}
+                      width={800}
+                      height={600}
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      iconClassName="size-16"
+                      className="size-full object-cover"
+                    />
+                  </div>
                 ))}
               </div>
               {images.length > 1 ? (
@@ -96,7 +107,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
                     <button
                       key={image.url}
                       type="button"
-                      aria-label={fill(s.shell.heroSlide, { number: String(index + 1) })}
+                      aria-label={fill(s.shell.heroSlide, { number: (index + 1).toLocaleString(lang === "bn" ? "bn-BD" : "en-US") })}
                       aria-current={index === active}
                       onClick={() => setActive(index)}
                       className="grid size-6 place-items-center"
@@ -114,7 +125,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
                 🥬
               </div>
               <h3 className="text-sm font-bold text-slate-900">{s.shell.freshTitle}</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 {s.shell.freshText}
               </p>
             </div>
@@ -124,7 +135,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
                 <IconTruckDelivery className="h-5 w-5" />
               </div>
               <h3 className="text-sm font-bold text-slate-900">{s.shell.fastTitle}</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 {s.shell.fastText}
               </p>
             </div>
@@ -134,7 +145,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
                 <IconShieldCheck className="h-5 w-5" />
               </div>
               <h3 className="text-sm font-bold text-slate-900">{s.shell.qualityTitle}</h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 {s.shell.qualityText}
               </p>
             </div>

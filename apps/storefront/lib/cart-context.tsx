@@ -13,6 +13,8 @@ interface CartContextValue {
   items: CartEntry[];
   cartCount: number;
   cartSubtotal: number;
+  /** False until the saved cart has been read: until then an empty cart only means "not loaded yet". */
+  hydrated: boolean;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   /** Set when an older cart was converted and something could not be kept. */
@@ -85,6 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [itemsMap, setItemsMap] = React.useState<Record<string, CartEntry>>({});
   const [cartOpen, setCartOpen] = React.useState(false);
   const [cartNotice, setCartNotice] = React.useState(false);
+  const [hydrated, setHydrated] = React.useState(false);
   // Writing waits until the saved cart has been read, or an empty cart would replace it.
   const loaded = React.useRef(false);
 
@@ -109,7 +112,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore storage read errors
       } finally {
-        if (!cancelled) loaded.current = true;
+        if (!cancelled) {
+          loaded.current = true;
+          setHydrated(true);
+        }
       }
     })();
     return () => {
@@ -165,6 +171,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         items,
         cartCount,
         cartSubtotal,
+        hydrated,
         cartOpen,
         setCartOpen,
         cartNotice,

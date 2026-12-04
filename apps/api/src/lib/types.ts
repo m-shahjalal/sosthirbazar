@@ -34,8 +34,6 @@ export interface Bindings {
   CF_PURGE_TOKEN?: string
   /** Base URL of the Cloudflare API. Tests point it at a stub; unset means the real one. */
   CF_API_BASE?: string
-  /** Signs homepage preview links (HMAC). A Worker secret, 32+ random characters. */
-  PREVIEW_SECRET?: string
   /** `on` when Cloudflare Image Resizing is enabled on the zone (srcset uses /cdn-cgi/image); anything else: plain URLs. */
   IMAGE_RESIZING?: string
   /** Public origin of the storefront (used for preview links and canonical URLs in the admin). */

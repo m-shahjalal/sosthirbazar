@@ -56,6 +56,7 @@ export interface StorefrontOption {
 
 export interface StorefrontVariant {
   id: string;
+  sku: string;
   titleBn: string;
   titleEn: string;
   price: number;
@@ -153,6 +154,8 @@ export interface OrderDetailResponse {
   placedAt: string;
   items: Array<{
     id: string;
+    variantId: string;
+    productId: string;
     productName: string;
     variantTitle: string | null;
     unitLabel: string;
@@ -176,9 +179,18 @@ export function formatBdt(amount: number, lang: "bn" | "en" = "bn"): string {
   return `৳${amount.toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
 }
 
-/** The label of a cart line's variant in the shop language, "" for a product without options. */
-export const variantTitleOf = (line: Pick<CartLine, "variantTitleBn" | "variantTitleEn">, lang: "bn" | "en") =>
-  lang === "bn" ? line.variantTitleBn : line.variantTitleEn;
+/**
+ * The label of a cart line's variant in the shop language, "" for a product without options. A title that only repeats
+ * the unit label (a "5 kg" option on a 5 kg pack) adds nothing next to it, so it is dropped.
+ */
+export const variantTitleOf = (
+  line: Pick<CartLine, "variantTitleBn" | "variantTitleEn" | "unitLabelBn" | "unitLabelEn">,
+  lang: "bn" | "en"
+) => {
+  const title = lang === "bn" ? line.variantTitleBn : line.variantTitleEn;
+  const unit = lang === "bn" ? line.unitLabelBn : line.unitLabelEn;
+  return title.trim() === unit.trim() ? "" : title;
+};
 
 export function getDiscountPercent(
   price: number,
@@ -272,6 +284,10 @@ export interface PromoValidation {
   code: string;
   name?: string;
   type?: string;
+  /** Why a refused code was refused (stable, see the API's validate route). */
+  reason?: string;
+  /** The minimum subtotal, set with the MIN_ORDER_NOT_MET reason. */
+  minOrderAmount?: number;
   discountAmount: number;
   freeDelivery: boolean;
   message: string;
@@ -414,6 +430,10 @@ export interface StorefrontSettingsResponse {
     trackAddToCart: boolean;
     trackInitiateCheckout: boolean;
     trackPurchase: boolean;
+    trackSearch?: boolean;
+    trackAddPaymentInfo?: boolean;
+    trackAddToWishlist?: boolean;
+    trackCompleteRegistration?: boolean;
     googleAnalyticsId: string;
     gtmContainerId: string;
     tiktokPixelId: string;
@@ -477,6 +497,10 @@ export interface StoreSettings {
   trackAddToCart: boolean;
   trackInitiateCheckout: boolean;
   trackPurchase: boolean;
+  trackSearch: boolean;
+  trackAddPaymentInfo: boolean;
+  trackAddToWishlist: boolean;
+  trackCompleteRegistration: boolean;
   googleAnalyticsId: string;
   gtmContainerId: string;
   tiktokPixelId: string;
@@ -504,10 +528,14 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   trackAddToCart: false,
   trackInitiateCheckout: false,
   trackPurchase: false,
+  trackSearch: false,
+  trackAddPaymentInfo: false,
+  trackAddToWishlist: false,
+  trackCompleteRegistration: false,
   googleAnalyticsId: "",
   gtmContainerId: "",
   tiktokPixelId: "",
-  requireConsent: true,
+  requireConsent: false,
   customerLogin: false,
 };
 
@@ -533,10 +561,14 @@ export function resolveStoreSettings(raw: StorefrontSettingsResponse | null, hom
     trackAddToCart: raw.tracking?.trackAddToCart === true,
     trackInitiateCheckout: raw.tracking?.trackInitiateCheckout === true,
     trackPurchase: raw.tracking?.trackPurchase === true,
+    trackSearch: raw.tracking?.trackSearch === true,
+    trackAddPaymentInfo: raw.tracking?.trackAddPaymentInfo === true,
+    trackAddToWishlist: raw.tracking?.trackAddToWishlist === true,
+    trackCompleteRegistration: raw.tracking?.trackCompleteRegistration === true,
     googleAnalyticsId: raw.tracking?.googleAnalyticsId?.trim() ?? "",
     gtmContainerId: raw.tracking?.gtmContainerId?.trim() ?? "",
     tiktokPixelId: raw.tracking?.tiktokPixelId?.trim() ?? "",
-    requireConsent: raw.tracking?.requireConsent !== false,
+    requireConsent: raw.tracking?.requireConsent === true,
     customerLogin: raw.customerLogin === true,
   };
 }

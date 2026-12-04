@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { activeFilters, listingHref, pageWindow, parseListing } from "./listing"
+import { activeFilters, listingHref, pageRedirect, pageWindow, parseListing } from "./listing"
 
 describe("parseListing", () => {
   it("defaults", () => {
@@ -44,3 +44,23 @@ describe("pageWindow", () => {
     expect(pageWindow(1, 10)).toEqual([1, 2, null, 10])
   })
 })
+
+describe("pageRedirect", () => {
+  it("leaves absent and valid pages alone", () => {
+    expect(pageRedirect(undefined, 3)).toBeNull();
+    expect(pageRedirect("1", 3)).toBeNull();
+    expect(pageRedirect("3", 3)).toBeNull();
+  });
+  it("sends a page past the end to the last page", () => {
+    expect(pageRedirect("99", 3)).toBe(3);
+    expect(pageRedirect("20000", 3)).toBe(3);
+    expect(pageRedirect("2", 0)).toBe(1);
+  });
+  it("sends a page below 1 or not a whole number to page 1", () => {
+    expect(pageRedirect("0", 3)).toBe(1);
+    expect(pageRedirect("-4", 3)).toBe(1);
+    expect(pageRedirect("abc", 3)).toBe(1);
+    expect(pageRedirect("1.5", 3)).toBe(1);
+    expect(pageRedirect(["9", "1"], 3)).toBe(3);
+  });
+});

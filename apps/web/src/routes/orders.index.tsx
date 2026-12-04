@@ -44,6 +44,7 @@ interface AdminOrder {
   placedAt: string
   itemCount: number
   allowedTransitions: string[]
+  awaitingPayment: { paymentId: string; senderNumber: string | null; transactionId: string | null; amount: number } | null
 }
 
 
@@ -54,7 +55,13 @@ const listSearch = createListSearch({
 
 export const Route = createFileRoute("/orders/")({
   staticData: { crumbs: [{ section: "sales", label: "admin.nav.orders" }] },
-  validateSearch: listSearch.validateSearch,
+  // `view=all` means the person chose to see every order; without it the list opens on new orders (the ones that need action).
+  validateSearch: (input: Record<string, unknown>) => ({ ...listSearch.validateSearch(input), ...(input.view === "all" ? { view: "all" as const } : {}) }),
+  beforeLoad: ({ search }) => {
+    if (search.view !== "all" && !search.filters?.status?.length) {
+      throw redirect({ to: "/orders", search: { ...search, filters: { ...search.filters, status: ["pending"] } }, replace: true })
+    }
+  },
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ deps }) => {
     const query = listSearch.toQuery(deps.search)
@@ -107,6 +114,20 @@ function OrdersPage() {
     }
   }
 
+  async function verifyPaid(order: AdminOrder) {
+    if (!order.awaitingPayment) return
+    setUpdating(order.id)
+    try {
+      await api.post(`/admin/orders/${order.id}/payments/${order.awaitingPayment.paymentId}/verify`, { status: "paid" })
+      toast.success(t("verifiedPaid", { number: order.orderNumber }))
+      await router.invalidate()
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : t("updateFailed"))
+    } finally {
+      setUpdating(null)
+    }
+  }
+
   const columns = useMemo<DataTableColumnDef<AdminOrder>[]>(
     () => [
       {
@@ -135,7 +156,7 @@ function OrdersPage() {
         cell: ({ row }) => (
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium">{row.original.customerName}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">{row.original.customerPhone}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{format.phone(row.original.customerPhone)}</span>
           </div>
         ),
       },
@@ -169,7 +190,24 @@ function OrdersPage() {
         accessorKey: "paymentStatus",
         header: t("payment"),
         enableSorting: false,
-        cell: ({ row }) => <PaymentStatusBadge status={row.original.paymentStatus} />,
+        cell: ({ row }) => {
+          const waiting = row.original.awaitingPayment
+          return (
+            <div className="flex min-w-0 flex-col items-start gap-1">
+              <PaymentStatusBadge status={row.original.paymentStatus} />
+              {waiting ? (
+                <>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {t("trxLine", { trx: waiting.transactionId ?? "-", sender: waiting.senderNumber ? format.phone(waiting.senderNumber) : "-" })} · {format.money(waiting.amount)}
+                  </span>
+                  <Button variant="outline" size="xs" disabled={updating === row.original.id} onClick={() => void verifyPaid(row.original)}>
+                    {t("verifyPaid")}
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          )
+        },
       },
       {
         id: "placedAt",
@@ -196,7 +234,7 @@ function OrdersPage() {
               {next ? (
                 <Button variant="outline" size="sm" disabled={busy} onClick={() => void advance(order)}>
                   {busy ? <Spinner /> : <CheckIcon aria-hidden="true" />}
-                  {t("markAs", { status: statusLabel(next) })}
+                  {t(`action.${next}`)}
                 </Button>
               ) : null}
               <Link
@@ -222,7 +260,7 @@ function OrdersPage() {
     query,
     pending,
     getRowId: (row) => row.id,
-    onQueryChange: (next) => void navigate({ search: listSearch.toSearch(next) }),
+    onQueryChange: (next) => void navigate({ search: { ...listSearch.toSearch(next), view: "all" } }),
   })
 
   return (
@@ -246,6 +284,25 @@ function OrdersPage() {
       }
       toolbar={
         data.all > 0 ? (
+          <div className="grid w-full gap-3">
+            <nav aria-label={t("viewsLabel")} className="flex flex-wrap gap-2">
+              <Link
+                to="/orders"
+                search={{ filters: { status: ["pending"] } }}
+                aria-current={search.view !== "all" && search.filters?.status?.join() === "pending" ? "page" : undefined}
+                className={buttonVariants({ variant: search.view !== "all" && search.filters?.status?.join() === "pending" ? "secondary" : "outline", size: "sm" })}
+              >
+                {t("viewNeedsAction")} ({format.number(data.facets.status.pending ?? 0)})
+              </Link>
+              <Link
+                to="/orders"
+                search={{ view: "all" }}
+                aria-current={search.view === "all" && !search.filters?.status?.length ? "page" : undefined}
+                className={buttonVariants({ variant: search.view === "all" && !search.filters?.status?.length ? "secondary" : "outline", size: "sm" })}
+              >
+                {t("viewAll")}
+              </Link>
+            </nav>
           <DataTableToolbar
             api={tableApi}
             searchId="q"
@@ -282,6 +339,7 @@ function OrdersPage() {
           >
             <DataTableViewOptions table={tableApi.table} />
           </DataTableToolbar>
+          </div>
         ) : null
       }
       table={

@@ -17,5 +17,8 @@
   "stockLeft": "{count, number}টি বাকি",
   "noImage": "ছবি নেই",
   "empty": "এখনো কোনো পণ্য নেই",
-  "emptyDescription": "বিক্রি শুরু করতে প্রথম পণ্যটি যোগ করুন।"
+  "emptyDescription": "বিক্রি শুরু করতে প্রথম পণ্যটি যোগ করুন।",
+  "type": "ধরন",
+  "typeVariable": "ভ্যারিয়েন্টসহ",
+  "typeSimple": "সাধারণ"
 }

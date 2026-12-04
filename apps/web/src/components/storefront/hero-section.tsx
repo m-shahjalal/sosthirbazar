@@ -9,6 +9,7 @@ import { Textarea } from "@bagdad/ui/elements/textarea"
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
+import { changed, useConfirmClose } from "../unsaved-guard"
 import { api, mediaUrl } from "../../lib/api"
 import { ImageUpload, SectionCard, useSaver } from "./shared"
 
@@ -82,8 +83,9 @@ function HeroDialog({ hero, onClose, onSaved }: { hero: Hero; onClose: () => voi
       onClose()
     }
   }
+  const close = useConfirmClose(() => changed(form, hero), onClose)
   return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
+    <Dialog open onOpenChange={(next) => (next ? null : void close())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{h("dialogTitle")}</DialogTitle>
@@ -169,7 +171,7 @@ function HeroDialog({ hero, onClose, onSaved }: { hero: Hero; onClose: () => voi
           </fieldset>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={() => void close()}>
             {t("cancel")}
           </Button>
           <Button type="button" disabled={busy || badgeLinkBad || ctaLinkBad} onClick={() => void save()}>

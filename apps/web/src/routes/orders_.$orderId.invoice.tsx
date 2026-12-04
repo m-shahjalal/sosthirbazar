@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { NotFoundState, PageContainer } from "@bagdad/ui/layout"
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router"
 import { PrinterIcon } from "lucide-react"
+import { useEffect } from "react"
 
 import { LoadError } from "../components/shared"
 import { ApiError, api } from "../lib/api"
@@ -73,6 +74,17 @@ function InvoicePage() {
   const { order, store } = Route.useLoaderData()
   const { format: paper } = Route.useSearch()
   const navigate = useNavigate()
+  // An invoice is paper: always the light theme on screen and in print, whatever the admin theme is. The dark tokens live
+  // on the root element, so it is switched back when the page is left.
+  useEffect(() => {
+    const root = document.documentElement
+    const previous = root.dataset.theme
+    root.dataset.theme = "light"
+    return () => {
+      if (previous === undefined) delete root.dataset.theme
+      else root.dataset.theme = previous
+    }
+  }, [])
   const receipt = paper === "receipt"
   const charge = order.payments.find((payment) => payment.kind === "charge")
   const methodName = charge ? ((lang === "bn" ? charge.methodNameBn : charge.methodNameEn) ?? charge.provider) : order.paymentMethod
@@ -80,8 +92,8 @@ function InvoicePage() {
   const itemName = (item: Invoice["items"][number]) => (item.variantTitle ? `${item.productName} - ${item.variantTitle}` : item.productName)
 
   return (
-    <div className="min-h-screen bg-muted/40 py-6 print:bg-white print:py-0">
-      <style>{`@media print { @page { size: ${receipt ? "80mm auto" : "A4"}; margin: ${receipt ? "4mm" : "14mm"}; } html, body { background: #fff !important; } }`}</style>
+    <div className="min-h-screen bg-neutral-100 py-6 text-neutral-900 print:bg-white print:py-0">
+      <style>{`@media print { @page { size: ${receipt ? "80mm auto" : "A4"}; margin: ${receipt ? "4mm" : "14mm"}; } html, body { background: #fff !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
       <div className="mx-auto mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 print:hidden">
         <Link to="/orders/$orderId" params={{ orderId: order.id }} className={buttonVariants({ variant: "outline" })}>
           {t("back")}
@@ -101,7 +113,7 @@ function InvoicePage() {
       </div>
       <main
         aria-label={t("title", { number: order.orderNumber })}
-        className={`relative mx-auto bg-background p-6 text-foreground shadow-sm print:shadow-none ${receipt ? "max-w-[80mm] text-xs print:p-0" : "max-w-3xl print:max-w-none print:p-0"}`}
+        className={`relative mx-auto bg-white p-6 text-neutral-900 shadow-sm print:shadow-none ${receipt ? "max-w-[80mm] text-xs print:p-0" : "max-w-3xl print:max-w-none print:p-0"}`}
       >
         {cancelled ? (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -111,8 +123,8 @@ function InvoicePage() {
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold">{store.storeName.trim() || brand}</h1>
-            <p className="text-muted-foreground">{[store.address, store.city].filter(Boolean).join(", ")}</p>
-            <p className="text-muted-foreground tabular-nums">{[store.hotline, store.email].filter(Boolean).join(" · ")}</p>
+            <p className="text-muted-foreground">{[store.address, store.city ? format.city(store.city) : ""].filter(Boolean).join(", ")}</p>
+            <p className="text-muted-foreground tabular-nums">{[store.hotline ? format.phone(store.hotline) : "", store.email].filter(Boolean).join(" · ")}</p>
             {store.binNumber ? <p className="font-medium tabular-nums">{t("bin", { number: store.binNumber })}</p> : null}
           </div>
           <div className={receipt ? "text-start" : "text-end"}>
@@ -130,8 +142,8 @@ function InvoicePage() {
         <section className="grid gap-1 text-sm">
           <h3 className="font-medium">{t("billTo")}</h3>
           <p>{order.customerName}</p>
-          <p className="tabular-nums">{order.customerPhone}</p>
-          {order.shippingAddress ? <p className="text-muted-foreground">{order.shippingAddress}</p> : null}
+          <p className="tabular-nums">{format.phone(order.customerPhone)}</p>
+          {order.shippingAddress ? <p className="text-muted-foreground">{format.address(order.shippingAddress)}</p> : null}
           {order.estimatedMinutes !== null ? (
             <p className="text-muted-foreground">
               {t("eta")}: {format.number(order.estimatedMinutes)} {lang === "bn" ? "মিনিট" : "min"}
