@@ -36,6 +36,34 @@
       "when": 1796330470881,
       "tag": "20261203204110_storefront_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796331322159,
+      "tag": "20261203205522_third_party_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796342400000,
+      "tag": "20261204000000_restore_fts_and_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796357593254,
+      "tag": "20261204041313_home_sections",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796358282188,
+      "tag": "20261204042442_tracking_consent_funnel",
+      "breakpoints": true
     }
   ]
 }

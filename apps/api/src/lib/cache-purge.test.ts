@@ -14,7 +14,7 @@ describe("purgeTags", () => {
     expect(calls.map(([url]) => url).sort()).toEqual(["http://stub.test/client/v4/zones/zone-a/purge_cache", "http://stub.test/client/v4/zones/zone-b/purge_cache"])
     const init = calls[0]?.[1]
     expect(init?.method).toBe("POST")
-    expect((init?.headers as Record<string, string>).authorization).toBe("Bearer secret-token")
+    expect((init?.headers as Record<string, string> | undefined)?.authorization).toBe("Bearer secret-token")
     expect(JSON.parse(String(init?.body))).toEqual({ tags: ["home", "menu:main"] })
   })
 

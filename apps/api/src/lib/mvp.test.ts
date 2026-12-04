@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { configProblems } from "../config/env"
 import type { Bindings } from "./types"
 import { hashRequest, idempotencyKeyPattern } from "./idempotency"
-import { recheckPromo } from "./order-edit"
+import { recheckPromo } from "../modules/admin/orders/edit-lines"
 import { windowStart } from "./rate-limit"
 
 describe("hashRequest", () => {

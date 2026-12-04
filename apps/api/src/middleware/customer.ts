@@ -3,7 +3,7 @@ import type { MiddlewareHandler } from "hono"
 
 import { createDb } from "../database/client"
 import { AppError } from "../lib/app-errors"
-import { CUSTOMER_COOKIE, type CustomerIdentity, readCustomerSession } from "../lib/customer-auth"
+import { CUSTOMER_COOKIE, type CustomerIdentity, readCustomerSession } from "../modules/account/customer-auth"
 import type { AppEnv } from "../lib/types"
 import { customerLoginEnabled } from "../services/sms"
 

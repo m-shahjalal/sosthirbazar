@@ -26,7 +26,8 @@ export const limits = {
   otpSendPhone: { max: 3, windowSeconds: 600 },
   otpSendClient: { max: 10, windowSeconds: 3600 },
   otpVerifyClient: { max: 30, windowSeconds: 600 },
-  analytics: { max: 120, windowSeconds: 60 },
+  /** Storefront events: a page view and a few shopping events per navigation. Generous, because mobile carriers share one address between many people. */
+  events: { max: 300, windowSeconds: 60 },
 } as const
 
 /** Start of the fixed window an instant falls in (epoch aligned, so every isolate agrees). */

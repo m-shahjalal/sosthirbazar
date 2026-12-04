@@ -5,6 +5,11 @@ import type { AppEnv } from "../lib/types"
 import { hit, type Limit } from "../lib/rate-limit"
 import { RateLimitedError } from "../lib/app-errors"
 
+/** The caller's real address as Cloudflare saw it, or undefined (locally there is none). Safe to send to an ad platform. */
+export function realClientIp(headers: Headers): string | undefined {
+  return headers.get("cf-connecting-ip") ?? undefined
+}
+
 /** The caller as Cloudflare sees it. Locally there is no such header and everyone shares one bucket. */
 export function clientId(headers: Headers): string {
   return headers.get("cf-connecting-ip") ?? "local"

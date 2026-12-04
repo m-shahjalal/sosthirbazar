@@ -21,3 +21,6 @@ export function rawBatchItem(d1: D1Database, query: SQL): BatchItem<"sqlite"> {
   }
   return item as unknown as BatchItem<"sqlite">
 }
+
+/** D1 batches need a non-empty tuple; callers build the statements as a plain array. */
+export const rawBatch = (items: BatchItem<"sqlite">[]) => items as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]

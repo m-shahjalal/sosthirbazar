@@ -68,7 +68,7 @@ describe("order lookup", () => {
     expect(last?.status).toBe(429)
     expect(Number(last?.headers.get("Retry-After"))).toBeGreaterThan(0)
     expect(last?.headers.get("Cache-Control")).toBe("private, no-store")
-    expect(((await last?.json()) as { code: string }).code).toBe("RATE_LIMITED")
+    expect(((await last?.json()) as { code: string } | undefined)?.code).toBe("RATE_LIMITED")
     // Another client has its own window.
     expect((await lookup("BG-000000-NOTHING", "01712345678", { "cf-connecting-ip": "203.0.113.10" })).status).toBe(404)
   })

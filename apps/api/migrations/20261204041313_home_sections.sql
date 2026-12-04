@@ -1,0 +1,1 @@
+ALTER TABLE `storefront_homepage` ADD `sections_json` text DEFAULT '' NOT NULL;

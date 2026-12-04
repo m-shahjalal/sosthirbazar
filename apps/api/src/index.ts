@@ -4,9 +4,10 @@ import { cors } from "hono/cors"
 import { configProblems } from "./config/env"
 import { registerOpenApiDocs } from "./config/open-api.config"
 import { createDb } from "./database/client"
-import { purgeCustomerAuth } from "./lib/customer-auth"
+import { purgeCustomerAuth } from "./modules/account/customer-auth"
 import { purgeKeys } from "./lib/idempotency"
 import { purgeCounters } from "./lib/rate-limit"
+import { pruneStorefrontAnalytics } from "./modules/admin/storefront/analytics"
 import type { AppEnv } from "./lib/types"
 import { publicCache } from "./middleware/cache"
 import { errorHandler } from "./middleware/error-handler"
@@ -52,13 +53,14 @@ const app = registerModules(baseApp).get("/", (c) => {
   })
 })
 
+export { app }
 export type AppType = typeof app
 
 export default {
   fetch: app.fetch,
-  /** Cron (wrangler.jsonc triggers): drops idempotency keys older than 24 hours rate limit windows that ended, and expired customer sessions and SMS codes. */
+  /** Cron (wrangler.jsonc triggers): drops idempotency keys older than 24 hours rate limit windows that ended, expired customer sessions and SMS codes, and storefront analytics older than 90 days. */
   async scheduled(_event: ScheduledController, env: AppEnv["Bindings"], ctx: ExecutionContext) {
     const db = createDb(env.DB)
-    ctx.waitUntil(Promise.all([purgeKeys(db), purgeCounters(db), purgeCustomerAuth(db)]))
+    ctx.waitUntil(Promise.all([purgeKeys(db), purgeCounters(db), purgeCustomerAuth(db), pruneStorefrontAnalytics(db)]))
   },
 }

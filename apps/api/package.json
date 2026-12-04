@@ -24,7 +24,10 @@
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:studio": "drizzle-kit studio",
-    "auth:create-owner": "node scripts/create-user.mjs"
+    "auth:create-owner": "node scripts/create-user.mjs",
+    "seed:demo": "node scripts/seed-demo/seed.mjs",
+    "seed:demo:images": "node scripts/seed-demo/fetch-images.mjs",
+    "lint": "biome lint --config-path=../.. src"
   },
   "dependencies": {
     "@hono/zod-openapi": "^0.19.5",

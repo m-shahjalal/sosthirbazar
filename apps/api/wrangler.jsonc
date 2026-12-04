@@ -7,6 +7,8 @@
   // Secrets (never in this file or the database):
   //   META_ACCESS_TOKEN  Meta Conversions API token. Production: `wrangler secret put META_ACCESS_TOKEN`.
   //                      Local: put META_ACCESS_TOKEN=... in apps/api/.dev.vars (git-ignored).
+  //   TIKTOK_ACCESS_TOKEN  TikTok Events API token (optional). `wrangler secret put TIKTOK_ACCESS_TOKEN`.
+  //   GA4_API_SECRET       GA4 Measurement Protocol API secret (optional, purchases only). `wrangler secret put GA4_API_SECRET`.
   "observability": { "enabled": true },
   //   BETTER_AUTH_SECRET Better Auth signing secret (32+ random chars). Production:
   //                      `wrangler secret put BETTER_AUTH_SECRET`. Local: apps/api/.dev.vars (see .dev.vars.example).

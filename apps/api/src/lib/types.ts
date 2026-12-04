@@ -11,6 +11,10 @@ export interface Bindings {
   RATE_LIMIT_BYPASS_TOKEN?: string
   /** Meta Conversions API token. A Worker secret (`wrangler secret put META_ACCESS_TOKEN`), never stored in the database. */
   META_ACCESS_TOKEN?: string
+  /** TikTok Events API access token. A Worker secret (`wrangler secret put TIKTOK_ACCESS_TOKEN`). Server-side TikTok events are off without it. */
+  TIKTOK_ACCESS_TOKEN?: string
+  /** GA4 Measurement Protocol API secret. A Worker secret (`wrangler secret put GA4_API_SECRET`). Server-side GA4 purchases are off without it. */
+  GA4_API_SECRET?: string
   /** Better Auth signing secret. A Worker secret (`wrangler secret put BETTER_AUTH_SECRET`), 32+ random chars. */
   BETTER_AUTH_SECRET: string
   /** Public base URL of this API, used for cookies and redirects. Default http://localhost:4000. */

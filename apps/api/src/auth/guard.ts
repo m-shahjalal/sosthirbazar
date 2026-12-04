@@ -29,9 +29,10 @@ export function requireAuth(options: { matrix?: boolean } = {}): MiddlewareHandl
     c.set("authUser", user)
 
     if (options.matrix) {
-      const path = new URL(c.req.url).pathname.replace(/^\/admin/, "")
+      // c.req.path is the decoded path Hono routes on (c.req.url stays percent-encoded and would let /admin/%73ettings through).
+      const path = c.req.path.replace(/^\/admin/i, "")
       const needed = requiredFor(c.req.method, path)
-      if (needed && !roleCan(role, needed)) return deny(c, 403, "You are not allowed to do this", "FORBIDDEN")
+      if (!roleCan(role, needed)) return deny(c, 403, "You are not allowed to do this", "FORBIDDEN")
     }
     return next()
   }

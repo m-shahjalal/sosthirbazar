@@ -65,15 +65,40 @@ export function parsePermission(permission: string): Permissions {
   return { [resource]: [action] } as Permissions
 }
 
+/** Owner-only: staff can read but never write settings, so this denies staff for any method. */
+const OWNER_ONLY: Permissions = { settings: ["write"] }
+
 /**
- * What /admin/<path> needs. Paths outside the table (nothing today) need only a signed-in user.
- * Reads need `read`, every other method `write` (and DELETE /products/:id needs `delete`).
+ * Canonical form of an admin path for permission lookup: percent-decoded (twice at most is not needed, once is what the
+ * router does), lower-cased, with duplicate slashes collapsed and dot segments resolved, so no spelling of a path can reach
+ * a handler without being mapped to the same segment. Returns the segments.
  */
-export function requiredFor(method: string, path: string): Permissions | null {
+function segmentsOf(path: string): string[] {
+  let decoded = path
+  try {
+    decoded = decodeURIComponent(path)
+  } catch {
+    // A malformed escape: keep it as is, it maps to no known segment and is denied.
+  }
+  const out: string[] = []
+  for (const part of decoded.toLowerCase().split("/")) {
+    if (part === "" || part === ".") continue
+    if (part === "..") out.pop()
+    else out.push(part)
+  }
+  return out
+}
+
+/**
+ * What /admin/<path> needs. `path` is relative to /admin. Reads need `read`, every other method `write` (and
+ * DELETE /products/:id needs `delete`). Deny by default: a segment not listed here (or no segment) is owner-only, so a
+ * new admin module cannot ship unprotected by forgetting this table.
+ */
+export function requiredFor(method: string, path: string): Permissions {
   const read = method === "GET" || method === "HEAD"
   const action = read ? "read" : "write"
-  if (method === "DELETE" && /^\/products\/[^/]+\/?$/.test(path)) return { product: ["delete"] }
-  const segment = path.split("/")[1]
+  const [segment, id, ...rest] = segmentsOf(path)
+  if (method === "DELETE" && segment === "products" && id && rest.length === 0) return { product: ["delete"] }
   switch (segment) {
     case "products":
     case "variants":
@@ -96,9 +121,8 @@ export function requiredFor(method: string, path: string): Permissions | null {
     case "menus":
     case "storefront":
     case "collections":
-    case "pages":
       return { storefront: [action] }
     default:
-      return null
+      return OWNER_ONLY
   }
 }

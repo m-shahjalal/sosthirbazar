@@ -45,6 +45,10 @@ export const trackingSettings = sqliteTable(
     metaTestEventCode: text("meta_test_event_code").notNull().default(""),
     metaEnabled: integer("meta_enabled", { mode: "boolean" }).notNull().default(false),
     googleAnalyticsId: text("google_analytics_id").notNull().default(""),
+    gtmContainerId: text("gtm_container_id").notNull().default(""),
+    tiktokPixelId: text("tiktok_pixel_id").notNull().default(""),
+    /** When on (the default) the storefront asks before loading third-party trackers or sending server-side events. */
+    requireConsent: integer("require_consent", { mode: "boolean" }).notNull().default(true),
     updatedAt: updatedAt(),
   },
   (table) => [check("tracking_settings_single_row", sql`${table.id} = 1`)],
@@ -74,6 +78,8 @@ export const storefrontHomepage = sqliteTable(
     announcementHref: text("announcement_href").notNull().default(""),
     heroCtaLabel: text("hero_cta_label").notNull().default(""),
     heroCtaHref: text("hero_cta_href").notNull().default(""),
+    /** USP bar, promo banners and hero slides as JSON (validated by homeSectionsSchema in lib/storefront-editor.ts). Empty means none set. */
+    sectionsJson: text("sections_json").notNull().default(""),
     updatedAt: updatedAt(),
   },
   (table) => [check("storefront_homepage_single_row", sql`${table.id} = 1`)],
