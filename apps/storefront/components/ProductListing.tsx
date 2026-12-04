@@ -11,11 +11,12 @@ import {
   LISTING_PATH,
   LISTING_SORTS,
   listingHref,
+  parsePrice,
   pageWindow,
   type ListingSort,
   type ListingState,
 } from "@/lib/listing";
-import { localText, type BilingualText, type NavCategory, type StorefrontProduct } from "@/lib/storefront-api";
+import { formatBdt, localText, type BilingualText, type NavCategory, type StorefrontProduct } from "@/lib/storefront-api";
 import { fill, useStoreText } from "@/lib/text";
 import { ProductCard } from "./ProductCard";
 
@@ -70,6 +71,17 @@ export function ProductListing({ categories, current, collectionTitle, unknownCa
   if (collectionTitle) chips.push({ key: "collection", label: localText(collectionTitle, lang), href: listingHref({ ...state, collection: "", page: 1 }) });
   if (state.q) chips.push({ key: "q", label: fill(s.filters.searchChip, { query: state.q }), href: listingHref({ ...state, q: "", page: 1 }) });
   if (state.deals) chips.push({ key: "deals", label: s.shell.dealsOnly, href: listingHref({ ...state, deals: false, page: 1 }) });
+
+  if (state.priceMin !== null || state.priceMax !== null) {
+    const range =
+      state.priceMin !== null && state.priceMax !== null
+        ? `${formatBdt(state.priceMin, lang)} - ${formatBdt(state.priceMax, lang)}`
+        : state.priceMin !== null
+          ? fill(s.filters.priceFrom, { min: formatBdt(state.priceMin, lang) })
+          : fill(s.filters.priceUpTo, { max: formatBdt(state.priceMax ?? 0, lang) });
+    chips.push({ key: "price", label: fill(s.filters.priceChip, { range }), href: listingHref({ ...state, priceMin: null, priceMax: null, page: 1 }) });
+  }
+  if (state.inStock) chips.push({ key: "inStock", label: s.filters.inStockOnly, href: listingHref({ ...state, inStock: false, page: 1 }) });
 
   const panel = <FilterPanel categories={categories} trail={trail} state={state} />;
 
@@ -342,6 +354,24 @@ function FilterPanel({ categories, trail, state }: { categories: NavCategory[]; 
         </button>
       </div>
 
+      <PriceRange state={state} />
+
+      <div>
+        <h3 className="mb-2 text-sm font-bold text-slate-900">{s.filters.availability}</h3>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={state.inStock}
+          onClick={() => router.push(listingHref({ ...state, inStock: !state.inStock, page: 1 }))}
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-1 text-start text-sm font-semibold text-slate-800 hover:text-emerald-700"
+        >
+          {s.filters.inStockOnly}
+          <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${state.inStock ? "bg-emerald-600" : "bg-slate-300"}`}>
+            <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${state.inStock ? "start-[1.125rem]" : "start-0.5"}`} />
+          </span>
+        </button>
+      </div>
+
       <div>
         <h3 className="mb-2 text-sm font-bold text-slate-900">{s.filters.category}</h3>
         <Link
@@ -352,6 +382,48 @@ function FilterPanel({ categories, trail, state }: { categories: NavCategory[]; 
           {s.filters.allCategories}
         </Link>
         {renderTree(categories, 0)}
+      </div>
+    </div>
+  );
+}
+
+/** Min and max price in taka. Shows Bangla digits in Bangla; accepts either kind. Applies on blur or Enter by writing the URL. */
+function PriceRange({ state }: { state: ListingState }) {
+  const { lang, s } = useStoreText();
+  const locale = lang === "bn" ? "bn-BD" : "en-US";
+  const router = useRouter();
+  const show = (value: number | null) => (value === null ? "" : value.toLocaleString(locale, { useGrouping: false }));
+  const [min, setMin] = React.useState(show(state.priceMin));
+  const [max, setMax] = React.useState(show(state.priceMax));
+  React.useEffect(() => {
+    setMin(show(state.priceMin));
+    setMax(show(state.priceMax));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.priceMin, state.priceMax, locale]);
+
+  const apply = () => {
+    let priceMin = parsePrice(min);
+    let priceMax = parsePrice(max);
+    if (priceMin !== null && priceMax !== null && priceMin > priceMax) [priceMin, priceMax] = [priceMax, priceMin];
+    setMin(show(priceMin));
+    setMax(show(priceMax));
+    if (priceMin === state.priceMin && priceMax === state.priceMax) return;
+    router.push(listingHref({ ...state, priceMin, priceMax, page: 1 }));
+  };
+  const onKey = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      apply();
+    }
+  };
+  const field = "h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-600";
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-bold text-slate-900">{s.filters.price}</h3>
+      <div className="flex items-center gap-2">
+        <input type="text" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} onBlur={apply} onKeyDown={onKey} placeholder={s.filters.priceMin} aria-label={s.filters.priceMin} className={field} />
+        <span aria-hidden="true" className="text-slate-500">-</span>
+        <input type="text" inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value)} onBlur={apply} onKeyDown={onKey} placeholder={s.filters.priceMax} aria-label={s.filters.priceMax} className={field} />
       </div>
     </div>
   );

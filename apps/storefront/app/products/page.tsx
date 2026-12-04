@@ -3,7 +3,7 @@ import { ProductListing } from "@/components/ProductListing";
 import { findCategory } from "@/lib/category-tree";
 import { LISTING_PAGE_SIZE, parseListing } from "@/lib/listing";
 import { getServerText } from "@/lib/server-lang";
-import { fetchNavigation, fetchProductList, fetchStorefrontCatalog, fetchStorefrontSettings, localText } from "@/lib/storefront-api";
+import { fetchNavigation, fetchProductList, fetchStorefrontSettings, localText } from "@/lib/storefront-api";
 
 export const dynamic = "force-dynamic";
 
@@ -27,15 +27,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const nav = await fetchNavigation();
   const collection = state.collection ? (await fetchStorefrontSettings()).home.collections.find((row) => row.slug === state.collection) : undefined;
   const found = state.category && !collection ? findCategory(nav.categories, state.category) : null;
-  let slugs: string[] | undefined;
-  if (collection) {
-    // The API lists by slug, the collection holds ids: map them through the catalog (up to the API's 60).
-    const byId = new Map((await fetchStorefrontCatalog())?.products.map((product) => [product.id, product.slug]));
-    slugs = collection.productIds.map((id) => byId.get(id)).filter((slug): slug is string => Boolean(slug)).slice(0, 60);
-  }
   // An unknown category or collection lists nothing rather than silently listing everything.
   const unknown = Boolean((state.category && !found && !collection) || (state.collection && !collection));
-  const list = unknown ? null : slugs?.length === 0 ? null : await fetchProductList({ ...state, category: collection ? "" : state.category, slugs, pageSize: LISTING_PAGE_SIZE });
+  const list = unknown ? null : await fetchProductList({ ...state, category: collection ? "" : state.category, pageSize: LISTING_PAGE_SIZE });
   return (
     <ProductListing
       categories={nav.categories}

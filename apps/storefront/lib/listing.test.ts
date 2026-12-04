@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { listingHref, pageWindow, parseListing } from "./listing"
+import { activeFilters, listingHref, pageWindow, parseListing } from "./listing"
 
 describe("parseListing", () => {
   it("defaults", () => {
-    expect(parseListing({})).toEqual({ q: "", category: "", collection: "", sort: "featured", deals: false, page: 1 })
+    expect(parseListing({})).toEqual({ q: "", category: "", collection: "", sort: "featured", deals: false, priceMin: null, priceMax: null, inStock: false, page: 1 })
   })
   it("reads values and ignores junk", () => {
-    expect(parseListing({ q: "  rice   oil ", sort: "price_desc", deals: "true", page: "3" })).toEqual({ q: "rice oil", category: "", collection: "", sort: "price_desc", deals: true, page: 3 })
+    expect(parseListing({ q: "  rice   oil ", sort: "price_desc", deals: "true", page: "3" })).toEqual({ q: "rice oil", category: "", collection: "", sort: "price_desc", deals: true, priceMin: null, priceMax: null, inStock: false, page: 3 })
     expect(parseListing({ sort: "hack", page: "-2", deals: "1" })).toMatchObject({ sort: "featured", page: 1, deals: false })
     expect(parseListing({ page: ["4", "5"] }).page).toBe(4)
   })
@@ -20,6 +20,18 @@ describe("listingHref", () => {
   })
   it("writes a canonical query", () => {
     expect(listingHref({ q: "rice", category: "oil", sort: "discount", deals: true, page: 2 })).toBe("/products?q=rice&category=oil&sort=discount&deals=true&page=2")
+  })
+})
+
+describe("price and stock", () => {
+  it("parses Bangla digits and swaps a reversed range", () => {
+    expect(parseListing({ price_min: "৫০০", price_max: "১০০", in_stock: "1" })).toMatchObject({ priceMin: 100, priceMax: 500, inStock: true })
+    expect(parseListing({ price_min: "abc", price_max: "-4" })).toMatchObject({ priceMin: null, priceMax: null })
+  })
+  it("writes them and counts one price filter", () => {
+    const state = parseListing({ price_min: "10", price_max: "20", in_stock: "true" })
+    expect(listingHref(state)).toBe("/products?price_min=10&price_max=20&in_stock=1")
+    expect(activeFilters(state)).toBe(2)
   })
 })
 

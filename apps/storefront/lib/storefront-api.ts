@@ -223,6 +223,11 @@ export async function fetchProductList(params: {
   q?: string;
   sort?: string;
   deals?: boolean;
+  /** Home collection slug. */
+  collection?: string;
+  priceMin?: number | null;
+  priceMax?: number | null;
+  inStock?: boolean;
   /** Only these product slugs (wishlist, recently viewed). */
   slugs?: string[];
   page?: number;
@@ -233,6 +238,10 @@ export async function fetchProductList(params: {
   if (params.q) query.set("q", params.q);
   if (params.sort && params.sort !== "featured") query.set("sort", params.sort);
   if (params.deals) query.set("deals", "true");
+  if (params.collection) query.set("collection", params.collection);
+  if (params.priceMin != null) query.set("price_min", String(params.priceMin));
+  if (params.priceMax != null) query.set("price_max", String(params.priceMax));
+  if (params.inStock) query.set("in_stock", "1");
   if (params.slugs) query.set("slugs", params.slugs.join(","));
   query.set("page", String(params.page ?? 1));
   query.set("pageSize", String(params.pageSize ?? 24));

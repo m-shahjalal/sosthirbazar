@@ -17,5 +17,13 @@
   "remove": "মুছুন: {name}",
   "showResults": "{count}টি পণ্য দেখুন",
   "sort": "সাজান",
-  "searchChip": "খোঁজ: {query}"
+  "searchChip": "খোঁজ: {query}",
+  "price": "মূল্য (টাকা)",
+  "priceMin": "সর্বনিম্ন",
+  "priceMax": "সর্বোচ্চ",
+  "priceChip": "মূল্য: {range}",
+  "priceFrom": "{min} থেকে",
+  "priceUpTo": "{max} পর্যন্ত",
+  "availability": "প্রাপ্যতা",
+  "inStockOnly": "শুধু স্টকে আছে"
 }

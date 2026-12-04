@@ -1,3 +1,5 @@
+import { normalizeDigits } from "./list-params"
+
 /** URL state of the product listing (/products): category, search, sort, deals-only and page. The server renders from it, links change it. */
 
 export const LISTING_SORTS = ["featured", "price_asc", "price_desc", "discount"] as const
@@ -14,22 +16,41 @@ export interface ListingState {
   collection: string
   sort: ListingSort
   deals: boolean
+  /** Taka; null means no bound. */
+  priceMin: number | null
+  priceMax: number | null
+  inStock: boolean
   page: number
 }
 
 type Input = Record<string, string | string[] | undefined>
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
+/** A price in taka from user text or a URL value (Bangla or Latin digits); null for anything that is not a whole amount. */
+export function parsePrice(raw: string | string[] | undefined): number | null {
+  const text = normalizeDigits((one(raw) ?? "").trim())
+  if (!/^\d{1,8}$/.test(text)) return null
+  return Number(text)
+}
+
+const flag = (raw: string | string[] | undefined) => one(raw) === "true" || one(raw) === "1"
+
 /** Forgiving parse: anything unknown falls back to the default. */
 export function parseListing(input: Input): ListingState {
   const sort = LISTING_SORTS.find((candidate) => candidate === one(input.sort)) ?? "featured";
   const page = Number(one(input.page));
+  let priceMin = parsePrice(input.price_min)
+  let priceMax = parsePrice(input.price_max)
+  if (priceMin !== null && priceMax !== null && priceMin > priceMax) [priceMin, priceMax] = [priceMax, priceMin]
   return {
     q: (one(input.q) ?? "").replace(/\s+/g, " ").trim().slice(0, 100),
     category: (one(input.category) ?? "").trim().slice(0, 200),
     collection: (one(input.collection) ?? "").trim().slice(0, 200),
     sort,
     deals: one(input.deals) === "true",
+    priceMin,
+    priceMax,
+    inStock: flag(input.in_stock),
     page: Number.isInteger(page) && page >= 1 && page <= 10_000 ? page : 1,
   }
 }
@@ -42,13 +63,16 @@ export function listingHref(state: Partial<ListingState> = {}): string {
   if (state.collection) out.set("collection", state.collection)
   if (state.sort && state.sort !== "featured") out.set("sort", state.sort)
   if (state.deals) out.set("deals", "true")
+  if (state.priceMin != null) out.set("price_min", String(state.priceMin))
+  if (state.priceMax != null) out.set("price_max", String(state.priceMax))
+  if (state.inStock) out.set("in_stock", "1")
   if (state.page && state.page > 1) out.set("page", String(state.page))
   const query = out.toString()
   return query ? `${LISTING_PATH}?${query}` : LISTING_PATH
 }
 
-/** How many filters narrow the list (search, category, deals); sort and page do not count. */
-export const activeFilters = (state: ListingState) => Number(Boolean(state.q)) + Number(Boolean(state.category)) + Number(Boolean(state.collection)) + Number(state.deals)
+/** How many filters narrow the list (search, category, collection, deals, price range, in stock); sort and page do not count. */
+export const activeFilters = (state: ListingState) => Number(Boolean(state.q)) + Number(Boolean(state.category)) + Number(Boolean(state.collection)) + Number(state.deals) + Number(state.priceMin !== null || state.priceMax !== null) + Number(state.inStock)
 
 /** Page numbers to show: first, last, and two around the current one, with `null` for a gap. */
 export function pageWindow(page: number, count: number): (number | null)[] {

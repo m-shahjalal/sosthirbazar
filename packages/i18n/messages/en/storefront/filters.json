@@ -17,5 +17,13 @@
   "remove": "Remove: {name}",
   "showResults": "Show {count} products",
   "sort": "Sort",
-  "searchChip": "Search: {query}"
+  "searchChip": "Search: {query}",
+  "price": "Price (BDT)",
+  "priceMin": "Min",
+  "priceMax": "Max",
+  "priceChip": "Price: {range}",
+  "priceFrom": "from {min}",
+  "priceUpTo": "up to {max}",
+  "availability": "Availability",
+  "inStockOnly": "In stock only"
 }
