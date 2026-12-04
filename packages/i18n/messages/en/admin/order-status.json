@@ -1,0 +1,9 @@
+{
+  "pending": "New",
+  "confirmed": "Confirmed",
+  "processing": "Packing",
+  "out_for_delivery": "Out for delivery",
+  "delivered": "Delivered",
+  "cancelled": "Cancelled",
+  "refunded": "Refunded"
+}

@@ -1,0 +1,28 @@
+{
+  "title": "পেমেন্ট",
+  "codHint": "অর্ডার হাতে পেয়ে নগদে পরিশোধ করুন।",
+  "manualHint": "নিচের পরিমাণ আমাদের {method} নম্বরে পাঠান, তারপর আপনার নম্বর আর TrxID দিন।",
+  "sendTo": "যে নম্বরে টাকা পাঠাবেন",
+  "accountType": "অ্যাকাউন্টের ধরন",
+  "accountTypes": {
+    "personal": "পার্সোনাল",
+    "agent": "এজেন্ট",
+    "merchant": "মার্চেন্ট"
+  },
+  "amountToSend": "পাঠানোর পরিমাণ",
+  "senderNumber": "আপনার {method} নম্বর (যে নম্বর থেকে পাঠিয়েছেন)",
+  "senderPlaceholder": "01XXXXXXXXX",
+  "transactionId": "ট্রানজেকশন আইডি (TrxID)",
+  "transactionPlaceholder": "যেমন 9AB3XK21",
+  "transactionHelp": "টাকা পাঠানোর পরের মেসেজে এটি পাবেন।",
+  "fee": "{method} ফি",
+  "feeBadge": "ফি {amount}",
+  "feeNote": "পাঠানোর পরিমাণের মধ্যে ধরা আছে।",
+  "noMethods": "এই মুহূর্তে কোনো পেমেন্ট পদ্ধতি চালু নেই। অনুগ্রহ করে দোকানে ফোন করুন।",
+  "senderInvalid": "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।",
+  "transactionInvalid": "পেমেন্টের মেসেজ থেকে TrxID দিন (৬ থেকে ৩২টি অক্ষর বা সংখ্যা)।",
+  "transactionDuplicate": "এই TrxID আগেই ব্যবহার হয়েছে। মিলিয়ে দেখুন, অথবা দোকানে ফোন করুন।",
+  "unavailable": "এই পেমেন্ট পদ্ধতি আর পাওয়া যাচ্ছে না। অন্যটি বেছে নিন।",
+  "copy": "কপি",
+  "copied": "কপি হয়েছে"
+}

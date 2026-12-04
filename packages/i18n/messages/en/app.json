@@ -1,0 +1,31 @@
+{
+  "app": {
+    "title": "Bagdad Store"
+  },
+  "home": {
+    "heading": "Welcome",
+    "description": "This content comes from a shared package.",
+    "records": "Records",
+    "updated": "Updated"
+  },
+  "locale": {
+    "label": "Language",
+    "en": "English",
+    "bn": "বাংলা"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "showcase": {
+    "title": "Component showcase",
+    "search": "Search sections"
+  },
+  "notFound": {
+    "title": "Page not found"
+  },
+  "error": {
+    "title": "Something went wrong"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Sign in",
+  "subtitle": "Enter your mobile number and we will text you a code.",
+  "phone": "Mobile number",
+  "phonePlaceholder": "01712345678",
+  "sendCode": "Send code",
+  "sending": "Sending...",
+  "codeTitle": "Enter the code",
+  "codeSent": "We sent a 6 digit code to {phone}.",
+  "code": "6 digit code",
+  "verify": "Sign in",
+  "verifying": "Checking...",
+  "resend": "Send a new code",
+  "resendIn": "Send a new code in {seconds}s",
+  "changePhone": "Use a different number",
+  "guestNote": "You do not need an account to order. Sign in to see your past orders and fill in checkout faster.",
+  "backToShop": "Back to shopping",
+  "disabled": "Sign in is not available right now. You can still order as a guest.",
+  "errors": {
+    "invalidPhone": "Enter a valid mobile number, like 01712345678.",
+    "invalidCode": "Enter the 6 digit code.",
+    "wrong": "That code is not right. {count} tries left.",
+    "expired": "The code expired. Ask for a new one.",
+    "locked": "Too many wrong codes. Try again in {minutes} minutes.",
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "cooldown": "A code was just sent. You can ask for another in {seconds} seconds.",
+    "blocked": "This number cannot sign in. Please contact the store.",
+    "smsFailed": "We could not send the SMS. Please try again in a moment.",
+    "generic": "Something went wrong. Please try again."
+  }
+}

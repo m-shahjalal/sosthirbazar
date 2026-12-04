@@ -1,0 +1,20 @@
+{
+  "badge": "Order tracking",
+  "title": "Order #{number}",
+  "total": "Total",
+  "cancelled": "This order was cancelled.",
+  "steps": {
+    "pending": "Order received",
+    "confirmed": "Confirmed",
+    "processing": "Packing",
+    "out_for_delivery": "Out for delivery",
+    "delivered": "Delivered"
+  },
+  "address": "Delivery address",
+  "items": "Items ordered",
+  "shopMore": "Keep shopping",
+  "subtotal": "Items total",
+  "discount": "Discount",
+  "delivery": "Delivery",
+  "free": "Free"
+}

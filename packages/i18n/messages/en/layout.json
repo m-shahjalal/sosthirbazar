@@ -1,0 +1,34 @@
+{
+  "skipToContent": "Skip to main content",
+  "mainNavigation": "Main navigation",
+  "toggleSidebar": "Toggle sidebar",
+  "breadcrumb": "Breadcrumb",
+  "back": "Back",
+  "backTo": "Back to {name}",
+  "breadcrumbMore": "Show hidden pages",
+  "loadingPage": "Loading page",
+  "loadingContent": "Loading content",
+  "settingsSections": "Settings sections",
+  "formActions": "Form actions",
+  "additionalInfo": "Additional information",
+  "state": {
+    "forbidden": {
+      "title": "You do not have access",
+      "description": "Your account is not allowed to view this page. Ask an administrator for access."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "description": "This page could not be loaded. Try again in a moment.",
+      "retry": "Try again",
+      "reference": "Reference: {id}"
+    },
+    "empty": {
+      "title": "Nothing here yet",
+      "description": "There is no content to show on this page."
+    }
+  }
+}

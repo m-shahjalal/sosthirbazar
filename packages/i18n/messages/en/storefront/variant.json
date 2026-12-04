@@ -1,0 +1,22 @@
+{
+  "chooseOption": "Choose {name}",
+  "options": "Options",
+  "packSize": "Pack size: {unit}",
+  "inStock": "In stock",
+  "outOfStock": "Out of stock",
+  "lowStock": "Only {count} left",
+  "backorder": "In stock to order",
+  "approximateWeight": "Approximate weight. The pack has a fixed price.",
+  "approximateBadge": "About",
+  "soldOutButton": "Out of stock right now",
+  "addToCart": "Add to cart ({price})",
+  "inCart": "{count} already in your cart",
+  "from": "From {price}",
+  "chooseOptions": "Choose options",
+  "unavailableOption": "{value} (out of stock)",
+  "add": "Add",
+  "off": "{percent}% off",
+  "quantity": "Quantity",
+  "decrease": "Decrease quantity",
+  "increase": "Increase quantity"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Options",
+  "description": "Reusable options such as Weight, Size or Pack. Values of an option create variants.",
+  "add": "Add option",
+  "addTitle": "Add an option",
+  "addDescription": "Give it a name in both languages, then add its values.",
+  "search": "Search options",
+  "empty": "No options yet",
+  "emptyDescription": "Add an option, for example Weight, to sell a product in several sizes.",
+  "created": "{name} was added"
+}

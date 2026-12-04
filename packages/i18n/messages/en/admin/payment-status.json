@@ -1,0 +1,6 @@
+{
+  "pending": "Unpaid",
+  "paid": "Paid",
+  "failed": "Failed",
+  "refunded": "Refunded"
+}

@@ -1,0 +1,21 @@
+{
+  "title": "ফিল্টার",
+  "clear": "ফিল্টার মুছুন",
+  "count": "{count}",
+  "loading": "পণ্য হালনাগাদ হচ্ছে",
+  "open": "ফিল্টার",
+  "openCount": "ফিল্টার ({count})",
+  "close": "ফিল্টার বন্ধ করুন",
+  "searchWithin": "ফলাফলের মধ্যে খুঁজুন",
+  "searchPlaceholder": "পণ্যের নাম লিখুন",
+  "searchSubmit": "খুঁজুন",
+  "category": "ক্যাটাগরি",
+  "allCategories": "সব ক্যাটাগরি",
+  "offers": "অফার",
+  "active": "সক্রিয় ফিল্টার",
+  "clearAll": "সব মুছুন",
+  "remove": "মুছুন: {name}",
+  "showResults": "{count}টি পণ্য দেখুন",
+  "sort": "সাজান",
+  "searchChip": "খোঁজ: {query}"
+}

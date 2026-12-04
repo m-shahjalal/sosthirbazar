@@ -1,0 +1,9 @@
+{
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "close": "Close",
+  "retry": "Try again",
+  "actionFailed": "The action failed. Please try again.",
+  "contentFailed": "This content could not be shown.",
+  "typeToConfirm": "Type {text} to confirm"
+}

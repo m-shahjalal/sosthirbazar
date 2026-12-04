@@ -1,0 +1,11 @@
+{
+  "account": "Account",
+  "role": {
+    "owner": "Owner",
+    "staff": "Staff"
+  },
+  "signOut": "Sign out",
+  "signOutFailed": "Could not sign out. Please try again.",
+  "forbidden": "Your role does not allow this action. Ask the owner.",
+  "ownerOnly": "Only the owner can do this."
+}

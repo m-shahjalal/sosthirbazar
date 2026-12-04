@@ -1,0 +1,21 @@
+{
+  "title": "Products",
+  "description": "{count, plural, =0 {No products yet} one {# product} other {# products}}",
+  "add": "Add product",
+  "search": "Search by name, SKU or barcode",
+  "tableLabel": "Products",
+  "variants": "Variants",
+  "priceFrom": "Price from",
+  "priceTo": "Price to",
+  "variantsCount": "{count, plural, one {# variant} other {# variants}}",
+  "singleVariant": "Single variant",
+  "image": "Image",
+  "product": "Product",
+  "category": "Category",
+  "price": "Price",
+  "stock": "Stock",
+  "stockLeft": "{count, number} left",
+  "noImage": "No image",
+  "empty": "No products yet",
+  "emptyDescription": "Add your first product to start selling."
+}

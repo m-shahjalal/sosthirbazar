@@ -1,0 +1,22 @@
+{
+  "title": "Orders",
+  "description": "{count, plural, =0 {No orders yet} one {# order} other {# orders}}",
+  "search": "Name, phone or order no.",
+  "tableLabel": "Orders",
+  "number": "Order",
+  "customer": "Customer",
+  "items": "Items",
+  "amount": "Amount",
+  "payment": "Payment",
+  "date": "Date",
+  "open": "Open order {number}",
+  "markAs": "Mark as {status}",
+  "updated": "Order {number} is now {status}",
+  "updateFailed": "Could not update the order. Please try again.",
+  "empty": "No orders yet",
+  "emptyDescription": "Orders placed on the storefront will appear here.",
+  "verification": "Verification",
+  "create": "Create order",
+  "awaiting": "Awaiting verification",
+  "notAwaiting": "Nothing to verify"
+}

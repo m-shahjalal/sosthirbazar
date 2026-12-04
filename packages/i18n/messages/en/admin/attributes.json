@@ -1,0 +1,16 @@
+{
+  "title": "Attributes",
+  "description": "Facts about a product, such as brand, origin or organic. They do not create variants; customers can filter the shop by the ones you turn on.",
+  "add": "Add attribute",
+  "addTitle": "Add an attribute",
+  "addDescription": "Give it a name in both languages, then add its values.",
+  "search": "Search attributes",
+  "empty": "No attributes yet",
+  "emptyDescription": "Add an attribute, for example Origin, so customers can filter by it.",
+  "created": "{name} was added",
+  "filter": "Use as a storefront filter",
+  "filterDescription": "Customers can narrow the shop by this attribute.",
+  "filterBadge": "Filter",
+  "filterOn": "{name} is now a storefront filter",
+  "filterOff": "{name} is no longer a storefront filter"
+}

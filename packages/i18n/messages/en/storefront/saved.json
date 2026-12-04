@@ -1,0 +1,11 @@
+{
+  "wishlist": "Wishlist",
+  "wishlistCount": "Wishlist ({count})",
+  "add": "Add {name} to wishlist",
+  "remove": "Remove {name} from wishlist",
+  "emptyTitle": "Your wishlist is empty",
+  "emptyHint": "Tap the heart on a product to save it here.",
+  "recent": "Recently viewed",
+  "metaTitle": "Wishlist",
+  "unavailable": "Some saved products are no longer available."
+}

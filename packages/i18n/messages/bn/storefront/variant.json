@@ -1,0 +1,22 @@
+{
+  "chooseOption": "{name} বেছে নিন",
+  "options": "অপশন",
+  "packSize": "প্যাক সাইজ: {unit}",
+  "inStock": "স্টকে আছে",
+  "outOfStock": "স্টক শেষ",
+  "lowStock": "মাত্র {count}টি বাকি",
+  "backorder": "অর্ডার করলে পাবেন",
+  "approximateWeight": "ওজন আনুমানিক। প্যাকটির দাম নির্দিষ্ট।",
+  "approximateBadge": "আনুমানিক",
+  "soldOutButton": "বর্তমানে স্টকে নেই",
+  "addToCart": "কার্টে যোগ করুন ({price})",
+  "inCart": "ইতোমধ্যে {count}টি আপনার কার্টে আছে",
+  "from": "{price} থেকে",
+  "chooseOptions": "অপশন বাছাই করুন",
+  "unavailableOption": "{value} (স্টক শেষ)",
+  "add": "যোগ করুন",
+  "off": "{percent}% ছাড়",
+  "quantity": "পরিমাণ",
+  "decrease": "পরিমাণ কমান",
+  "increase": "পরিমাণ বাড়ান"
+}

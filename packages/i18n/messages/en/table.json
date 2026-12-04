@@ -1,0 +1,88 @@
+{
+  "scrollable": "{label} (scrollable)",
+  "rowCount": "{count, plural, one {# row} other {# rows}}",
+  "loading": "Loading data",
+  "empty": {
+    "title": "Nothing here yet",
+    "description": "There are no records to show."
+  },
+  "noResults": {
+    "title": "No results",
+    "description": "No rows match the current search or filters.",
+    "reset": "Reset filters"
+  },
+  "error": {
+    "title": "Could not load data",
+    "description": "Something went wrong while loading the data.",
+    "retry": "Try again"
+  },
+  "selectAll": "Select all rows on this page",
+  "selectRow": "Select row",
+  "rowActions": "Row actions",
+  "columnHeader": {
+    "sortedAscending": "sorted ascending",
+    "sortedDescending": "sorted descending",
+    "shiftHint": "Hold Shift to sort by several columns"
+  },
+  "toolbar": {
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "reset": "Reset",
+    "filterBy": "Filter by {title}",
+    "selectedCount": "{count, number} selected",
+    "clearFilter": "Clear filter",
+    "noOptions": "No options"
+  },
+  "viewOptions": {
+    "label": "View",
+    "title": "Columns",
+    "description": "Choose which columns are shown."
+  },
+  "pagination": {
+    "label": "Pagination",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {page, number} of {pages, number}",
+    "selectedOfTotal": "{selected, number} of {total, number} selected",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page"
+  },
+  "sortList": {
+    "label": "Sort",
+    "title": "Sort order",
+    "empty": "No sorting applied.",
+    "addColumn": "Add a column to sort by",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "toggleDirection": "Change direction of {column}",
+    "remove": "Remove sort on {column}",
+    "reset": "Reset sorting",
+    "limit": "You can sort by up to {max, number} columns."
+  },
+  "actionBar": {
+    "region": "Bulk actions",
+    "selected": "{count, plural, one {# row selected} other {# rows selected}}",
+    "clear": "Clear selection",
+    "failed": "The action failed. Try again.",
+    "working": "Working"
+  },
+  "export": {
+    "label": "Export",
+    "working": "Exporting",
+    "failed": "Export failed. Try again."
+  },
+  "savedViews": {
+    "label": "Views",
+    "title": "Saved views",
+    "empty": "No saved views yet.",
+    "loading": "Loading saved views",
+    "nameLabel": "View name",
+    "save": "Save current view",
+    "apply": "Apply view {name}",
+    "remove": "Delete view {name}",
+    "failed": "Saved views are unavailable right now.",
+    "saved": "View saved",
+    "removed": "View deleted"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "updated": "Your cart was updated after a change to the catalog. Some items were removed, please check it.",
+  "dismiss": "Dismiss",
+  "unavailable": "{name} is not available any more.",
+  "viewCart": "View full cart",
+  "title": "Your cart",
+  "itemCount": "{count} items",
+  "continueShopping": "Continue shopping",
+  "clear": "Clear cart",
+  "summary": "Order summary",
+  "lineTotal": "Line total",
+  "deliveryNote": "The final delivery fee is shown at checkout for your zone.",
+  "metaTitle": "Cart"
+}

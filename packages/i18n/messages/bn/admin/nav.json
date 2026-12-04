@@ -1,0 +1,22 @@
+{
+  "general": "সাধারণ",
+  "catalog": "ক্যাটালগ",
+  "sales": "বিক্রয়",
+  "onlineStore": "অনলাইন স্টোর",
+  "system": "সিস্টেম",
+  "dashboard": "ড্যাশবোর্ড",
+  "inventory": "ইনভেন্টরি",
+  "products": "পণ্য",
+  "categories": "ক্যাটাগরি",
+  "orders": "অর্ডার",
+  "customers": "গ্রাহক",
+  "discounts": "ডিসকাউন্ট",
+  "reports": "রিপোর্ট",
+  "storefront": "অনলাইন স্টোর",
+  "homepage": "হোমপেজ",
+  "storefrontPage": "স্টোরফ্রন্ট",
+  "menus": "মেনু",
+  "deliveryZones": "ডেলিভারি এলাকা",
+  "tracking": "মেটা পিক্সেল ও ট্র্যাকিং",
+  "settings": "সেটিংস"
+}

@@ -1,0 +1,9 @@
+{
+  "pending": "নতুন",
+  "confirmed": "নিশ্চিত",
+  "processing": "প্যাকিং চলছে",
+  "out_for_delivery": "ডেলিভারিতে",
+  "delivered": "ডেলিভারি সম্পন্ন",
+  "cancelled": "বাতিল",
+  "refunded": "রিফান্ড"
+}

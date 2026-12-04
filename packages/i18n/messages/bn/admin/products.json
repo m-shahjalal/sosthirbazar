@@ -1,0 +1,21 @@
+{
+  "title": "পণ্য",
+  "description": "{count, plural, =0 {এখনো কোনো পণ্য নেই} other {মোট #টি পণ্য}}",
+  "add": "পণ্য যোগ করুন",
+  "search": "নাম, SKU বা বারকোড দিয়ে খুঁজুন",
+  "tableLabel": "পণ্যের তালিকা",
+  "variants": "ভ্যারিয়েন্ট",
+  "priceFrom": "সর্বনিম্ন দাম",
+  "priceTo": "সর্বোচ্চ দাম",
+  "variantsCount": "{count, plural, other {#টি ভ্যারিয়েন্ট}}",
+  "singleVariant": "একটি ভ্যারিয়েন্ট",
+  "image": "ছবি",
+  "product": "পণ্য",
+  "category": "ক্যাটাগরি",
+  "price": "দাম",
+  "stock": "স্টক",
+  "stockLeft": "{count, number}টি বাকি",
+  "noImage": "ছবি নেই",
+  "empty": "এখনো কোনো পণ্য নেই",
+  "emptyDescription": "বিক্রি শুরু করতে প্রথম পণ্যটি যোগ করুন।"
+}

@@ -1,0 +1,91 @@
+{
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "more": "More"
+  },
+  "calendar": {
+    "navigation": "Calendar navigation",
+    "previousMonth": "Go to the previous month",
+    "nextMonth": "Go to the next month",
+    "chooseMonth": "Choose the month",
+    "chooseYear": "Choose the year",
+    "today": "Today, {date}",
+    "selected": "{date}, selected",
+    "todaySelected": "Today, {date}, selected"
+  },
+  "carousel": {
+    "previous": "Previous slide",
+    "next": "Next slide"
+  },
+  "codeBlock": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "combobox": {
+    "clear": "Clear",
+    "toggle": "Show options",
+    "remove": "Remove"
+  },
+  "command": {
+    "title": "Command palette",
+    "description": "Search for a command to run",
+    "search": "Search commands"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "messageScroller": {
+    "toEnd": "Scroll to the end",
+    "toStart": "Scroll to the start"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "goToPrevious": "Go to the previous page",
+    "goToNext": "Go to the next page",
+    "morePages": "More pages"
+  },
+  "questionnaire": {
+    "previous": "Previous",
+    "skip": "Skip",
+    "next": "Next",
+    "submit": "Submit"
+  },
+  "sheet": {
+    "close": "Close"
+  },
+  "sidebar": {
+    "title": "Sidebar",
+    "description": "Navigation sidebar for small screens",
+    "toggle": "Toggle sidebar"
+  },
+  "slider": {
+    "minimum": "Minimum value",
+    "maximum": "Maximum value"
+  },
+  "sortable": {
+    "handle": "Drag to reorder {name}",
+    "keyboardHint": "Press Space to pick up, the arrow keys to move, Space to drop, Escape to cancel.",
+    "treeHint": "Alt with the arrow keys moves an item: up and down within its level, right to indent, left to outdent.",
+    "pickedUp": "{name} picked up, position {position} of {total}.",
+    "movedTo": "{name} moved to position {position} of {total}, level {level}.",
+    "dropped": "{name} dropped at position {position} of {total}, level {level}.",
+    "cancelled": "Reordering cancelled, {name} returned to position {position}.",
+    "indent": "Indent {name}",
+    "outdent": "Outdent {name}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "level": "Level {level}",
+    "tooDeep": "{name} cannot go deeper than level {max}.",
+    "list": "Sortable list",
+    "tree": "Sortable tree"
+  },
+  "spinner": {
+    "loading": "Loading"
+  },
+  "toast": {
+    "close": "Close notification",
+    "region": "Notifications"
+  }
+}

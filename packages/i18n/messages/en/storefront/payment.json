@@ -1,0 +1,28 @@
+{
+  "title": "Payment",
+  "codHint": "Pay in cash when your order arrives.",
+  "manualHint": "Send the amount below to our {method} number, then enter your number and the TrxID.",
+  "sendTo": "Send money to",
+  "accountType": "Account type",
+  "accountTypes": {
+    "personal": "Personal",
+    "agent": "Agent",
+    "merchant": "Merchant"
+  },
+  "amountToSend": "Amount to send",
+  "senderNumber": "Your {method} number (the one you sent from)",
+  "senderPlaceholder": "01XXXXXXXXX",
+  "transactionId": "Transaction ID (TrxID)",
+  "transactionPlaceholder": "For example 9AB3XK21",
+  "transactionHelp": "You get it in the message after sending money.",
+  "fee": "{method} fee",
+  "feeBadge": "Fee {amount}",
+  "feeNote": "Included in the amount to send.",
+  "noMethods": "No payment method is available right now. Please call the store.",
+  "senderInvalid": "Enter a valid mobile number, like 01712345678.",
+  "transactionInvalid": "Enter the TrxID from your payment message (6 to 32 letters or digits).",
+  "transactionDuplicate": "This TrxID was already used. Check it, or call the store.",
+  "unavailable": "This payment method is not available any more. Please choose another.",
+  "copy": "Copy",
+  "copied": "Copied"
+}

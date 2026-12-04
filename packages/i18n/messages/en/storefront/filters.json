@@ -1,0 +1,21 @@
+{
+  "title": "Filter by",
+  "clear": "Clear filters",
+  "count": "{count}",
+  "loading": "Updating products",
+  "open": "Filters",
+  "openCount": "Filters ({count})",
+  "close": "Close filters",
+  "searchWithin": "Search within results",
+  "searchPlaceholder": "Product name",
+  "searchSubmit": "Search",
+  "category": "Category",
+  "allCategories": "All categories",
+  "offers": "Offers",
+  "active": "Active filters",
+  "clearAll": "Clear all",
+  "remove": "Remove: {name}",
+  "showResults": "Show {count} products",
+  "sort": "Sort",
+  "searchChip": "Search: {query}"
+}

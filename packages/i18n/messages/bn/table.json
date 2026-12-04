@@ -1,0 +1,88 @@
+{
+  "scrollable": "{label} (স্ক্রল করা যাবে)",
+  "rowCount": "{count, plural, one {# টি সারি} other {# টি সারি}}",
+  "loading": "তথ্য লোড হচ্ছে",
+  "empty": {
+    "title": "এখানে এখনো কিছু নেই",
+    "description": "দেখানোর মতো কোনো রেকর্ড নেই।"
+  },
+  "noResults": {
+    "title": "কোনো ফলাফল নেই",
+    "description": "বর্তমান অনুসন্ধান বা ফিল্টারের সাথে কোনো সারি মেলেনি।",
+    "reset": "ফিল্টার মুছুন"
+  },
+  "error": {
+    "title": "তথ্য আনা যায়নি",
+    "description": "তথ্য লোড করার সময় কিছু একটা ভুল হয়েছে।",
+    "retry": "আবার চেষ্টা করুন"
+  },
+  "selectAll": "এই পাতার সব সারি নির্বাচন করুন",
+  "selectRow": "সারি নির্বাচন করুন",
+  "rowActions": "সারির কাজ",
+  "columnHeader": {
+    "sortedAscending": "ছোট থেকে বড় ক্রমে সাজানো",
+    "sortedDescending": "বড় থেকে ছোট ক্রমে সাজানো",
+    "shiftHint": "একাধিক কলামে সাজাতে Shift চেপে ধরুন"
+  },
+  "toolbar": {
+    "search": "অনুসন্ধান",
+    "clearSearch": "অনুসন্ধান মুছুন",
+    "reset": "রিসেট",
+    "filterBy": "{title} অনুযায়ী ফিল্টার",
+    "selectedCount": "{count, number} টি নির্বাচিত",
+    "clearFilter": "ফিল্টার মুছুন",
+    "noOptions": "কোনো বিকল্প নেই"
+  },
+  "viewOptions": {
+    "label": "প্রদর্শন",
+    "title": "কলাম",
+    "description": "কোন কলামগুলো দেখানো হবে তা বেছে নিন।"
+  },
+  "pagination": {
+    "label": "পাতা নির্বাচন",
+    "rowsPerPage": "প্রতি পাতায় সারি",
+    "pageOf": "পাতা {page, number} / {pages, number}",
+    "selectedOfTotal": "{total, number} এর মধ্যে {selected, number} টি নির্বাচিত",
+    "first": "প্রথম পাতা",
+    "previous": "আগের পাতা",
+    "next": "পরের পাতা",
+    "last": "শেষ পাতা"
+  },
+  "sortList": {
+    "label": "সাজানো",
+    "title": "সাজানোর ক্রম",
+    "empty": "কোনো সাজানো প্রয়োগ করা হয়নি।",
+    "addColumn": "সাজানোর জন্য কলাম যোগ করুন",
+    "ascending": "ছোট থেকে বড়",
+    "descending": "বড় থেকে ছোট",
+    "toggleDirection": "{column} এর ক্রম বদলান",
+    "remove": "{column} এর সাজানো সরান",
+    "reset": "সাজানো মুছুন",
+    "limit": "সর্বোচ্চ {max, number} টি কলামে সাজানো যায়।"
+  },
+  "actionBar": {
+    "region": "একসাথে করার কাজ",
+    "selected": "{count, plural, one {# টি সারি নির্বাচিত} other {# টি সারি নির্বাচিত}}",
+    "clear": "নির্বাচন মুছুন",
+    "failed": "কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।",
+    "working": "কাজ চলছে"
+  },
+  "export": {
+    "label": "এক্সপোর্ট",
+    "working": "এক্সপোর্ট হচ্ছে",
+    "failed": "এক্সপোর্ট হয়নি। আবার চেষ্টা করুন।"
+  },
+  "savedViews": {
+    "label": "ভিউ",
+    "title": "সংরক্ষিত ভিউ",
+    "empty": "এখনো কোনো ভিউ সংরক্ষণ করা হয়নি।",
+    "loading": "সংরক্ষিত ভিউ লোড হচ্ছে",
+    "nameLabel": "ভিউয়ের নাম",
+    "save": "বর্তমান ভিউ সংরক্ষণ করুন",
+    "apply": "{name} ভিউ প্রয়োগ করুন",
+    "remove": "{name} ভিউ মুছুন",
+    "failed": "সংরক্ষিত ভিউ এই মুহূর্তে পাওয়া যাচ্ছে না।",
+    "saved": "ভিউ সংরক্ষণ করা হয়েছে",
+    "removed": "ভিউ মুছে ফেলা হয়েছে"
+  }
+}

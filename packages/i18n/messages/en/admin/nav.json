@@ -1,0 +1,22 @@
+{
+  "general": "General",
+  "catalog": "Catalog",
+  "sales": "Sales",
+  "onlineStore": "Online store",
+  "system": "System",
+  "dashboard": "Dashboard",
+  "inventory": "Inventory",
+  "products": "Products",
+  "categories": "Categories",
+  "orders": "Orders",
+  "customers": "Customers",
+  "discounts": "Discounts",
+  "reports": "Reports",
+  "storefront": "Online store",
+  "homepage": "Homepage",
+  "storefrontPage": "Storefront",
+  "menus": "Menus",
+  "deliveryZones": "Delivery zones",
+  "tracking": "Meta Pixel & tracking",
+  "settings": "Settings"
+}

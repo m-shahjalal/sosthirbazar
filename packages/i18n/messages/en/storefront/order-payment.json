@@ -1,0 +1,12 @@
+{
+  "method": "Payment: {method}",
+  "pending": "Payment pending verification",
+  "pendingNote": "We will confirm your order after we check your payment.",
+  "paid": "Payment received",
+  "failed": "We could not verify your payment. The store will contact you.",
+  "cod": "Pay in cash on delivery",
+  "paymentFee": "{method} fee",
+  "sentTo": "Sent to {number}",
+  "cancelled": "Payment cancelled",
+  "refunded": "Payment refunded"
+}

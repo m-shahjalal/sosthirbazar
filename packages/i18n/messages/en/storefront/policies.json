@@ -1,0 +1,109 @@
+{
+  "back": "Back to the store",
+  "delivery": {
+    "metaTitle": "Delivery policy | {name}",
+    "metaDescription": "Delivery rules, charges, areas and times at {name}.",
+    "title": "Delivery policy",
+    "sections": [
+      {
+        "heading": "Delivery area",
+        "paragraphs": [
+          "We currently deliver to selected areas of Dhaka. Choose your delivery zone at checkout."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "Delivery charge",
+        "paragraphs": [],
+        "items": [
+          "Each zone has its own delivery charge.",
+          "Orders of 1,000 taka or more get free delivery (in selected zones).",
+          "The charge of your zone is shown automatically at checkout."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Delivery time",
+        "paragraphs": [],
+        "items": [
+          "Delivery usually takes 45 to 90 minutes after your order is confirmed.",
+          "Deliveries run from 8am to 10pm.",
+          "Peak hours or bad weather can cause a short delay."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Delivery slot",
+        "paragraphs": [
+          "At checkout you can choose a preferred slot (morning, noon or evening)."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "If you do not accept the order",
+        "paragraphs": [
+          "If you do not accept the products at delivery, our team will contact you and arrange another delivery."
+        ],
+        "items": [],
+        "ordered": false
+      }
+    ]
+  },
+  "returns": {
+    "metaTitle": "Return policy | {name}",
+    "metaDescription": "How returns and refunds work at {name}.",
+    "title": "Return policy",
+    "contactLink": "Go to the contact page",
+    "sections": [
+      {
+        "heading": "Our promise",
+        "paragraphs": [
+          "{name} is committed to supplying fresh, good quality products. If something is wrong we will act at once."
+        ],
+        "items": [],
+        "ordered": false
+      },
+      {
+        "heading": "When a return is accepted",
+        "paragraphs": [],
+        "items": [
+          "The product arrives rotten, spoiled or unfit to eat.",
+          "The delivered product does not match what you ordered.",
+          "The packaging is badly damaged.",
+          "The weight or quantity is clearly short."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "How to return",
+        "paragraphs": [],
+        "items": [
+          "Check the products when they are delivered.",
+          "Tell the delivery person or contact us if something is wrong.",
+          "Take a photo of the problem (we may ask you to send it).",
+          "We verify it and give a replacement or a refund."
+        ],
+        "ordered": true
+      },
+      {
+        "heading": "Refund policy",
+        "paragraphs": [],
+        "items": [
+          "For a cash on delivery order, you get credit on your next order or a replacement.",
+          "Refunds for online payments are processed within 3 to 5 working days."
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Contact",
+        "paragraphs": [
+          "For any problem, visit our contact page or call us directly."
+        ],
+        "items": [],
+        "ordered": false
+      }
+    ]
+  }
+}
