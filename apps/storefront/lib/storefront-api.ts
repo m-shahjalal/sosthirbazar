@@ -486,7 +486,7 @@ export interface StoreSettings {
   customerLogin: boolean;
 }
 
-export const DEFAULT_STORE_NAME = "বাগদাদ স্টোর";
+export const DEFAULT_STORE_NAME = "স্বস্তির বাজার";
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   home: EMPTY_HOME,
@@ -495,7 +495,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   heroBadge: "১০০% বাছাইকৃত তাজা ও খাঁটি বাজার",
   heroTitle: "",
   heroSubtitle:
-    "বাগদাদ স্টোর-এ পাচ্ছেন বাছাইকৃত তাজা সবজি, দেশি মিনিকেট ও চিনিগুঁড়া চাল, খাঁটি দুধ-ডিম, মাছ-মাংস এবং নিত্যপ্রয়োজনীয় সব গ্রোসারি পণ্য সাশ্রয়ী মূল্যে।",
+    "স্বস্তির বাজার-এ পাচ্ছেন বাছাইকৃত তাজা সবজি, দেশি মিনিকেট ও চিনিগুঁড়া চাল, খাঁটি দুধ-ডিম, মাছ-মাংস এবং নিত্যপ্রয়োজনীয় সব গ্রোসারি পণ্য সাশ্রয়ী মূল্যে।",
   hotline: "০৯৬১২-০০০০০০",
   freeDeliveryText: "১,০০০৳+ অর্ডারে ফ্রি ডেলিভারি সুবিধা",
   metaPixelId: "",

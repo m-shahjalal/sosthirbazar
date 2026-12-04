@@ -130,8 +130,8 @@ describe("locale helpers", () => {
 
 describe("translations", () => {
   it("translates in both locales", () => {
-    expect(render("en", <Title />)).toBe("Bagdad Store");
-    expect(render("bn", <Title />)).toBe("বাগদাদ স্টোর");
+    expect(render("en", <Title />)).toBe("Sosthir Bazar");
+    expect(render("bn", <Title />)).toBe("স্বস্তির বাজার");
   });
 
   it("throws on a missing key", () => {

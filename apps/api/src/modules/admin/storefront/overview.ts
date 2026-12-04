@@ -278,7 +278,7 @@ export async function readStorefrontOverview(
   return {
     days,
     profile: {
-      storeName: profileRow?.name?.trim() || "Bagdad",
+      storeName: profileRow?.name?.trim() || "Sosthir Bazar",
       status: published > 0 ? "published" : "draft",
       visibility: "public",
       lastUpdated,

@@ -6,7 +6,7 @@ export function registerOpenApiDocs(app: AppHono) {
   app.doc("/openapi.json", {
     openapi: "3.1.0",
     info: {
-      title: "Bagdad API",
+      title: "Sosthir Bazar API",
       version: "0.1.0",
       description: "Cloudflare Workers + Hono + D1 + Kysely + R2 API",
     },
