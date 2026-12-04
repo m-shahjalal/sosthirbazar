@@ -244,6 +244,10 @@ function TrackingPage() {
               <form.AppField name="metaEnabled">
                 {(field) => <field.SwitchField disabled={!canSave} label={t("enabled")} description={t("enabledDescription")} />}
               </form.AppField>
+              <form.Subscribe selector={(state) => state.values.metaEnabled}>
+                {(metaOn) =>
+                  metaOn ? (
+                    <>
               <FieldRow>
                 <form.AppField name="metaPixelId">
                   {(field) => <field.TextField disabled={!canSave} label={t("pixelId")} placeholder="123456789012345" autoComplete="off" />}
@@ -270,9 +274,16 @@ function TrackingPage() {
                 </div>
                 <p className="text-sm text-muted-foreground">{t("tokenNote")}</p>
               </div>
+                    </>
+                  ) : null
+                }
+              </form.Subscribe>
             </CardContent>
           </Card>
 
+          <form.Subscribe selector={(state) => state.values.metaEnabled}>
+            {(metaOn) =>
+              metaOn ? (
           <Card>
             <CardHeader>
               <CardTitle>{t("eventsTitle")}</CardTitle>
@@ -288,6 +299,9 @@ function TrackingPage() {
               ))}
             </CardContent>
           </Card>
+              ) : null
+            }
+          </form.Subscribe>
 
           <Card>
             <CardHeader>
