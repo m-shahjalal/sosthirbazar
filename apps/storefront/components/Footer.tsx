@@ -51,7 +51,7 @@ export function Footer() {
   const askConsent = trackingConfig.requireConsent && hasThirdPartyTrackers(trackingConfig);
   const locale = lang === "bn" ? "bn-BD" : "en-US";
   const link = "inline-flex min-h-11 items-center text-sm text-white/75 transition-colors hover:text-white hover:underline sm:min-h-9";
-  const heading = "text-xs font-bold uppercase tracking-[0.12em] text-emerald-300";
+  const heading = "text-xs font-bold uppercase text-emerald-300";
   const phone = info.hotline || settings.hotline;
   const about = info.about || s.shell.footerAbout;
   const social = info.social.filter((item) => item.platform in SOCIAL);

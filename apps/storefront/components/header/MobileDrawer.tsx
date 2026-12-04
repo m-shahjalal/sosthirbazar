@@ -160,7 +160,7 @@ function DrawerItem({ node, depth }: { node: NavNode; depth: number }) {
   const { lang } = useStoreText();
   const tone =
     depth === 0
-      ? "text-[0.8125rem] font-extrabold uppercase tracking-[.04em] text-slate-900"
+      ? "text-[0.8125rem] font-extrabold uppercase text-slate-900"
       : depth === 1
         ? "text-xs font-semibold text-slate-800 hover:text-accent"
         : "text-xs font-normal text-slate-600 hover:text-slate-900";

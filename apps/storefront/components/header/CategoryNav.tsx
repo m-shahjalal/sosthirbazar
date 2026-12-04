@@ -66,7 +66,7 @@ export function CategoryNav() {
 }
 
 const topLink = (open: boolean) =>
-  `relative flex h-full items-center px-4 text-sm font-semibold uppercase tracking-widest transition-colors ${
+  `relative flex h-full items-center px-4 text-sm font-semibold uppercase transition-colors ${
     open ? "text-white" : "text-white/80 hover:text-white"
   }`;
 
@@ -206,7 +206,7 @@ function FeatureTile({ item, onNavigate }: { item: NavNode; onNavigate: () => vo
       {image ? <img src={image} alt="" width={304} height={288} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
       <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/20 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-6">
-        <p className="mb-1 text-xs font-bold uppercase tracking-widest text-white/75">{s.nav.explore}</p>
+        <p className="mb-1 text-xs font-bold uppercase text-white/75">{s.nav.explore}</p>
         <p className="text-2xl font-bold leading-tight text-white">{label}</p>
         <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
           {s.nav.shopAll}

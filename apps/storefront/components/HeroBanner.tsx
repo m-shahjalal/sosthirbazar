@@ -40,7 +40,7 @@ function ClassicHero({ onShowDeals }: HeroBannerProps) {
               <span>{settings.heroBadge}</span>
             </div>
 
-            <h1 className="text-3xl font-bold leading-snug tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
+            <h1 className="text-3xl font-bold leading-snug text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
               {settings.heroTitle ? (
                 settings.heroTitle
               ) : (

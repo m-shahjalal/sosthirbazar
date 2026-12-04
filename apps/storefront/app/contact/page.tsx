@@ -62,7 +62,7 @@ export default async function ContactPage() {
             <IconPhone className="h-5 w-5 text-emerald-700" />
           </span>
           <div>
-            <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-0.5 text-xs font-semibold uppercase text-slate-400">
               {c.phone}
             </p>
             <p className="text-sm font-semibold text-slate-900">
@@ -87,7 +87,7 @@ export default async function ContactPage() {
             <IconBrandWhatsapp className="h-5 w-5 text-green-700" />
           </span>
           <div>
-            <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-0.5 text-xs font-semibold uppercase text-slate-400">
               {c.whatsapp}
             </p>
             <p className="text-sm font-semibold text-slate-900">
@@ -112,7 +112,7 @@ export default async function ContactPage() {
             <IconBrandFacebook className="h-5 w-5 text-blue-700" />
           </span>
           <div>
-            <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-0.5 text-xs font-semibold uppercase text-slate-400">
               {c.facebook}
             </p>
             <p className="text-sm font-semibold text-slate-900">
@@ -135,7 +135,7 @@ export default async function ContactPage() {
             <IconMail className="h-5 w-5 text-emerald-700" />
           </span>
           <div className="min-w-0">
-            <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.email}</p>
+            <p className="mb-0.5 text-xs font-semibold uppercase text-slate-500">{c.email}</p>
             <p className="break-all text-sm font-semibold text-slate-900">{info.email}</p>
             <p className="mt-1 text-xs text-slate-500">{c.emailHint}</p>
           </div>
@@ -148,7 +148,7 @@ export default async function ContactPage() {
             <IconMapPin className="h-5 w-5 text-emerald-700" />
           </span>
           <div>
-            <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-0.5 text-xs font-semibold uppercase text-slate-400">
               {c.address}
             </p>
             <p className="text-sm font-semibold text-slate-900">{address || c.addressDefault}</p>
