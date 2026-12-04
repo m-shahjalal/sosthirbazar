@@ -1,4 +1,5 @@
 import { useTranslations } from "@bagdad/i18n"
+import { useCallback } from "react"
 
 import { ApiError } from "./api"
 
@@ -9,9 +10,9 @@ import { ApiError } from "./api"
 export function useApiErrorText() {
   const codes = useTranslations("admin.apiErrors")
   const common = useTranslations("admin.common")
-  return (error: unknown): string => {
+  return useCallback((error: unknown): string => {
     if (!(error instanceof ApiError)) return common("saveFailed")
     if (error.code && codes.has(error.code as never)) return codes(error.code as never)
     return error.message
-  }
+  }, [codes, common])
 }
