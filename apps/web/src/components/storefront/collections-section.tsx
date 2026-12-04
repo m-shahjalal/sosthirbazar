@@ -20,6 +20,8 @@ export interface CollectionRow {
   slug: string
   titleBn: string
   titleEn: string | null
+  descriptionBn: string | null
+  descriptionEn: string | null
   type: "featured" | "seasonal" | "manual"
   shuffle: boolean
   showOnHome: boolean
@@ -171,6 +173,8 @@ function Editor({ collection, rows, onChanged, onSelect }: { collection: Collect
   const [form, setForm] = useState({
     titleBn: collection?.titleBn ?? "",
     titleEn: collection?.titleEn ?? "",
+    descriptionBn: collection?.descriptionBn ?? "",
+    descriptionEn: collection?.descriptionEn ?? "",
     slug: collection?.slug ?? "",
     showOnHome: collection?.showOnHome ?? false,
     shuffle: collection?.shuffle ?? false,
@@ -188,6 +192,8 @@ function Editor({ collection, rows, onChanged, onSelect }: { collection: Collect
     const body = {
       titleBn: form.titleBn.trim(),
       titleEn: form.titleEn.trim() || null,
+      descriptionBn: form.descriptionBn.trim() || null,
+      descriptionEn: form.descriptionEn.trim() || null,
       showOnHome: form.showOnHome,
       shuffle: form.shuffle,
       status: form.status ? "active" : "draft",
@@ -230,6 +236,14 @@ function Editor({ collection, rows, onChanged, onSelect }: { collection: Collect
           <div className="grid gap-1.5">
             <Label htmlFor={`c-en-${id}`}>{c("nameEn")}</Label>
             <Input id={`c-en-${id}`} maxLength={80} value={form.titleEn} onChange={(e) => set("titleEn", e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`c-dbn-${id}`}>{c("subtitleBn")}</Label>
+            <Input id={`c-dbn-${id}`} maxLength={600} value={form.descriptionBn} onChange={(e) => set("descriptionBn", e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`c-den-${id}`}>{c("subtitleEn")}</Label>
+            <Input id={`c-den-${id}`} maxLength={600} value={form.descriptionEn} onChange={(e) => set("descriptionEn", e.target.value)} />
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor={`c-slug-${id}`}>{c("slug")}</Label>
