@@ -13,8 +13,12 @@ import { collectionDefs, existingProductImages, products, subCategories, topCate
 const here = dirname(fileURLToPath(import.meta.url))
 const apiDir = join(here, "..", "..")
 const args = new Set(process.argv.slice(2))
-const DB = "bagdad-db"
-const BUCKET = "bagdad-media"
+// `--env dev|staging|production` seeds the REMOTE database and bucket of that wrangler env; default is local.
+const envArg = process.argv.find((a) => a.startsWith("--env="))?.slice(6)
+const REMOTE = Boolean(envArg)
+const DB = REMOTE ? `sosthirbazar-db-${envArg}` : "sosthirbazar-db"
+const BUCKET = REMOTE ? `sosthirbazar-media-${envArg}` : "sosthirbazar-media"
+const target = REMOTE ? ["--remote", "--env", envArg] : ["--local"]
 const MEDIA = (key) => `/media/demo/${key}.webp`
 
 const q = (value) => (value === null || value === undefined ? "NULL" : `'${String(value).replace(/'/g, "''")}'`)
@@ -138,20 +142,21 @@ const wrangler = (argv, opts = {}) => execFileSync("pnpm", ["exec", "wrangler", 
 if (!args.has("--skip-images")) {
   const dir = join(here, "images")
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".webp")) : []
-  console.log(`Uploading ${files.length} images to the local R2 bucket...`)
+  console.log(`Uploading ${files.length} images to ${BUCKET}...`)
   const queue = [...files]
   const worker = async () => {
     while (queue.length > 0) {
       const file = queue.shift()
       await new Promise((resolve, reject) => {
-        const child = spawn("pnpm", ["exec", "wrangler", "r2", "object", "put", `${BUCKET}/demo/${file}`, "--local", "--file", join(dir, file), "--content-type", "image/webp"], { cwd: apiDir, stdio: "ignore" })
+        const child = spawn("pnpm", ["exec", "wrangler", "r2", "object", "put", `${BUCKET}/demo/${file}`, ...target, "--file", join(dir, file), "--content-type", "image/webp"], { cwd: apiDir, stdio: "ignore" })
         child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`upload failed: ${file}`))))
       })
     }
   }
-  await worker() // sequential: concurrent wrangler processes lock the local R2 sqlite store
+  // Local: sequential, concurrent wrangler processes lock the local R2 sqlite store. Remote: a few in parallel.
+  await Promise.all(Array.from({ length: REMOTE ? 6 : 1 }, worker))
 }
 
-console.log("Applying SQL to local D1...")
-wrangler(["d1", "execute", DB, "--local", "--file", sqlFile])
+console.log(`Applying SQL to ${DB}...`)
+wrangler(["d1", "execute", DB, ...target, "--yes", "--file", sqlFile])
 console.log("Done.")

@@ -12,7 +12,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/storefront/**"],
+      "includes": ["apps/storefront/**", "app/**", "components/**", "lib/**"],
       "linter": { "rules": { "style": { "useFilenamingConvention": { "level": "error", "options": { "filenameCases": ["kebab-case"] } } } } }
     }
   ]
