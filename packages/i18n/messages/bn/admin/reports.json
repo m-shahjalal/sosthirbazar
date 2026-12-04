@@ -2,7 +2,7 @@
   "title": "রিপোর্ট",
   "description": "বিক্রি, অর্ডার আর ক্যাটাগরির পারফরম্যান্স।",
   "period": "সময়কাল",
-  "lastDays": "গত {days, number} দিন",
+  "lastDays": "গত {days} দিন",
   "revenue": "বিক্রি",
   "revenueNote": "সক্রিয় ও সম্পন্ন সব অর্ডার",
   "today": "আজকের বিক্রি",

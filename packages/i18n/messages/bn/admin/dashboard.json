@@ -18,6 +18,7 @@
   "categoryTitle": "ক্যাটাগরি অনুযায়ী স্টকের মূল্য",
   "categoryDescription": "স্টকে থাকা পণ্যের মোট মূল্য",
   "categoryLabel": "স্টকের মূল্য",
+  "categoryOthers": "অন্যান্য",
   "statusTitle": "অবস্থা অনুযায়ী অর্ডার",
   "statusDescription": "সব অর্ডারের বর্তমান অবস্থা",
   "noOrders": "এখনো কোনো অর্ডার নেই",

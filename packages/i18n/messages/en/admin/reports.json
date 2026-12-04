@@ -2,7 +2,7 @@
   "title": "Reports",
   "description": "Revenue, orders and category performance.",
   "period": "Period",
-  "lastDays": "Last {days, number} days",
+  "lastDays": "Last {days} days",
   "revenue": "Revenue",
   "revenueNote": "All completed and active orders",
   "today": "Today's revenue",

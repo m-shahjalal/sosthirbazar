@@ -18,6 +18,7 @@
   "categoryTitle": "Stock value by category",
   "categoryDescription": "Value of products in stock",
   "categoryLabel": "Stock value",
+  "categoryOthers": "Others",
   "statusTitle": "Orders by status",
   "statusDescription": "Current state of every order",
   "noOrders": "No orders yet",
