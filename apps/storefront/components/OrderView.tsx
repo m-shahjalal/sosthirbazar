@@ -23,7 +23,7 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
   const pay = s.orderPayment;
   const number = (value: number) => value.toLocaleString(lang === "bn" ? "bn-BD" : "en-US");
 
-  const currentStepIndex = STATUS_STEPS.findIndex((key) => key === order.orderStatus);
+  const currentStepIndex = (STATUS_STEPS as readonly string[]).indexOf(order.orderStatus);
   const methodName = pick(lang, order.paymentMethodNameBn ?? "", order.paymentMethodNameEn ?? "");
   const manual = order.paymentMethod !== "cod";
   const paymentNote =
@@ -38,8 +38,7 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
             : pay.cod;
 
   return (
-    <>
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
+    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
@@ -207,6 +206,5 @@ export function OrderView({ order, lang }: { order: OrderDetailResponse; lang: L
           </Link>
         </div>
       </div>
-    </>
   );
 }

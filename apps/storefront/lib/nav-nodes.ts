@@ -1,3 +1,4 @@
+import { categoryHref } from "@/lib/category-tree";
 import { type BilingualText, type NavCategory, type NavMenuItem } from "@/lib/storefront-api";
 
 /** One entry of a menu or category tree, in the shape the mega menu, drawer and footer share. */
@@ -15,7 +16,7 @@ export function categoryNodes(categories: NavCategory[]): NavNode[] {
   return categories.map((category) => ({
     key: `category:${category.id}`,
     label: category.name,
-    href: `/c/${category.path}`,
+    href: categoryHref(category.slug),
     badge: null,
     count: category.productCount,
     children: categoryNodes(category.children),
@@ -26,7 +27,7 @@ export function menuNodes(items: NavMenuItem[]): NavNode[] {
   return items.map((item) => ({
     key: `item:${item.id}`,
     label: item.label,
-    href: item.href,
+    href: legacyHref(item.href),
     badge: item.badge,
     count: null,
     children: menuNodes(item.children),
@@ -44,4 +45,15 @@ export function bottomNavItem(items: NavMenuItem[]): NavMenuItem | null {
     if (nested) return nested;
   }
   return null;
+}
+
+/** Admin-entered links from before the listing moved (`/c/<path>`, `/c`) point at the new /products page directly. */
+export function legacyHref(href: string): string {
+  const match = /^\/c(?:\/([^?#]*))?(\?[^#]*)?$/.exec(href);
+  if (!match) return href;
+  const slug = decodeURIComponent((match[1] ?? "").split("/").filter(Boolean).pop() ?? "");
+  const query = new URLSearchParams(match[2] ?? "");
+  if (slug) query.set("category", slug);
+  const text = query.toString();
+  return text ? `/products?${text}` : "/products";
 }

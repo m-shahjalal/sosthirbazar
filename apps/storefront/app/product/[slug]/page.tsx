@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
-import { fetchStorefrontProductBySlug, resolveMediaUrl } from "@/lib/storefront-api";
+import { getServerText } from "@/lib/server-lang";
+import { fill } from "@/lib/text-utils";
+import { fetchStorefrontProductBySlug, fetchStorefrontSettings, resolveMediaUrl } from "@/lib/storefront-api";
 
 export const dynamic = "force-dynamic";
 
@@ -11,21 +13,19 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const data = await fetchStorefrontProductBySlug(slug);
+  const [data, settings, { s }] = await Promise.all([fetchStorefrontProductBySlug(slug), fetchStorefrontSettings(), getServerText()]);
 
   if (!data) {
-    return {
-      title: "পণ্য পাওয়া যায়নি | বাগদাদ স্টোর",
-    };
+    return { title: `${s.product.notFoundTitle} | ${settings.storeName}` };
   }
 
   const { product } = data;
-  const title = product.seoTitle ?? `${product.name} | বাগদাদ স্টোর`;
+  const title = product.seoTitle ?? `${product.name} | ${settings.storeName}`;
   const description =
     product.seoDescription ??
     product.shortDescription ??
     product.description ??
-    "বাগদাদ স্টোর থেকে তাজা গ্রোসারি অর্ডার করুন।";
+    fill(s.product.metaDescription, { name: settings.storeName });
   const ogImage = resolveMediaUrl(product.ogImage ?? product.primaryImage);
 
   return {

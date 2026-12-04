@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { IconLanguage } from "@tabler/icons-react";
 import { setLang, useStoreText } from "@/lib/text";
 
-/** Shows the other language; switching writes the shared cookie and re-renders the server parts of the page. */
-export function LanguageSwitch({ className = "" }: { className?: string }) {
+/** Icon-only, like the other header controls. One click switches to the other language (the label names it) and re-renders the server parts. */
+export function LanguageSwitch({ className = "", tone = "dark", showLabel = false }: { className?: string; tone?: "dark" | "light"; showLabel?: boolean }) {
   const router = useRouter();
   const { lang, s } = useStoreText();
   const next = lang === "bn" ? "en" : "bn";
+  const target = next === "en" ? s.nav.switchToEn : s.nav.switchToBn;
   return (
     <button
       type="button"
@@ -16,12 +17,13 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
         setLang(next);
         router.refresh();
       }}
-      aria-label={`${s.nav.language}: ${next === "en" ? s.nav.switchToEn : s.nav.switchToBn}`}
+      aria-label={`${s.nav.language}: ${target}`}
+      title={target}
       lang={next}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 ${className}`}
+      className={`${showLabel ? "inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold" : "grid size-11 place-items-center rounded-full sm:size-9"} transition-colors ${tone === "light" ? "text-white/90 hover:bg-white/10" : "text-slate-700 hover:bg-slate-100"} ${className}`}
     >
-      <IconLanguage className="h-5 w-5" aria-hidden="true" />
-      <span>{next === "en" ? s.nav.switchToEn : s.nav.switchToBn}</span>
+      <IconLanguage size={18} aria-hidden="true" />
+      {showLabel ? <span>{target}</span> : null}
     </button>
   );
 }

@@ -209,6 +209,36 @@ export async function fetchStorefrontCatalog(attr: string[] = []): Promise<Catal
   }
 }
 
+export interface ProductListResponse {
+  products: StorefrontProduct[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+}
+
+/** One page of the listing for a category (with descendants) and/or a search, sorted and paginated by the API. */
+export async function fetchProductList(params: {
+  category?: string;
+  q?: string;
+  sort?: string;
+  deals?: boolean;
+  /** Only these product slugs (wishlist, recently viewed). */
+  slugs?: string[];
+  page?: number;
+  pageSize?: number;
+}): Promise<ProductListResponse | null> {
+  const query = new URLSearchParams();
+  if (params.category) query.set("category", params.category);
+  if (params.q) query.set("q", params.q);
+  if (params.sort && params.sort !== "featured") query.set("sort", params.sort);
+  if (params.deals) query.set("deals", "true");
+  if (params.slugs) query.set("slugs", params.slugs.join(","));
+  query.set("page", String(params.page ?? 1));
+  query.set("pageSize", String(params.pageSize ?? 24));
+  return fetchJson<ProductListResponse>(`/storefront/products?${query.toString()}`);
+}
+
 export async function fetchStorefrontProductBySlug(slug: string): Promise<{
   product: StorefrontProductDetail;
   relatedProducts: StorefrontProduct[];
@@ -376,7 +406,18 @@ export interface StorefrontSettingsResponse {
     trackInitiateCheckout: boolean;
     trackPurchase: boolean;
     googleAnalyticsId: string;
+    gtmContainerId: string;
+    tiktokPixelId: string;
+    requireConsent: boolean;
   };
+}
+
+export type UspIcon = "truck" | "shield" | "leaf" | "gift" | "refresh" | "headset" | "clock" | "tag" | "heart" | "star" | "card" | "phone";
+
+export interface HomeSections {
+  usp: { enabled: boolean; items: { icon: UspIcon; title: BilingualText; text: BilingualText }[] };
+  banners: { image: string; alt: BilingualText; href: string }[];
+  slides: { image: string; alt: BilingualText; badge: BilingualText; title: BilingualText; subtitle: BilingualText; ctaLabel: BilingualText; ctaHref: string }[];
 }
 
 /** /storefront/home-config: what the admin Storefront page controls. */
@@ -392,10 +433,13 @@ export interface HomeConfig {
     heroCtaHref: string;
     images: { url: string; alt: string }[];
   };
-  nav: { id: string; name: string; nameEn: string | null; slug: string; parentId: string | null }[];
+  /** The header navigation the admin picked (up to 5 categories), in order. `path` is the /c/ link target. */
+  nav: { id: string; name: string; nameEn: string | null; slug: string; parentId: string | null; path: string }[];
   info: { hotline: string; whatsapp: string; email: string; address: string; about: string; mission: string; vision: string; social: { platform: string; url: string }[] };
   seo: { siteTitle: string; metaDescription: string; ogImageUrl: string; keywords: string };
-  collections: { id: string; slug: string; title: BilingualText; type: string; productIds: string[] }[];
+  /** USP bar, promo banners and hero slides from the admin builder. */
+  sections: HomeSections;
+  collections: { id: string; slug: string; title: BilingualText; description?: { bn: string | null; en: string | null }; type: string; productIds: string[] }[];
 }
 
 export const EMPTY_HOME: HomeConfig = {
@@ -403,6 +447,7 @@ export const EMPTY_HOME: HomeConfig = {
   nav: [],
   info: { hotline: "", whatsapp: "", email: "", address: "", about: "", mission: "", vision: "", social: [] },
   seo: { siteTitle: "", metaDescription: "", ogImageUrl: "", keywords: "" },
+  sections: { usp: { enabled: true, items: [] }, banners: [], slides: [] },
   collections: [],
 };
 
@@ -424,6 +469,10 @@ export interface StoreSettings {
   trackInitiateCheckout: boolean;
   trackPurchase: boolean;
   googleAnalyticsId: string;
+  gtmContainerId: string;
+  tiktokPixelId: string;
+  /** Ask the visitor before any third-party tracker runs. */
+  requireConsent: boolean;
   /** Show sign in and My orders. Off until the API has an SMS provider. */
   customerLogin: boolean;
 }
@@ -447,6 +496,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   trackInitiateCheckout: false,
   trackPurchase: false,
   googleAnalyticsId: "",
+  gtmContainerId: "",
+  tiktokPixelId: "",
+  requireConsent: true,
   customerLogin: false,
 };
 
@@ -473,6 +525,9 @@ export function resolveStoreSettings(raw: StorefrontSettingsResponse | null, hom
     trackInitiateCheckout: raw.tracking?.trackInitiateCheckout === true,
     trackPurchase: raw.tracking?.trackPurchase === true,
     googleAnalyticsId: raw.tracking?.googleAnalyticsId?.trim() ?? "",
+    gtmContainerId: raw.tracking?.gtmContainerId?.trim() ?? "",
+    tiktokPixelId: raw.tracking?.tiktokPixelId?.trim() ?? "",
+    requireConsent: raw.tracking?.requireConsent !== false,
     customerLogin: raw.customerLogin === true,
   };
 }

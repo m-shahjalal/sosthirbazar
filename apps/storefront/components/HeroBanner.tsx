@@ -11,12 +11,20 @@ import {
 import { resolveMediaUrl } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
+import { HeroSlider } from "./HomeSections";
 
 interface HeroBannerProps {
   onShowDeals: () => void;
 }
 
 export function HeroBanner({ onShowDeals }: HeroBannerProps) {
+  const settings = useStoreSettings();
+  // Slides from the admin builder replace the classic hero; with none set the classic hero is unchanged.
+  if (settings.home.sections.slides.length > 0) return <HeroSlider />;
+  return <ClassicHero onShowDeals={onShowDeals} />;
+}
+
+function ClassicHero({ onShowDeals }: HeroBannerProps) {
   const settings = useStoreSettings();
   const { s } = useStoreText();
   const images = settings.home.hero.images;

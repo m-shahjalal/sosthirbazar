@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   IconArrowLeft,
   IconCheck,
@@ -13,7 +14,7 @@ import {
   IconTruckDelivery,
 } from "@tabler/icons-react";
 import { useCart } from "@/lib/cart-context";
-import { trackEvent } from "@/lib/tracking";
+import { track } from "@/lib/tracking";
 import {
   type CartLine,
   formatBdt,
@@ -25,6 +26,10 @@ import {
 } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
 import { ProductCard } from "./ProductCard";
+import { ProductTabs, ShareButtons } from "./ProductExtras";
+import { RecentlyViewed } from "./SavedProducts";
+import { WishlistButton } from "./WishlistButton";
+import { recordViewed } from "@/lib/saved-store";
 import { lineFromCard } from "@/lib/cart-context";
 
 interface ProductDetailClientProps {
@@ -51,6 +56,7 @@ export function ProductDetailClient({
   relatedProducts,
 }: ProductDetailClientProps) {
   const { addItem, updateQuantity, getQuantity, setCartOpen } = useCart();
+  const router = useRouter();
   const { lang, s } = useStoreText();
   const locale = lang === "bn" ? "bn-BD" : "en-US";
   const first = product.variants.find((variant) => variant.inStock) ?? product.variants[0];
@@ -68,24 +74,25 @@ export function ProductDetailClient({
   React.useEffect(() => {
     if (viewedProduct.current === product.productId) return;
     viewedProduct.current = product.productId;
-    trackEvent("ViewContent", { ids: [product.productId], value: product.priceFrom });
+    track("ViewContent", { items: [{ id: product.productId, name: product.name, price: product.priceFrom, quantity: 1 }] });
   }, [product.productId, product.priceFrom]);
+  React.useEffect(() => recordViewed(product.slug), [product.slug]);
   const price = variant?.price ?? product.priceFrom;
   const compareAt = variant?.compareAtPrice ?? null;
   const inCartQty = variant ? getQuantity(variant.id) : 0;
   const discount = getDiscountPercent(price, compareAt);
   const unitLabel = variant ? pick(lang, variant.unitLabelBn, variant.unitLabelEn) : "";
   const resolvedActiveImage = resolveMediaUrl(activeImage);
-  const outOfStock = !variant || !variant.inStock;
+  const outOfStock = !variant?.inStock;
   const maxQty = variant && !variant.continueSelling ? Math.max(1, variant.stockQuantity) : 99;
   const lowStock = variant && !variant.continueSelling && variant.stockQuantity > 0 && variant.stockQuantity <= 5;
-  const backorder = variant && variant.continueSelling && variant.stockQuantity <= 0;
+  const backorder = variant?.continueSelling && variant.stockQuantity <= 0;
 
   function choose(optionId: string, valueId: string) {
     const next = { ...selected, [optionId]: valueId };
     // Keep the shopper's other choices when that combination exists and can be ordered; otherwise move to the nearest one that can.
     const exact = findVariant(product.variants, next);
-    if (exact && exact.inStock) {
+    if (exact?.inStock) {
       setSelected(next);
     } else {
       const near =
@@ -96,9 +103,9 @@ export function ProductDetailClient({
     setSelectedQty(1);
   }
 
-  function addToCart() {
-    if (!variant) return;
-    const line: CartLine = {
+  function currentLine(): CartLine | null {
+    if (!variant) return null;
+    return {
       variantId: variant.id,
       productId: product.productId,
       slug: product.slug,
@@ -112,8 +119,21 @@ export function ProductDetailClient({
       approximateWeight: variant.approximateWeight,
       maxQuantity: variant.continueSelling ? null : variant.stockQuantity,
     };
+  }
+
+  function addToCart() {
+    const line = currentLine();
+    if (!line) return;
     addItem(line, selectedQty);
     setCartOpen(true);
+  }
+
+  /** Adds the chosen quantity and goes straight to checkout, without opening the drawer. */
+  function buyNow() {
+    const line = currentLine();
+    if (!line) return;
+    addItem(line, selectedQty);
+    router.push("/checkout");
   }
 
   return (
@@ -127,7 +147,7 @@ export function ProductDetailClient({
             className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-emerald-700"
           >
             <IconArrowLeft className="h-3.5 w-3.5" />
-            <span>{lang === "bn" ? "হোম" : "Home"}</span>
+            <span>{s.pages.home}</span>
           </Link>
           <span>/</span>
           <span>{product.categoryName}</span>
@@ -332,7 +352,17 @@ export function ProductDetailClient({
                       {fill(s.variant.addToCart, { price: formatBdt(price * selectedQty, lang) })}
                     </span>
                   </button>
+                  <WishlistButton slug={product.slug} name={product.name} />
                 </div>
+              )}
+              {outOfStock ? null : (
+                <button
+                  type="button"
+                  onClick={buyNow}
+                  className="flex min-h-12 w-full items-center justify-center rounded-xl border border-emerald-600 bg-white px-6 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+                >
+                  {s.product.buyNow}
+                </button>
               )}
 
               {inCartQty > 0 ? (
@@ -343,9 +373,13 @@ export function ProductDetailClient({
                   </span>
                 </p>
               ) : null}
+
+              <ShareButtons name={product.name} />
             </div>
           </div>
         </div>
+
+        <ProductTabs product={product} />
 
         {/* Related products */}
         {relatedProducts.length > 0 ? (
@@ -366,6 +400,8 @@ export function ProductDetailClient({
             </div>
           </section>
         ) : null}
+
+        <RecentlyViewed exclude={product.slug} className="mt-12" />
       </main>
     </div>
   );

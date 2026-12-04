@@ -239,3 +239,23 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Header mega panel: spans the page container under the header bar and fades down a few pixels. */
+@keyframes mega-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mega-enter {
+  animation: mega-enter 160ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mega-enter {
+    animation: none;
+  }
+}

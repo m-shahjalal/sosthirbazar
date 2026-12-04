@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { categoryHref } from "@/lib/category-tree";
 import {
   IconBrandFacebook,
   IconBrandInstagram,
@@ -16,6 +16,8 @@ import {
 import { NavLink } from "@/components/header/NavLink";
 import { useNav } from "@/lib/nav-context";
 import { localText } from "@/lib/storefront-api";
+import { hasThirdPartyTrackers, trackingConfigFrom } from "@/lib/tracking/config";
+import { openConsentPrompt } from "@/lib/tracking";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
 
@@ -45,12 +47,41 @@ export function Footer() {
   const settings = useStoreSettings();
   const { info } = settings.home;
   const { lang, s } = useStoreText();
+  const trackingConfig = trackingConfigFrom(settings);
+  const askConsent = trackingConfig.requireConsent && hasThirdPartyTrackers(trackingConfig);
   const locale = lang === "bn" ? "bn-BD" : "en-US";
   const link = "inline-flex min-h-11 items-center text-sm text-white/75 transition-colors hover:text-white hover:underline sm:min-h-9";
   const heading = "text-xs font-bold uppercase tracking-[0.12em] text-emerald-300";
   const phone = info.hotline || settings.hotline;
   const about = info.about || s.shell.footerAbout;
   const social = info.social.filter((item) => item.platform in SOCIAL);
+  const columns = [
+    {
+      heading: s.nav.footerSupport,
+      links: [
+        { label: s.pages.contact, href: "/contact" },
+        { label: s.nav.trackOrder, href: "/track" },
+        { label: s.pages.deliveryPolicy, href: "/policies/delivery" },
+      ],
+    },
+    {
+      heading: s.nav.footerShop,
+      links: [
+        { label: s.shell.allProducts, href: "/products" },
+        ...nav.categories.slice(0, 4).map((category) => ({ label: localText(category.name, lang), href: categoryHref(category.slug) })),
+        { label: s.cart.title, href: "/cart" },
+        { label: s.saved.wishlist, href: "/wishlist" },
+      ],
+    },
+    {
+      heading: s.nav.footerLegal,
+      links: [
+        { label: s.pages.aboutUs, href: "/about" },
+        { label: s.pages.returnPolicy, href: "/policies/return" },
+        ...nav.footer.map((item) => ({ label: localText(item.label, lang), href: item.href })),
+      ],
+    },
+  ];
   return (
     <footer aria-label={s.nav.footerLabel} className="mt-12 bg-emerald-950 pb-20 text-white/75 lg:pb-0">
       <div className="page-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -90,40 +121,7 @@ export function Footer() {
               ) : null}
             </ul>
           ) : null}
-        </div>
-        <div>
-          <h2 className={heading}>{s.nav.footerCategories}</h2>
-          <ul className="mt-3">
-            {nav.categories.slice(0, 6).map((category) => (
-              <li key={category.id}>
-                <Link href={`/c/${category.path}`} className={link}>
-                  {localText(category.name, lang)}
-                </Link>
-              </li>
-            ))}
-            {nav.categories.length === 0 ? <li className="text-sm">{s.nav.noCategories}</li> : null}
-          </ul>
-        </div>
-        <div>
-          <h2 className={heading}>{s.nav.footerHelp}</h2>
-          <ul className="mt-3">
-            <li>
-              <Link href="/contact" className={link}>
-                {s.shell.footerContact}
-              </Link>
-            </li>
-            {nav.footer.map((item) => (
-              <li key={item.id}>
-                <NavLink href={item.href} className={link}>
-                  {localText(item.label, lang)}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className={heading}>{s.shell.footerContact}</h2>
-          <ul className="mt-3 space-y-2.5 text-sm">
+          <ul className="mt-5 space-y-2.5 text-sm">
             {phone ? (
               <li>
                 <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-white">
@@ -146,13 +144,34 @@ export function Footer() {
                 <span>{info.address}</span>
               </li>
             ) : null}
-            <li className="text-white/60">{s.shell.footerDelivery}</li>
           </ul>
         </div>
+        {columns.map((column) => (
+          <div key={column.heading}>
+            <h2 className={heading}>{column.heading}</h2>
+            <ul className="mt-3">
+              {column.links.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <NavLink href={item.href} className={link}>
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="page-container py-5 text-center text-xs text-white/60">
-          {fill(s.nav.copyright, { year: YEAR.toLocaleString(locale, { useGrouping: false }), name: settings.storeName })}
+        <div className="page-container flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-white/60">
+          <span>{fill(s.nav.copyright, { year: YEAR.toLocaleString(locale, { useGrouping: false }), name: settings.storeName })}</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/50">
+            {askConsent ? (
+              <button type="button" onClick={openConsentPrompt} className="underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                {s.consent.manage}
+              </button>
+            ) : null}
+            {s.shell.footerDelivery}
+          </span>
         </div>
       </div>
     </footer>

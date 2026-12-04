@@ -1,72 +1,37 @@
 "use client";
 
 import * as React from "react";
-import {
-  IconAdjustmentsHorizontal,
-  IconCategory,
-  IconDiscount2,
-  IconPhoneCall,
-} from "@tabler/icons-react";
-import { useCart } from "@/lib/cart-context";
-import {
-  fetchStorefrontCatalog,
-  type FilterFacet,
-  formatBdt,
-  type StorefrontCategory,
-  type StorefrontProduct,
-} from "@/lib/storefront-api";
-import { lineFromCard } from "@/lib/cart-context";
-import { fill, pick, useStoreText } from "@/lib/text";
-import { localText } from "@/lib/storefront-api";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { IconArrowRight } from "@tabler/icons-react";
+import { lineFromCard, useCart } from "@/lib/cart-context";
+import { LISTING_PAGE_SIZE, listingHref } from "@/lib/listing";
+import { localText, type StorefrontProduct } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
-import { useSearchParams } from "next/navigation";
+import { fill, useStoreText } from "@/lib/text";
 import { HeroBanner } from "./HeroBanner";
+import { PromoBanners, UspBar } from "./HomeSections";
 import { ProductCard } from "./ProductCard";
+import { ProductCarousel } from "./product-carousel";
+import { RecentlyViewed } from "./SavedProducts";
 
-type SortOption = "featured" | "price-asc" | "price-desc" | "discount";
+/** Products shown in one home collection row; the rest is behind "View all" (the common 8 to 12 before a link). */
+export const COLLECTION_ROW_MAX = 12;
 
 interface StorefrontClientProps {
-  initialCategories: StorefrontCategory[];
   initialProducts: StorefrontProduct[];
-  initialFacets?: FilterFacet[];
 }
 
-/** The same catalog call as the server page, made from the browser when a filter changes. */
-const fetchStorefrontCatalogClient = fetchStorefrontCatalog;
-
-export function StorefrontClient({
-  initialCategories,
-  initialProducts,
-  initialFacets = [],
-}: StorefrontClientProps) {
+/**
+ * Home page: hero, selling points, promo banners, the admin's collection rows (horizontal carousels, 12 each, then "View all"),
+ * recently viewed, and a first page of all products with a button to the full listing. Browsing and filtering live on /products.
+ */
+export function StorefrontClient({ initialProducts }: StorefrontClientProps) {
   const { lang, s } = useStoreText();
-  const locale = lang === "bn" ? "bn-BD" : "en-US";
-  // Attribute filters are answered by the API (it counts per attribute), the rest is filtered here.
-  const [picked, setPicked] = React.useState<string[]>([]);
-  const [products, setProducts] = React.useState(initialProducts);
-  const [facets, setFacets] = React.useState(initialFacets);
-  const [loadingFilters, setLoadingFilters] = React.useState(false);
-  const requested = React.useRef(0);
-
-  function togglePick(attributeId: string, valueId: string) {
-    const key = `${attributeId}:${valueId}`;
-    const next = picked.includes(key) ? picked.filter((candidate) => candidate !== key) : [...picked, key];
-    setPicked(next);
-    const ticket = ++requested.current;
-    setLoadingFilters(true);
-    void fetchStorefrontCatalogClient(next).then((catalog) => {
-      if (ticket !== requested.current) return;
-      setLoadingFilters(false);
-      if (catalog) {
-        setProducts(catalog.products);
-        setFacets(catalog.facets.attributes);
-      }
-    });
-  }
-
-  const { addItem, updateQuantity, getQuantity, cartCount, cartSubtotal, setCartOpen } =
-    useCart();
+  const router = useRouter();
+  const { addItem, updateQuantity, getQuantity } = useCart();
   const settings = useStoreSettings();
+
   // Home collections from the admin, products looked up in the loaded catalog (the API already ordered and shuffled them).
   const collectionRows = React.useMemo(() => {
     const byId = new Map(initialProducts.map((product) => [product.id, product]));
@@ -75,245 +40,94 @@ export function StorefrontClient({
       .filter((row) => row.products.length > 0);
   }, [settings.home.collections, initialProducts]);
 
-  const [selectedCategory, setSelectedCategory] = React.useState<string>("all");
-  const urlQuery = useSearchParams().get("q") ?? "";
-  const [typed, setTyped] = React.useState<string | null>(null);
-  // The header search sets ?q=; the page's own "clear" shows an empty query until the URL changes again.
-  const searchQuery = typed ?? urlQuery;
-  const setSearchQuery = setTyped;
-  React.useEffect(() => setTyped(null), [urlQuery]);
-  const [sortBy, setSortBy] = React.useState<SortOption>("featured");
-  const [onlyDeals, setOnlyDeals] = React.useState(false);
+  const featuredFirst = React.useMemo(
+    () => [...initialProducts].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured)).slice(0, LISTING_PAGE_SIZE),
+    [initialProducts],
+  );
 
-  const filteredProducts = React.useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const list = products.filter((p) => {
-      if (selectedCategory !== "all" && p.categorySlug !== selectedCategory) {
-        return false;
-      }
-      if (onlyDeals && (!p.compareAtPrice || p.compareAtPrice <= p.priceFrom)) {
-        return false;
-      }
-      if (q) {
-        const hay = `${p.name} ${p.shortDescription ?? ""} ${p.description ?? ""}`.toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
-    });
-
-    if (sortBy === "price-asc") {
-      return [...list].sort((a, b) => a.priceFrom - b.priceFrom);
-    }
-    if (sortBy === "price-desc") {
-      return [...list].sort((a, b) => b.priceFrom - a.priceFrom);
-    }
-    if (sortBy === "discount") {
-      return [...list].sort(
-        (a, b) =>
-          (b.compareAtPrice ? b.compareAtPrice - b.priceFrom : 0) -
-          (a.compareAtPrice ? a.compareAtPrice - a.priceFrom : 0)
-      );
-    }
-    return [...list].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
-  }, [products, selectedCategory, searchQuery, sortBy, onlyDeals]);
-
-  const handleShowDeals = () => {
-    setOnlyDeals(true);
-    setSelectedCategory("all");
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const activeCategoryName =
-    selectedCategory === "all"
-      ? s.shell.allProducts
-      : (initialCategories.find((c) => c.slug === selectedCategory)?.name ??
-        s.shell.allProducts);
+  const card = (product: StorefrontProduct) => (
+    <ProductCard product={product} quantity={getQuantity(product.defaultVariantId)} onAdd={(p) => addItem(lineFromCard(p), 1)} onUpdateQty={updateQuantity} />
+  );
+  const viewAll = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline";
 
   return (
-    <div id="top" className="flex flex flex-col">
+    <div id="top" className="flex flex-col">
       <main className="flex-1 pb-24 sm:pb-16">
-        <HeroBanner onShowDeals={handleShowDeals} />
+        <HeroBanner onShowDeals={() => router.push(listingHref({ deals: true }))} />
 
-        {collectionRows.map((row) => (
-          <section key={row.id} aria-labelledby={`collection-${row.id}`} className="mx-auto mt-8 max-w-7xl px-4 sm:mt-10 sm:px-6">
-            <div className="flex items-end justify-between gap-3">
-              <h2 id={`collection-${row.id}`} className="text-xl font-bold text-slate-900">
-                {localText(row.title, lang)}
-              </h2>
-            </div>
-            <div className="no-scrollbar -mx-4 mt-4 flex snap-x gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-              {row.products.map((product) => (
-                <div key={product.id} className="w-44 shrink-0 snap-start sm:w-56">
-                  <ProductCard product={product} quantity={getQuantity(product.defaultVariantId)} onAdd={(p) => addItem(lineFromCard(p), 1)} onUpdateQty={updateQuantity} />
+        <UspBar />
+
+        <PromoBanners />
+
+        {collectionRows.map((row) => {
+          const title = localText(row.title, lang);
+          const description = row.description ? (lang === "en" ? row.description.en || row.description.bn : row.description.bn || row.description.en) : null;
+          const href = listingHref({ collection: row.slug });
+          return (
+            <section key={row.id} aria-labelledby={`collection-${row.id}`} className="page-container mt-8 sm:mt-10">
+              <header className="flex items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 id={`collection-${row.id}`} className="text-xl font-extrabold leading-tight text-slate-900 sm:text-2xl lg:text-3xl">
+                    {title}
+                  </h2>
+                  {description ? <p className="mt-1 text-sm text-slate-600">{description}</p> : null}
                 </div>
+                <Link href={href} className={`${viewAll} shrink-0`} aria-label={fill(s.shell.viewAllIn, { name: title })}>
+                  {s.shell.collectionAll}
+                  <IconArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              </header>
+              <div className="mt-4">
+                <ProductCarousel label={fill(s.shell.carouselLabel, { name: title })}>
+                  {row.products.slice(0, COLLECTION_ROW_MAX).map((product) => (
+                    <div key={product.id} className="w-44 shrink-0 snap-start sm:w-56">
+                      {card(product)}
+                    </div>
+                  ))}
+                  <div className="flex w-36 shrink-0 snap-start sm:w-44">
+                    <Link
+                      href={href}
+                      className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/60 p-4 text-center text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                    >
+                      <span className="grid size-11 place-items-center rounded-full bg-emerald-600 text-white">
+                        <IconArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                      </span>
+                      {s.shell.collectionAll}
+                    </Link>
+                  </div>
+                </ProductCarousel>
+              </div>
+            </section>
+          );
+        })}
+
+        <RecentlyViewed className="page-container mt-8 sm:mt-10" />
+
+        {featuredFirst.length > 0 ? (
+          <section id="catalog" aria-labelledby="all-products" className="page-container mt-8 sm:mt-10">
+            <header>
+              <h2 id="all-products" className="text-xl font-extrabold leading-tight text-slate-900 sm:text-2xl lg:text-3xl">
+                {s.shell.allProducts}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">{s.shell.allProductsHint}</p>
+            </header>
+            <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+              {featuredFirst.map((product) => (
+                <React.Fragment key={product.id}>{card(product)}</React.Fragment>
               ))}
+            </div>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/products"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+              >
+                {s.shell.viewAllProducts}
+                <IconArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
             </div>
           </section>
-        ))}
-
-        <section
-          id="catalog"
-          className="mx-auto mt-8 max-w-7xl px-4 sm:mt-10 sm:px-6"
-        >
-          {/* Category pills */}
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-2">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                selectedCategory === "all"
-                  ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50"
-              }`}
-            >
-              <IconCategory className="h-4 w-4" />
-              <span>{s.shell.allProducts}</span>
-            </button>
-
-            {initialCategories.map((cat) => {
-              const active = selectedCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.slug)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                    active
-                      ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50"
-                  }`}
-                >
-                  <span>{cat.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Toolbar */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                {activeCategoryName}
-              </h2>
-              <p className="text-xs text-slate-500">
-                {fill(s.shell.found, { count: filteredProducts.length.toLocaleString(locale) })}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setOnlyDeals((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                  onlyDeals
-                    ? "border-amber-400 bg-amber-50 text-amber-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <IconDiscount2 className="h-4 w-4 text-amber-500" />
-                <span>{s.shell.dealsOnly}</span>
-              </button>
-
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
-                <IconAdjustmentsHorizontal className="h-4 w-4 text-slate-400" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  aria-label={s.shell.sortLabel}
-                  className="bg-transparent py-0.5 text-xs font-semibold text-slate-800"
-                >
-                  <option value="featured">{s.shell.sortFeatured}</option>
-                  <option value="price-asc">{s.shell.sortPriceAsc}</option>
-                  <option value="price-desc">{s.shell.sortPriceDesc}</option>
-                  <option value="discount">{s.shell.sortDiscount}</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Attribute filters */}
-          {facets.length > 0 ? (
-            <div className="mt-4 flex flex-wrap items-start gap-x-6 gap-y-3 rounded-2xl border border-slate-200/80 bg-white p-4" aria-busy={loadingFilters}>
-              {facets.map((facet) => (
-                <fieldset key={facet.id} className="min-w-0">
-                  <legend className="mb-1.5 text-xs font-bold text-slate-800">{pick(lang, facet.nameBn, facet.nameEn)}</legend>
-                  <div className="flex flex-wrap gap-1.5">
-                    {facet.values.map((value) => {
-                      const active = picked.includes(`${facet.id}:${value.id}`);
-                      return (
-                        <button
-                          key={value.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => togglePick(facet.id, value.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                            active
-                              ? "border-emerald-600 bg-emerald-600 text-white"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"
-                          }`}
-                        >
-                          <span>{pick(lang, value.labelBn, value.labelEn)}</span>
-                          <span className={active ? "text-emerald-100" : "text-slate-400"}>{value.count.toLocaleString(locale)}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-              ))}
-              {picked.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPicked([]);
-                    setProducts(initialProducts);
-                    setFacets(initialFacets);
-                    requested.current++;
-                  }}
-                  className="self-end text-xs font-semibold text-emerald-700 hover:underline"
-                >
-                  {s.filters.clear}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-
-          {/* Product Grid */}
-          {filteredProducts.length === 0 ? (
-            <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <h3 className="text-base font-bold text-slate-900">
-                {s.shell.noneFound}
-              </h3>
-              <p className="mt-1 text-sm text-slate-500">
-                {s.shell.noneHint}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory("all");
-                  setSearchQuery("");
-                  setOnlyDeals(false);
-                }}
-                className="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
-              >
-                {s.shell.showAll}
-              </button>
-            </div>
-          ) : (
-            <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  quantity={getQuantity(product.defaultVariantId)}
-                  onAdd={(p) => addItem(lineFromCard(p), 1)}
-                  onUpdateQty={updateQuantity}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+        ) : null}
       </main>
-
     </div>
   );
 }

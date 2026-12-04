@@ -3,23 +3,35 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { IconMenu2, IconPackage, IconSearch, IconShoppingBag, IconUser, IconX } from "@tabler/icons-react";
+import {
+  IconMenu2,
+  IconSearch,
+  IconHeart,
+  IconShoppingBag,
+  IconUser,
+  IconX,
+} from "@tabler/icons-react";
 import { useAccount } from "@/lib/account-context";
+import { useWishlist } from "@/lib/saved-store";
 import { useCart } from "@/lib/cart-context";
 import { useNavUi } from "@/lib/nav-ui";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
 import { LanguageSwitch } from "./LanguageSwitch";
-import { PrimaryNav } from "./PrimaryNav";
+import { CategoryNav } from "./CategoryNav";
 
 const DISMISS_KEY = "bagdad-announcement-dismissed";
-const HIDE_AFTER_PX = 56;
 
-/** Clicks on the logo, search, language, account and cart; the category navigation sits in the row below on desktop. */
+/**
+ * Same structure as the Belmonte shop: a thin utility strip, then one brand bar with the logo, the centered category
+ * navigation and the icon controls (search, wishlist, account, bag, and the menu button on small screens). The whole header
+ * is sticky so the categories stay reachable down a long page.
+ */
 export function Header() {
   const settings = useStoreSettings();
   const { customer } = useAccount();
   const { cartCount, setCartOpen } = useCart();
+  const wishCount = useWishlist().slugs.length;
   const { openDrawer } = useNavUi();
   const { lang, s } = useStoreText();
   const router = useRouter();
@@ -28,7 +40,11 @@ export function Header() {
   const locale = lang === "bn" ? "bn-BD" : "en-US";
   const [query, setQuery] = React.useState(params.get("q") ?? "");
   const [dismissed, setDismissed] = React.useState(true);
-  const [hidden, setHidden] = React.useState(false);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const searchInput = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
 
   React.useEffect(() => {
     setDismissed(sessionStorage.getItem(DISMISS_KEY) === "1");
@@ -37,34 +53,22 @@ export function Header() {
     setQuery(params.get("q") ?? "");
   }, [params]);
 
-  // On a phone the header leaves the screen while scrolling down and returns on the first scroll up.
-  React.useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const now = window.scrollY;
-      if (window.matchMedia("(min-width: 1024px)").matches) return setHidden(false);
-      if (now > last && now > HIDE_AFTER_PX) setHidden(true);
-      else if (now < last) setHidden(false);
-      last = now;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const announcement = settings.home.hero.announcementEnabled ? settings.announcementText || s.shell.banner : "";
+  const announcement = settings.home.hero.announcementEnabled
+    ? settings.announcementText || s.shell.banner
+    : "";
   const announcementHref = settings.home.hero.announcementHref;
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const q = query.trim();
-    router.push(q ? `/?q=${encodeURIComponent(q)}` : "/");
+    setSearchOpen(false);
+    router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
   };
-  const showTrack = pathname !== "/track";
 
   return (
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-emerald-700 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:inset-s-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-emerald-700 focus:shadow-lg"
       >
         {s.nav.skipToContent}
       </a>
@@ -72,7 +76,10 @@ export function Header() {
         <div className="bg-emerald-700 text-white">
           <div className="page-container relative flex min-h-9 items-center justify-center py-1.5 pe-11 ps-11 text-center text-xs font-medium sm:text-[0.8125rem]">
             {announcementHref ? (
-              <Link href={announcementHref} className="underline-offset-2 hover:underline">
+              <Link
+                href={announcementHref}
+                className="underline-offset-2 hover:underline"
+              >
                 {announcement}
               </Link>
             ) : (
@@ -93,91 +100,127 @@ export function Header() {
         </div>
       ) : null}
 
-      <header
-        className={`sticky top-0 z-40 border-b border-slate-200 bg-white transition-transform duration-200 ${hidden ? "-translate-y-full" : ""}`}
-      >
-        <div className="page-container flex flex-wrap items-center gap-x-2 gap-y-2 py-2 lg:flex-nowrap lg:gap-x-4 lg:py-3">
-          <button
-            type="button"
-            onClick={() => openDrawer("root")}
-            aria-label={s.nav.openMenu}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-800 hover:bg-slate-100 lg:hidden"
-          >
-            <IconMenu2 className="h-6 w-6" aria-hidden="true" />
-          </button>
+      <header className="sticky top-0 z-40 shadow-sm">
+        <div className="hidden border-b border-slate-100 bg-slate-50 md:block">
+          <nav aria-label={s.pages.utilityLabel} className="page-container flex h-8 items-center justify-end gap-1">
+            {[
+              { href: "/about", label: s.pages.aboutUs },
+              { href: "/track", label: s.nav.trackOrder },
+              { href: "/contact", label: s.pages.contact },
+            ].map((link, index) => (
+              <React.Fragment key={link.href}>
+                {index > 0 ? (
+                  <span aria-hidden="true" className="select-none text-xs text-slate-300">
+                    |
+                  </span>
+                ) : null}
+                <Link
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className="inline-flex min-h-8 items-center px-2 text-xs font-medium text-slate-600 hover:text-emerald-700 aria-[current=page]:text-emerald-700"
+                >
+                  {link.label}
+                </Link>
+              </React.Fragment>
+            ))}
+          </nav>
+        </div>
 
-          <Link href="/" className="me-auto flex shrink-0 items-center rounded-lg lg:me-0" aria-label={settings.storeName}>
-            <img src="/logo.png" alt="" width={92} height={40} className="h-10 w-auto object-contain" />
-          </Link>
+        <div className="bg-emerald-600">
+          <div className="page-container relative grid h-16 grid-cols-[auto_1fr_auto] items-center gap-3">
+            <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg sm:h-auto" aria-label={settings.storeName}>
+              <img src="/logo.png" alt="" width={92} height={40} className="h-9 w-auto rounded-md bg-white p-1" />
+            </Link>
 
-          <form
-            role="search"
-            onSubmit={submit}
-            className="order-last w-full lg:order-none lg:max-w-xl lg:flex-1"
-          >
-            <label htmlFor="site-search" className="sr-only">
-              {s.nav.searchLabel}
-            </label>
-            <div className="relative flex items-center">
-              <IconSearch className="pointer-events-none absolute start-3.5 h-5 w-5 text-slate-500" aria-hidden="true" />
-              <input
-                id="site-search"
-                type="search"
-                value={query}
-                maxLength={100}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={s.shell.searchPlaceholder}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pe-24 ps-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-600 focus:bg-white"
-              />
+            <div className="flex h-full justify-center">
+              <CategoryNav />
+            </div>
+
+            {/* A phone keeps the bag and the menu button; search, wishlist and account appear as width allows and live in the drawer below that. */}
+            <div className="flex items-center gap-0.5 sm:gap-1.5">
+              <LanguageSwitch tone="light" />
               <button
-                type="submit"
-                className="absolute end-1 top-1 inline-flex h-9 items-center rounded-lg bg-emerald-600 px-3.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                type="button"
+                aria-label={searchOpen ? s.nav.closeSearch : s.nav.openSearch}
+                aria-expanded={searchOpen}
+                aria-controls="header-search"
+                onClick={() => setSearchOpen((value) => !value)}
+                className={`hidden size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/10 sm:grid sm:size-9 ${searchOpen ? "bg-white/15" : ""}`}
               >
-                {s.nav.search}
+                {searchOpen ? <IconX size={16} aria-hidden="true" /> : <IconSearch size={16} aria-hidden="true" />}
+              </button>
+              <Link
+                href="/wishlist"
+                aria-label={fill(s.saved.wishlistCount, { count: wishCount.toLocaleString(locale) })}
+                className="relative hidden size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/10 sm:grid sm:size-9"
+              >
+                <IconHeart size={16} aria-hidden="true" />
+                {wishCount > 0 ? (
+                  <span aria-hidden="true" className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-white px-1 text-[10px] font-bold text-emerald-700">
+                    {wishCount.toLocaleString(locale)}
+                  </span>
+                ) : null}
+              </Link>
+              {settings.customerLogin && customer !== undefined ? (
+                <Link
+                  href={customer ? "/account" : "/login"}
+                  aria-label={customer ? s.nav.yourAccount : s.nav.signIn}
+                  className="hidden size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/10 sm:grid sm:size-9"
+                >
+                  <IconUser size={16} aria-hidden="true" />
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                aria-label={cartCount > 0 ? fill(s.nav.itemsInCart, { count: cartCount.toLocaleString(locale) }) : s.nav.viewCart}
+                className="relative ms-1 inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 sm:h-9"
+              >
+                <IconShoppingBag size={18} aria-hidden="true" />
+                <span className="hidden sm:inline">{s.nav.cart}</span>
+                {cartCount > 0 ? (
+                  <span aria-hidden="true" className="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-emerald-700 ring-2 ring-emerald-600">
+                    {cartCount.toLocaleString(locale)}
+                  </span>
+                ) : null}
+              </button>
+              <button
+                type="button"
+                onClick={() => openDrawer("root")}
+                aria-label={s.nav.openMenu}
+                className="grid size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/10 sm:size-9 lg:hidden"
+              >
+                <IconMenu2 size={18} aria-hidden="true" />
               </button>
             </div>
-          </form>
-
-          <div className="flex items-center gap-1">
-            {showTrack ? (
-              <Link
-                href="/track"
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 lg:inline-flex"
-              >
-                <IconPackage className="h-5 w-5" aria-hidden="true" />
-                {s.nav.trackOrder}
-              </Link>
-            ) : null}
-            <LanguageSwitch />
-            {settings.customerLogin && customer !== undefined ? (
-              <Link
-                href={customer ? "/account" : "/login"}
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 sm:inline-flex"
-              >
-                <IconUser className="h-5 w-5" aria-hidden="true" />
-                {customer ? s.nav.myOrders : s.nav.signIn}
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              aria-label={cartCount > 0 ? fill(s.nav.itemsInCart, { count: cartCount.toLocaleString(locale) }) : s.nav.viewCart}
-              className="relative inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              <IconShoppingBag className="h-5 w-5" aria-hidden="true" />
-              <span className="hidden sm:inline">{s.nav.cart}</span>
-              {cartCount > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute -end-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-950 px-1.5 text-xs font-bold text-white ring-2 ring-white"
-                >
-                  {cartCount.toLocaleString(locale)}
-                </span>
-              ) : null}
-            </button>
           </div>
         </div>
-        <PrimaryNav />
+
+        {searchOpen ? (
+          <div id="header-search" className="hidden border-b border-slate-200 bg-white sm:block">
+            <form role="search" onSubmit={submit} className="page-container py-3">
+              <label htmlFor="site-search" className="sr-only">
+                {s.nav.searchLabel}
+              </label>
+              <div className="relative mx-auto flex max-w-2xl items-center">
+                <IconSearch className="pointer-events-none absolute start-3.5 h-5 w-5 text-slate-500" aria-hidden="true" />
+                <input
+                  id="site-search"
+                  ref={searchInput}
+                  type="search"
+                  value={query}
+                  maxLength={100}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={s.shell.searchPlaceholder}
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pe-24 ps-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-600 focus:bg-white"
+                />
+                <button type="submit" className="absolute end-1 top-1 inline-flex h-9 items-center rounded-lg bg-emerald-600 px-3.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                  {s.nav.search}
+                </button>
+              </div>
+            </form>
+          </div>
+        ) : null}
       </header>
     </>
   );

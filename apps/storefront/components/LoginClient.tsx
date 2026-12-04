@@ -124,7 +124,6 @@ export function LoginClient() {
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel-national"
-                  autoFocus
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder={t.phonePlaceholder}

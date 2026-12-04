@@ -18,7 +18,8 @@ import { useAccount } from "@/lib/account-context";
 import { useCart } from "@/lib/cart-context";
 import { fill, pick, useStoreText } from "@/lib/text";
 import { localDigits } from "@/lib/text-utils";
-import { trackEvent } from "@/lib/tracking";
+import { getAdContext, track } from "@/lib/tracking";
+import { trackItemOf } from "@/lib/cart-context";
 import {
   variantTitleOf,
   formatBdt,
@@ -127,10 +128,7 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
   React.useEffect(() => {
     if (!hasItems || initiatedCheckout.current) return;
     initiatedCheckout.current = true;
-    trackEvent("InitiateCheckout", {
-      ids: items.map((i) => i.product.productId),
-      value: cartSubtotal,
-    });
+    track("InitiateCheckout", { items: items.map((i) => trackItemOf(i.product, i.quantity)), value: cartSubtotal });
     // Once per checkout visit; later cart edits are not a new InitiateCheckout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasItems]);
@@ -219,11 +217,14 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
             variantId: i.product.variantId,
             quantity: i.quantity,
           })),
+          // The API is another origin and sees none of our cookies: the page, cookies and consent travel in the body.
+          tracking: getAdContext(),
         }),
       });
 
       const data = (await res.json()) as {
         orderNumber?: string;
+        totalAmount?: number;
         error?: string;
         code?: string;
       };
@@ -255,9 +256,10 @@ export function CheckoutClient({ deliveryZones, paymentMethods }: CheckoutClient
         throw new Error(data.error ?? c.failed);
       }
 
-      trackEvent("Purchase", {
-        ids: items.map((i) => i.product.productId),
-        value: totalAmount,
+      // The server's total, not the one this page computed: it is what the customer owes and what Meta and TikTok get.
+      track("Purchase", {
+        items: items.map((i) => trackItemOf(i.product, i.quantity)),
+        value: data.totalAmount ?? totalAmount,
         eventId: data.orderNumber,
       });
       clearCart();

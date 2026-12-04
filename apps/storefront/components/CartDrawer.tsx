@@ -12,11 +12,10 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useCart } from "@/lib/cart-context";
+import { cartEstimate } from "@/lib/cart-totals";
 import { formatBdt, resolveMediaUrl, variantTitleOf } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
 
-const DEFAULT_FREE_THRESHOLD = 1000;
-const DEFAULT_DELIVERY_FEE = 60;
 
 export function CartDrawer() {
   const { items, cartSubtotal, cartOpen, setCartOpen, updateQuantity, cartNotice, dismissCartNotice } =
@@ -25,21 +24,16 @@ export function CartDrawer() {
 
   if (!cartOpen) return null;
 
-  const isFreeDelivery =
-    cartSubtotal >= DEFAULT_FREE_THRESHOLD || cartSubtotal === 0;
-  const deliveryFee = isFreeDelivery ? 0 : DEFAULT_DELIVERY_FEE;
-  const total = cartSubtotal + deliveryFee;
-  const remainingForFree = Math.max(0, DEFAULT_FREE_THRESHOLD - cartSubtotal);
-  const progressPercent = Math.min(
-    100,
-    Math.round((cartSubtotal / DEFAULT_FREE_THRESHOLD) * 100)
-  );
+  const { deliveryFee, total, remainingForFree, progressPercent } = cartEstimate(cartSubtotal);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={s.shell.close}
         onClick={() => setCartOpen(false)}
-        className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 cursor-default bg-slate-900/45 backdrop-blur-[2px] transition-opacity"
       />
 
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
@@ -216,9 +210,16 @@ export function CartDrawer() {
               </div>
 
               <Link
+                href="/cart"
+                onClick={() => setCartOpen(false)}
+                className="mt-4 flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+              >
+                {s.cart.viewCart}
+              </Link>
+              <Link
                 href="/checkout"
                 onClick={() => setCartOpen(false)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
                 <span>{s.shell.checkout}</span>
                 <IconArrowRight className="h-4 w-4" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { trackEvent } from "@/lib/tracking";
+import { track, type TrackItem } from "@/lib/tracking";
 import * as React from "react";
 import { type CartLine, fetchStorefrontCatalog } from "./storefront-api";
 
@@ -29,6 +29,12 @@ const CART_STORAGE_KEY = "bagdad-storefront-cart-v2";
 const LEGACY_STORAGE_KEY = "bagdad-storefront-cart-v1";
 
 const CartContext = React.createContext<CartContextValue | null>(null);
+
+/** One cart line as a tracking item: the product id, the name and the variant the customer picked. */
+export function trackItemOf(line: CartLine, quantity: number): TrackItem {
+  const variant = line.variantTitleEn || line.variantTitleBn;
+  return { id: line.productId, name: line.name, ...(variant ? { variant } : {}), price: line.price, quantity };
+}
 
 const clamp = (qty: number, line: CartLine) => Math.max(0, Math.floor(line.maxQuantity === null ? qty : Math.min(qty, line.maxQuantity)));
 
@@ -121,7 +127,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [itemsMap]);
 
   const addItem = React.useCallback((line: CartLine, qty = 1) => {
-    trackEvent("AddToCart", { ids: [line.productId], value: line.price * qty });
+    track("AddToCart", { items: [trackItemOf(line, qty)] });
     setItemsMap((prev) => {
       const existing = prev[line.variantId];
       const quantity = clamp((existing?.quantity ?? 0) + qty, line);

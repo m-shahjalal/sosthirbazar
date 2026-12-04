@@ -33,6 +33,7 @@
     "start": "vite preview",
     "typecheck": "tsc --noEmit",
     "deploy": "vinext-cloudflare deploy",
+    "lint": "biome lint --config-path=../.. app components lib",
     "test": "vitest run",
     "guard:focus": "node scripts/focus-guard.ts"
   }

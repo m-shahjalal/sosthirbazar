@@ -16,6 +16,7 @@ const listeners = new Set<() => void>();
 
 /** Switches the shop language: writes the shared `locale` cookie for a year and re-renders every reader of it. */
 export function setLang(lang: Locale) {
+  // biome-ignore lint/suspicious/noDocumentCookie: the shop language cookie is read by the server on every request, so it must be a plain cookie
   document.cookie = `locale=${lang}; path=/; max-age=31536000; samesite=lax`;
   document.documentElement.lang = lang;
   for (const listener of listeners) listener();

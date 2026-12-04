@@ -9,6 +9,7 @@ import {
   type StorefrontProduct,
 } from "@/lib/storefront-api";
 import { fill, pick, useStoreText } from "@/lib/text";
+import { WishlistButton } from "./WishlistButton";
 
 interface ProductCardProps {
   product: StorefrontProduct;
@@ -51,6 +52,8 @@ export function ProductCard({
               </span>
             ) : null}
           </div>
+
+          <WishlistButton slug={product.slug} name={product.name} overlay />
 
           {imageUrl ? (
             <img

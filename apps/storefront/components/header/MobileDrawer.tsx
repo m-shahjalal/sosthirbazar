@@ -3,39 +3,35 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChevronLeft, IconChevronRight, IconPackage, IconUser, IconX } from "@tabler/icons-react";
+import { IconHeart, IconSearch, IconUser, IconX } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 import { useAccount } from "@/lib/account-context";
-import { useNav } from "@/lib/nav-context";
-import { categoryNodes, menuNodes, type NavNode } from "@/lib/nav-nodes";
+import { type NavNode } from "@/lib/nav-nodes";
+import { useWishlist } from "@/lib/saved-store";
 import { useNavUi } from "@/lib/nav-ui";
 import { localText } from "@/lib/storefront-api";
 import { useStoreSettings } from "@/lib/store-settings";
 import { fill, useStoreText } from "@/lib/text";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { NavLink } from "./NavLink";
+import { useHeaderNav } from "./CategoryNav";
 
-/** A drill-down drawer: the main menu and the categories, one level at a time with a back control. */
+/**
+ * The menu on a phone, as in the Belmonte shop: everything the bar drops on a small screen (search, wishlist, account,
+ * language) on top, then the header navigation laid out flat and indented (a parent that must be expanded first hides what
+ * the panel exists to show), then the site pages.
+ */
 export function MobileDrawer() {
-  const { drawerOpen, drawerView, closeDrawer } = useNavUi();
-  const nav = useNav();
+  const { drawerOpen, closeDrawer } = useNavUi();
+  const items = useHeaderNav();
+  const router = useRouter();
+  const wishCount = useWishlist().slugs.length;
+  const [query, setQuery] = React.useState("");
   const settings = useStoreSettings();
   const { customer } = useAccount();
   const { lang, s } = useStoreText();
   const pathname = usePathname();
-  const [stack, setStack] = React.useState<NavNode[]>([]);
   const panel = React.useRef<HTMLDivElement>(null);
-  const categories = React.useMemo(() => categoryNodes(nav.categories), [nav.categories]);
-  const rootNodes = React.useMemo(() => menuNodes(nav.main), [nav.main]);
-
-  React.useEffect(() => {
-    if (!drawerOpen) return;
-    setStack(
-      drawerView === "categories"
-        ? [{ key: "categories", label: { bn: s.nav.allCategories, en: null }, href: "/c", badge: null, count: null, children: categories }]
-        : [],
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawerOpen, drawerView]);
 
   // Navigating closes the drawer; Esc closes it and the page behind does not scroll.
   React.useEffect(() => {
@@ -72,10 +68,21 @@ export function MobileDrawer() {
 
   if (!drawerOpen) return null;
 
-  const current = stack[stack.length - 1];
-  const list = current ? current.children : rootNodes;
-  const parent = stack[stack.length - 2];
-  const row = "flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3 text-start text-base font-medium text-slate-800 hover:bg-slate-50";
+  const locale = lang === "bn" ? "bn-BD" : "en-US";
+  const pages = [
+    { href: "/", label: s.pages.home },
+    { href: "/products", label: s.shell.allProducts },
+    { href: "/about", label: s.pages.aboutUs },
+    { href: "/contact", label: s.pages.contact },
+    { href: "/track", label: s.nav.trackOrder },
+  ];
+  const outlined = "flex h-11 items-center justify-center gap-2 rounded-full border border-slate-200 text-sm font-semibold text-slate-800";
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const q = query.trim();
+    closeDrawer();
+    router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
+  };
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden">
@@ -85,93 +92,86 @@ export function MobileDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label={s.nav.mobile}
-        className="absolute inset-y-0 start-0 flex w-[min(22rem,88vw)] flex-col bg-white shadow-2xl"
+        className="absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-white shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-2 py-2">
-          {current ? (
-            <button
-              type="button"
-              onClick={() => setStack((value) => value.slice(0, -1))}
-              className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-semibold text-slate-800 hover:bg-slate-100"
-            >
-              <IconChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
-              {parent ? fill(s.nav.backTo, { name: localText(parent.label, lang) }) : s.nav.back}
-            </button>
-          ) : (
-            <img src="/logo.png" alt={settings.storeName} width={92} height={40} className="ms-2 h-10 w-auto" />
-          )}
-          <button
-            type="button"
-            onClick={closeDrawer}
-            aria-label={s.nav.closeMenu}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100"
-          >
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2">
+          <h2 className="text-base font-bold text-slate-900">{s.nav.browse}</h2>
+          <button type="button" onClick={closeDrawer} aria-label={s.nav.closeMenu} className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100">
             <IconX className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <nav aria-label={s.nav.mobile} className="flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-          {current ? <p className="px-3 py-2 text-sm font-semibold text-slate-600">{localText(current.label, lang)}</p> : null}
-          <ul>
-            {current ? (
-              <li>
-                <NavLink href={current.href} className={`${row} font-semibold text-emerald-700`}>
-                  {current.count === null ? s.nav.shopAll : fill(s.nav.seeAll, { count: current.count.toLocaleString(lang === "bn" ? "bn-BD" : "en-US") })}
-                </NavLink>
-              </li>
-            ) : (
-              <li>
-                <button type="button" className={row} onClick={() => setStack([{ key: "categories", label: { bn: s.nav.allCategories, en: null }, href: "/c", badge: null, count: null, children: categories }])}>
-                  <span>{s.nav.allCategories}</span>
-                  <IconChevronRight className="h-5 w-5 text-slate-500 rtl:rotate-180" aria-hidden="true" />
-                </button>
-              </li>
-            )}
-            {list.map((node) => (
-              <li key={node.key}>
-                {node.children.length > 0 ? (
-                  <button
-                    type="button"
-                    aria-label={fill(s.nav.expand, { name: localText(node.label, lang) })}
-                    className={row}
-                    onClick={() => setStack((value) => [...value, node])}
-                  >
-                    <span>{localText(node.label, lang)}</span>
-                    <IconChevronRight className="h-5 w-5 text-slate-500 rtl:rotate-180" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <NavLink href={node.href} className={row}>
-                    <span>{localText(node.label, lang)}</span>
-                    {node.badge ? (
-                      <span className="rounded-full bg-[var(--color-accent)] px-2 py-0.5 text-xs font-bold text-white">{localText(node.badge, lang)}</span>
-                    ) : node.count !== null ? (
-                      <span className="text-sm text-slate-600">{node.count.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span>
-                    ) : null}
-                  </NavLink>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="space-y-1 border-t border-slate-200 px-2 py-3">
-          <Link href="/track" className={row}>
-            <span className="inline-flex items-center gap-2">
-              <IconPackage className="h-5 w-5" aria-hidden="true" />
-              {s.nav.trackOrder}
-            </span>
-          </Link>
+        <div className="flex flex-col gap-3 px-4 py-4">
+          <form role="search" onSubmit={submit} className="flex items-center gap-2">
+            <label htmlFor="drawer-search" className="sr-only">
+              {s.nav.searchLabel}
+            </label>
+            <div className="relative flex-1">
+              <IconSearch className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <input
+                id="drawer-search"
+                type="search"
+                value={query}
+                maxLength={100}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={s.shell.searchPlaceholder}
+                className="h-11 w-full rounded-full border border-slate-300 bg-slate-50 pe-4 ps-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-600 focus:bg-white"
+              />
+            </div>
+            <Link
+              href="/wishlist"
+              aria-label={fill(s.saved.wishlistCount, { count: wishCount.toLocaleString(locale) })}
+              className="relative grid size-11 shrink-0 place-items-center rounded-full border border-slate-200"
+            >
+              <IconHeart size={16} aria-hidden="true" />
+              {wishCount > 0 ? (
+                <span aria-hidden="true" className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">
+                  {wishCount.toLocaleString(locale)}
+                </span>
+              ) : null}
+            </Link>
+          </form>
           {settings.customerLogin && customer !== undefined ? (
-            <Link href={customer ? "/account" : "/login"} className={row}>
-              <span className="inline-flex items-center gap-2">
-                <IconUser className="h-5 w-5" aria-hidden="true" />
-                {customer ? s.nav.myOrders : s.nav.signIn}
-              </span>
+            <Link href={customer ? "/account" : "/login"} className={outlined}>
+              <IconUser size={15} aria-hidden="true" />
+              {customer ? s.nav.yourAccount : s.nav.signIn}
             </Link>
           ) : null}
-          <LanguageSwitch className="w-full" />
+          <LanguageSwitch showLabel className="w-full justify-center border border-slate-200" />
         </div>
+
+        <nav aria-label={s.nav.mobile} className="px-4 pb-6">
+          {items.map((item) => (
+            <DrawerItem key={item.key} node={item} depth={0} />
+          ))}
+          {items.length > 0 ? <hr className="my-4 border-t border-slate-200" /> : null}
+          {pages.map((page) => (
+            <Link key={page.href} href={page.href} className="flex min-h-11 items-center text-[0.8125rem] font-semibold text-slate-600 hover:text-slate-900">
+              {page.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
+  );
+}
+
+function DrawerItem({ node, depth }: { node: NavNode; depth: number }) {
+  const { lang } = useStoreText();
+  const tone =
+    depth === 0
+      ? "text-[0.8125rem] font-extrabold uppercase tracking-[.04em] text-slate-900"
+      : depth === 1
+        ? "text-xs font-semibold text-slate-800 hover:text-accent"
+        : "text-xs font-normal text-slate-600 hover:text-slate-900";
+  return (
+    <>
+      <NavLink href={node.href} className={`flex min-h-11 items-center ${tone}`} style={{ paddingInlineStart: `${depth * 14}px` }}>
+        {localText(node.label, lang)}
+      </NavLink>
+      {node.children.map((child) => (
+        <DrawerItem key={child.key} node={child} depth={depth + 1} />
+      ))}
+    </>
   );
 }
