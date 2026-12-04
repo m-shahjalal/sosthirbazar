@@ -86,7 +86,7 @@ export function Footer() {
     <footer aria-label={s.nav.footerLabel} className="mt-12 bg-emerald-950 pb-20 text-white/75 lg:pb-0">
       <div className="page-container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:pe-6">
-          <img src="/logo.png" alt={settings.storeName} width={92} height={40} className="h-10 w-auto rounded-md bg-white p-1" />
+          <img src="/logo.png" alt={settings.storeName} width={815} height={356} className="h-14 w-auto brightness-0 invert" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed">{about}</p>
           {social.length > 0 || info.whatsapp ? (
             <ul className="mt-5 flex flex-wrap items-center gap-2.5">
