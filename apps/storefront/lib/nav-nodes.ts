@@ -49,6 +49,8 @@ export function bottomNavItem(items: NavMenuItem[]): NavMenuItem | null {
 
 /** Admin-entered links from before the listing moved (`/c/<path>`, `/c`) point at the new /products page directly. */
 export function legacyHref(href: string): string {
+  const collection = /^\/collections\/([^/?#]+)\/?$/.exec(href);
+  if (collection) return `/products?collection=${collection[1]}`;
   const match = /^\/c(?:\/([^?#]*))?(\?[^#]*)?$/.exec(href);
   if (!match) return href;
   const slug = decodeURIComponent((match[1] ?? "").split("/").filter(Boolean).pop() ?? "");

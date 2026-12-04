@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { source: "/c/:slug", destination: "/products?category=:slug", permanent: true },
       { source: "/c/:parent/:slug", destination: "/products?category=:slug", permanent: true },
       { source: "/c/:grand/:parent/:slug", destination: "/products?category=:slug", permanent: true },
+      { source: "/collections/:slug", destination: "/products?collection=:slug", permanent: true },
     ];
   },
 };
